@@ -1,3 +1,10 @@
+// ═══════════════════════════════════════════════════════════════
+// OLD 150 BANK  (archived 2026-11-25)
+// The original 150-dare bank (3 age tiers each). Kept for reference and for
+// the Time With Ganesha DareView, which still reads it.
+// The Daily Dare popup (DailyDarePopup.jsx) NO LONGER uses this: it now uses
+// the 48 recorded dares in learningCatalog.js (`dailyTries`, 3 per symbol / word).
+// ═══════════════════════════════════════════════════════════════
 // dareBank.js — Time With Ganesha Daily Dare Bank
 // 150 dares × 3 age tiers = 450 unique experiences
 // ~5 months of daily use before any repeat
