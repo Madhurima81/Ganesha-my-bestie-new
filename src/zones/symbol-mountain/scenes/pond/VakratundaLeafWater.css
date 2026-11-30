@@ -49,3 +49,8 @@
 @media (prefers-reduced-motion: reduce) {
   .vak-leaf-game__second-leaf-reveal { animation: none; }
 }
+
+/* Rock game: the water is let through in steps and grows smoothly to each new stop. */
+.vak-leaf-game__water-body--scripted { transition: stroke-dasharray 1.4s ease-in-out; }
+@media(prefers-reduced-motion:reduce){.vak-leaf-game__water-body--scripted{transition:none;}}
+.vak-leaf-game--scripted { z-index:18; } /* rock game: water runs under the rock (20) and flowers (19) */

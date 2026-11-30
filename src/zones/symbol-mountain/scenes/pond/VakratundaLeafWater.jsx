@@ -211,6 +211,8 @@ export default function VakratundaLeafWater({
   speakLine = null,       // (key, onEnd) => plays a scene VO line (sidebar-safe)
   isLineSpeaking = null,  // () => true while any scene line is speaking
   introDone = true,       // the opening line has finished: the hint clock may start
+  scriptedWaterStage = null, // rock game: 0 blocked at rock, 1 blocked at flowers, 2 into the pond (no leaves)
+  scriptedStops = null,       // { rockX, flowersX } in stage px: where the water stops at steps 0 and 1
   handCue = null,         // hand demo to show RIGHT NOW (set while the action word is spoken): place | placeFar | turn | turnBig | guide
 }) {
   const [leaves, setLeaves] = useState(() => DEFAULT_LEAVES.map((leaf) => {
@@ -479,7 +481,23 @@ export default function VakratundaLeafWater({
   }, [hasAdjusted, onFirstAttempt, resetLadder, geometry]);
 
   // After success the finished water and leaves stay on screen, frozen.
-  if (!active && !finished) return null;
+  const scripted = scriptedWaterStage !== null && scriptedWaterStage !== undefined;
+  if (!scripted && !active && !finished) return null;
+
+  // Rock game (no leaves): the water runs straight along the painted stream and is let through in
+  // steps: 0 = stops at the rock, 1 = rock moved, stops at the flowers, 2 = flows into the muddy pond.
+  let scriptedD = null;
+  let scriptedLen = 0;
+  if (scripted) {
+    const sx = source.x;
+    const sy = source.y;
+    const bendX = pond.x - pond.rx * 0.55;
+    const rockStop = Math.max(sx + 10, scriptedStops?.rockX ?? (rock.x - rock.rx));
+    const flowersStop = Math.max(rockStop, scriptedStops?.flowersX ?? (rock.x + rock.rx * 0.4));
+    scriptedD = `M${sx} ${sy} L${bendX} ${sy} Q${bendX + (pond.x - bendX) * 0.6} ${sy} ${pond.x} ${pond.y}`;
+    const full = (bendX - sx) + Math.hypot(pond.x - bendX, pond.y - sy) * 1.05;
+    scriptedLen = scriptedWaterStage >= 2 ? full : (scriptedWaterStage >= 1 ? flowersStop : rockStop) - sx;
+  }
 
   const dragVector = (leaf, far) => {
     const { point, dist } = nearestPoint(flow.points, leaf.x, leaf.y);
@@ -495,7 +513,7 @@ export default function VakratundaLeafWater({
     ? (handCue === 'turnBig' ? 34 : 20) : 0;
 
   return (
-    <div className={`vak-leaf-game${paused || finished || !active ? ' vak-leaf-game--paused' : ''}`}>
+    <div className={`vak-leaf-game${paused || finished || !active ? ' vak-leaf-game--paused' : ''}${scripted ? ' vak-leaf-game--scripted' : ''}`}>
       <svg
         ref={svgRef}
         className="vak-leaf-game__svg"
@@ -548,15 +566,17 @@ export default function VakratundaLeafWater({
           />
         </g>
         <g mask="url(#vak-head-mask)">
-          <path d={path} className="vak-leaf-game__water-body" mask={fading ? 'url(#vak-tail-mask)' : undefined} />
+          {scripted
+            ? <path d={scriptedD} className="vak-leaf-game__water-body vak-leaf-game__water-body--scripted" style={{ strokeDasharray: `${scriptedLen} 4000` }} />
+            : <path d={path} className="vak-leaf-game__water-body" mask={fading ? 'url(#vak-tail-mask)' : undefined} />}
         </g>
         {flow.contacts.map((contact) => (
           <g key={contact.id} pointerEvents="none">
             <circle cx={contact.x} cy={contact.y} r="15" className="vak-leaf-game__contact" />
           </g>
         ))}
-        {!fading && <circle cx={tip[0]} cy={tip[1]} r="9" className="vak-leaf-game__tip" />}
-        {visibleLeaves.map((leaf) => {
+        {!scripted && !fading && <circle cx={tip[0]} cy={tip[1]} r="9" className="vak-leaf-game__tip" />}
+        {(scripted ? [] : visibleLeaves).map((leaf) => {
           const isTarget = leaf.id === targetLeafId;
           const pulseLeaf = (stage === 'placeFirst' || stage === 'placeSecond') && level >= 1 && isTarget;
           const canRotate = leaf.id === 2 && (secondIsInFlow || secondRotatableRef.current);
@@ -600,7 +620,7 @@ export default function VakratundaLeafWater({
         {guideVec && <FingerDrag x={otherLeaf.x} y={otherLeaf.y} dx={guideVec.dx} dy={guideVec.dy} />}
         {showDebug && (
           <>
-            <ellipse cx={rock.x} cy={rock.y} rx={rock.rx} ry={rock.ry} className="vak-leaf-game__debug" />
+            {!scripted && <ellipse cx={rock.x} cy={rock.y} rx={rock.rx} ry={rock.ry} className="vak-leaf-game__debug" />}
             <ellipse cx={pond.x} cy={pond.y} rx={pond.rx} ry={pond.ry} className="vak-leaf-game__debug" />
             <circle cx={source.x} cy={source.y} r="10" className="vak-leaf-game__debug" />
           </>

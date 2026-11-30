@@ -98,6 +98,10 @@ const PHASES = {
   COMPLETE: 'complete'
 };
 
+// Which first game Pond plays. true = the rock press-and-hold, then move the flowers aside (recorded VO),
+// drawn on the new muddy-pond + stream art. false = the Vakratunda leaf-and-water game (VakratundaLeafWater).
+const POND_ROCK_GAME = true;
+
 const VOICE_LINES = {
   // Entry
   opening: 'The lotus needs water to bloom. Let’s help the water reach it.',
@@ -114,7 +118,7 @@ const VOICE_LINES = {
   leafPlaced: 'Now drag the little circle to turn this leaf.',
   leafTurning: 'Look! The water is changing direction!',
   leafSecond: 'Look! The water has a new path. Now drag the other leaf into the stream.',
-  trunkSuccess: 'You found another way! The lotus is standing tall.',
+  trunkSuccess: POND_ROCK_GAME ? 'The water reached the lotus.' : 'You found another way! The lotus is standing tall.',
   // Adaptive hint ladder: L1 is visual only, so only L2 / L3 have a line.
   leafHintPlaceL2: 'Try putting a leaf in the water.',
   leafHintPlaceL3: 'Move a leaf into the water’s path.',
@@ -130,7 +134,7 @@ const VOICE_LINES = {
   // Lotus phase (press-and-hold to bloom) — second
   lotusRound: 'Hold the bud to help it bloom.',
   earlyLotus: 'Keep holding.',
-  lotusBloomed: 'The lotus bloomed, even in the mud!',
+  lotusBloomed: POND_ROCK_GAME ? 'The lotus bloomed, even in the muddy pond.' : 'The lotus bloomed, even in the mud!',
 
   // Completion
   complete: 'You used strength, then gentleness, and helped the lotus bloom.'
@@ -309,6 +313,8 @@ const PondSceneContent = ({
   const [fireworksFinished, setFireworksFinished] = useState(false);
   const [layoutOpen, setLayoutOpen] = useState(false);
   const [layoutKey, setLayoutKey] = useState('rock');
+  // Layout debug: the orange hand/water dots clutter the flowers, so only the selected one shows unless this is on.
+  const [showLayoutPoints, setShowLayoutPoints] = useState(false);
   const [layoutCopyMsg, setLayoutCopyMsg] = useState('');
   const [layoutPanelPos, setLayoutPanelPos] = useState(null); // {x, y} px, null = default top-right
   const layoutDragRef = useRef(null); // { pointerId, offsetX, offsetY }
@@ -337,40 +343,40 @@ const PondSceneContent = ({
     }
   }, []);
   const DEFAULT_POND_LAYOUT = {
-    rock: { x: 32, y: 51.5, size: 28 },
-    rockHit: { x: 35.6, y: 50.5, size: 13.6 },
-    flowers: { x: 49.4, y: 63, size: 9 },
+    rock: { x: 23.8, y: 49.4, size: 28 },
+    rockHit: { x: 31.9, y: 54.7, size: 13.6 },
+    flowers: { x: 50.8, y: 53, size: 12 },
     lotus: { x: 71, y: 54, size: 8.5 },
-    lotusHit: { x: 70.5, y: 53, size: 7 },
+    lotusHit: { x: 71.9, y: 53.1, size: 7 },
     reflection: { x: 76, y: 66, size: 20 },
     water: { x: 0, y: 67.8, size: 78 },
     streamOverlay: { x: 0.2, y: 44.1, size: 81 },
     // Each flower and pebble is now a fully independent stage-positioned
     // element (own x/y/size) — NOT nested inside the reeds-swipe group, so
     // dragging one never drags the others as a group.
-    flower1: { x: 51.5, y: 62.5, size: 6 },
-    flower2: { x: 53.2, y: 65.1, size: 5 },
-    flower3: { x: 49.5, y: 64.4, size: 6 },
-    flower4: { x: 52, y: 65.9, size: 5 },
-    pebble1: { x: 51.7, y: 68.7, size: 7 },
-    pebble2: { x: 50, y: 65.7, size: 5.5 },
-    pebble3: { x: 50.4, y: 69.3, size: 6 },
-    pebble4: { x: 48.2, y: 67.9, size: 5.5 },
-    turtle: { x: 24.6, y: 82.4, size: 6.5 },
+    flower1: { x: 53.1, y: 58.4, size: 9 },
+    flower2: { x: 52.1, y: 56.2, size: 10, rot: 14 },
+    flower3: { x: 52, y: 54.8, size: 11, rot: -26 },
+    flower4: { x: 50.9, y: 53.7, size: 12 },
+    pebble1: { x: 51.8, y: 64.4, size: 10 },
+    pebble2: { x: 55.7, y: 67.5, size: 7 },
+    pebble3: { x: 57.9, y: 69.3, size: 6 },
+    pebble4: { x: 55.7, y: 67.9, size: 5.5 },
+    turtle: { x: 67.5, y: 37, size: 6.5 },
     // Hand cues are absolute CENTRE points (% of stage), unlike the element x/y above which are
     // box corners. Measured from the checklist screenshots at 1024x670: the flower/pebble cluster
     // is centred near (53, 59) and the lotus bud near (69.5, 52.5).
-    reedsCueFrom: { x: 51.1, y: 65.8, size: 0 },
-    reedsCueToIntro: { x: 60.5, y: 66.5, size: 0 },
-    reedsCueToL3: { x: 60.5, y: 66.6, size: 0 },
-    reedsCueToL2: { x: 58.4, y: 66.2, size: 0 },
-    lotusCue: { x: 74.2, y: 58.4, size: 0 },
-    rockCue: { x: 42.5, y: 68.9, size: 0 },
+    reedsCueFrom: { x: 49.4, y: 60.2, size: 0 },
+    reedsCueToIntro: { x: 64.5, y: 59.6, size: 0 },
+    reedsCueToL3: { x: 64.5, y: 59.6, size: 0 },
+    reedsCueToL2: { x: 60.8, y: 59.8, size: 0 },
+    lotusCue: { x: 75.4, y: 58.3, size: 0 },
+    rockCue: { x: 37.9, y: 61.7, size: 0 },
     // Leaf-water game (stage % — same stage as everything else). Source/rock/pond are the
     // CENTRES the water physics uses; size on rock/pond = horizontal radius as % of stage width.
     leafSource: { x: 18.2, y: 65.5, size: 0 },
-    leafRock: { x: 46.1, y: 66.7, size: 9.8 },
-    leafPond: { x: 74.8, y: 63.7, size: 8.5 },
+    leafRock: { x: 41.9, y: 66.7, size: 9.8 },
+    leafPond: { x: 70.8, y: 63.7, size: 8.5 },
     leaf1: { x: 37.1, y: 39.2, size: 0 },
     leaf2: { x: 58.6, y: 56.7, size: 0 },
     leaf3: { x: 71.8, y: 46.3, size: 0 },
@@ -397,17 +403,31 @@ const PondSceneContent = ({
     e.stopPropagation();
     const pt = stagePctFromEvent(e, pondStageRef.current);
     if (!pt) return;
+    // With "Flowers + pebbles (group)" selected, dragging any flower or pebble moves the whole group.
+    if (layoutKey === 'cluster' && CLUSTER_KEYS.includes(key)) {
+      elementDragRef.current = { group: true, lastX: pt.x, lastY: pt.y };
+      try { e.currentTarget.setPointerCapture?.(e.pointerId); } catch { /* ignore */ }
+      return;
+    }
     const current = pondLayout[key];
     elementDragRef.current = { key, offsetX: pt.x - current.x, offsetY: pt.y - current.y };
     setLayoutKey(key);
     try { e.currentTarget.setPointerCapture?.(e.pointerId); } catch { /* synthetic/inactive pointer — safe to ignore */ }
-  }, [layoutOpen, pondLayout, stagePctFromEvent]);
+  }, [layoutOpen, layoutKey, pondLayout, stagePctFromEvent]);
 
   const onElementDragMove = useCallback((e) => {
     const d = elementDragRef.current;
     if (!d) return;
     const pt = stagePctFromEvent(e, pondStageRef.current);
     if (!pt) return;
+    if (d.group) {
+      const dx = pt.x - d.lastX;
+      const dy = pt.y - d.lastY;
+      d.lastX = pt.x;
+      d.lastY = pt.y;
+      setPondLayout((cur) => shiftGroup(cur, dx, dy));
+      return;
+    }
     const x = Number(Math.max(0, Math.min(100, pt.x - d.offsetX)).toFixed(1));
     const y = Number(Math.max(0, Math.min(100, pt.y - d.offsetY)).toFixed(1));
     setPondLayout((cur) => ({ ...cur, [d.key]: { ...cur[d.key], x, y } }));
@@ -418,7 +438,32 @@ const PondSceneContent = ({
   // "cluster" = flower1-4 + pebble1-4 edited as one group. It shows flower1's
   // x/y/size; x/y edits shift every member by the same delta and size edits
   // scale every member's size by the same factor, so the arrangement is kept.
-  const CLUSTER_KEYS = ['flower1', 'flower2', 'flower3', 'flower4', 'pebble1', 'pebble2', 'pebble3', 'pebble4'];
+  // Two pebbles only (2026-11-30): pebble3/4 stay in the layout data but are not drawn.
+  const CLUSTER_KEYS = ['flower1', 'flower2', 'flower3', 'flower4', 'pebble1', 'pebble2'];
+  // Moving the group also carries what belongs to the flowers: their swipe zone (which also sets
+  // where the water waits) and the flower hand points, so nothing is left behind.
+  const CLUSTER_FOLLOWERS = ['flowers', 'reedsCueFrom', 'reedsCueToIntro', 'reedsCueToL3', 'reedsCueToL2'];
+  function shiftGroup(cur, dx, dy) {
+    const next = { ...cur };
+    [...CLUSTER_KEYS, ...CLUSTER_FOLLOWERS].forEach((key) => {
+      next[key] = {
+        ...cur[key],
+        x: Number(Math.max(0, Math.min(100, cur[key].x + dx)).toFixed(1)),
+        y: Number(Math.max(0, Math.min(100, cur[key].y + dy)).toFixed(1)),
+      };
+    });
+    return next;
+  }
+  // Layout debug: flowers/pebbles sit under the invisible hit zones, so while the panel is open
+  // they are lifted above them (easy to grab), and the selected one gets an outline.
+  const layoutPieceStyle = (key) => {
+    if (!layoutOpen) return {};
+    const selected = layoutKey === key || (layoutKey === 'cluster' && CLUSTER_KEYS.includes(key));
+    return {
+      zIndex: selected ? 46 : 31,
+      filter: selected ? 'drop-shadow(0 0 2px #e53935) drop-shadow(0 0 4px #e53935)' : undefined,
+    };
+  };
   const activeLayout = layoutKey === 'cluster' ? pondLayout.flower1 : pondLayout[layoutKey];
   const round1 = (n) => Number(n.toFixed(1));
 
@@ -429,6 +474,8 @@ const PondSceneContent = ({
         return { ...current, [layoutKey]: { ...current[layoutKey], [field]: next } };
       }
       const anchor = current.flower1[field];
+      if (field === 'x') return shiftGroup(current, next - anchor, 0);
+      if (field === 'y') return shiftGroup(current, 0, next - anchor);
       const updated = { ...current };
       CLUSTER_KEYS.forEach((key) => {
         const old = current[key][field];
@@ -777,8 +824,8 @@ const PondSceneContent = ({
     // BLOOMED = the lotus already bloomed and its card is coming: never say the "hold" prompt
     // again (on Continue it used to play, get cut by the card, then "say it with me").
     if (sceneState?.phase === PHASES.LOTUS_ACTIVE) return 'lotusRound';
-    if (sceneState?.phase === PHASES.INITIAL || sceneState?.phase === PHASES.ROCK_MOVING) return null; // replacement VO pending
-    if (sceneState?.phase === PHASES.REEDS_ACTIVE) return null; // replacement VO pending
+    if (sceneState?.phase === PHASES.INITIAL || sceneState?.phase === PHASES.ROCK_MOVING) return POND_ROCK_GAME ? 'rockRound' : null;
+    if (sceneState?.phase === PHASES.REEDS_ACTIVE) return POND_ROCK_GAME ? 'reedsRound' : null;
     return null;
   }, [
     sceneState?.phase,
@@ -950,7 +997,7 @@ const PondSceneContent = ({
       PHASES.REEDS_ACTIVE,
       PHASES.LOTUS_ACTIVE
     ];
-    const isHintPhase = (sceneState?.phase === PHASES.LOTUS_ACTIVE)
+    const isHintPhase = (POND_ROCK_GAME ? hintPhases.includes(sceneState?.phase) : sceneState?.phase === PHASES.LOTUS_ACTIVE)
       && sceneState?.welcomeShown
       && !pondPaused
       && !revealConfig
@@ -991,7 +1038,7 @@ const PondSceneContent = ({
   // (KNOWN_PITFALLS 25). The started-marker is set inside the timer, so a paused/re-run effect can still speak it.
   useEffect(() => {
     const leafBeat = [PHASES.INITIAL, PHASES.ROCK_MOVING, PHASES.REEDS_ACTIVE].includes(sceneState?.phase);
-    if (!sceneState?.welcomeShown || !leafBeat || leafWaterDone || leafIntroDone
+    if (POND_ROCK_GAME || !sceneState?.welcomeShown || !leafBeat || leafWaterDone || leafIntroDone
       || pondPaused || revealConfig || showSceneCompletion) return undefined;
     const startTimer = window.setTimeout(() => {
       if (leftSceneRef.current || firstLineStartedRef.current.has('leaf:opening')) return;
@@ -1875,7 +1922,7 @@ const PondSceneContent = ({
                 draggable={false}
               />
 
-              {false && <GestureDemo
+              {POND_ROCK_GAME && <GestureDemo
                 paused={isSymbolPopupOpen}
                 // Hold demos show the full progress ring, matching drag/swipe
                 // demos that teach the complete action path.
@@ -1902,7 +1949,7 @@ const PondSceneContent = ({
               <div
                 className={`
                   pond-strength-rock-wrap
-                  ${''}
+                  ${POND_ROCK_GAME && sceneState.rockMoved ? 'moved' : ''}
                 `}
                 onPointerDown={layoutOpen ? (e) => startMainDrag('rock', e) : undefined}
                 style={layoutOpen ? { cursor: 'move' } : undefined}
@@ -1920,14 +1967,14 @@ const PondSceneContent = ({
                     cue. From L2 on, the full GestureDemo below (hand + its
                     own hold ring) takes over; showing both at once was two
                     overlapping rings pulsing at different rates. */}
-                {false && !sceneState.rockMoved && rockHoldProgress <= 0 && effectiveHintLevel >= 1 && (
+                {POND_ROCK_GAME && !sceneState.rockMoved && rockHoldProgress <= 0 && effectiveHintLevel >= 1 && (
                   <div
                     className="pond-hold-hint-ring pond-hold-hint-ring--rock"
                     aria-hidden="true"
                   />
                 )}
 
-                {false && !sceneState.rockMoved && rockHoldProgress > 0 && (
+                {POND_ROCK_GAME && !sceneState.rockMoved && rockHoldProgress > 0 && (
                   <svg
                     viewBox="0 0 100 100"
                     className="pond-rock-strength-ring"
@@ -1949,7 +1996,7 @@ const PondSceneContent = ({
                 )}
               </div>
 
-              {false && !sceneState.rockMoved && (
+              {POND_ROCK_GAME && !sceneState.rockMoved && (
                 <div
                   role="button"
                   aria-label="Press and hold zone for the heavy rock"
@@ -1999,27 +2046,69 @@ const PondSceneContent = ({
                             <option value="turtle">Sad turtle</option>
                             <option value="mud">Muddy pond (picture)</option>
                           </optgroup>
-                          <optgroup label="2 · Game start">
-                            <option value="leafSource">Water source (stream start)</option>
-                            <option value="leaf1">Leaf 1 start</option>
-                            <option value="leaf2">Leaf 2 start</option>
-                            <option value="leaf3">Leaf 3 start</option>
-                          </optgroup>
-                          <optgroup label="3 · Game target &amp; blocker">
-                            <option value="leafRock">Rock blocker (oval)</option>
-                            <option value="leafPond">Pond target (oval)</option>
-                          </optgroup>
-                          <optgroup label="4 · Hand cue">
-                            <option value="lotusCue">Lotus hand hold point</option>
-                          </optgroup>
+                          {POND_ROCK_GAME ? (
+                            <>
+                              <optgroup label="2 · Rock and flowers">
+                                <option value="rockHit">Rock hold zone</option>
+                                <option value="flowers">Flowers swipe zone</option>
+                                <option value="cluster">Flowers + pebbles (move as a group)</option>
+                                <option value="flower1">Flower 1</option>
+                                <option value="flower2">Flower 2</option>
+                                <option value="flower3">Flower 3</option>
+                                <option value="flower4">Flower 4</option>
+                                <option value="pebble1">Pebble 1</option>
+                                <option value="pebble2">Pebble 2</option>
+                              </optgroup>
+                              <optgroup label="3 · Water">
+                                <option value="leafSource">Water source (stream start)</option>
+                                <option value="leafPond">Pond (where the water ends)</option>
+                              </optgroup>
+                              <optgroup label="4 · Hand cue">
+                                <option value="rockCue">Rock hand hold point</option>
+                                <option value="reedsCueFrom">Flowers hand start</option>
+                                <option value="reedsCueToIntro">Flowers hand end</option>
+                                <option value="lotusCue">Lotus hand hold point</option>
+                              </optgroup>
+                            </>
+                          ) : (
+                            <>
+                              <optgroup label="2 · Game start">
+                                <option value="leafSource">Water source (stream start)</option>
+                                <option value="leaf1">Leaf 1 start</option>
+                                <option value="leaf2">Leaf 2 start</option>
+                                <option value="leaf3">Leaf 3 start</option>
+                              </optgroup>
+                              <optgroup label="3 · Game target &amp; blocker">
+                                <option value="leafRock">Rock blocker (oval)</option>
+                                <option value="leafPond">Pond target (oval)</option>
+                              </optgroup>
+                              <optgroup label="4 · Hand cue">
+                                <option value="lotusCue">Lotus hand hold point</option>
+                              </optgroup>
+                            </>
+                          )}
                         </select>
                       </label>
-                      {(layoutKey.endsWith('Cue') || layoutKey.startsWith('reedsCue') || ['leafSource', 'leaf1', 'leaf2', 'leaf3'].includes(layoutKey) ? ['x', 'y'] : ['x', 'y', 'size']).map((field) => (
-                        <label key={field}>{field.toUpperCase()}
-                          <input type="range" min="0" max="100" step="0.5" value={activeLayout[field]} onChange={(e) => updatePondLayout(field, e.target.value)} />
-                          <input type="number" min="0" max="100" step="0.5" value={activeLayout[field]} onChange={(e) => updatePondLayout(field, e.target.value)} />
-                        </label>
-                      ))}
+                      {[
+                        ...(layoutKey.endsWith('Cue') || layoutKey.startsWith('reedsCue') || ['leafSource', 'leaf1', 'leaf2', 'leaf3'].includes(layoutKey) ? ['x', 'y'] : ['x', 'y', 'size']),
+                        // A single flower can also lean: it turns around the bottom of its stem.
+                        ...(/^flower\d$/.test(layoutKey) ? ['rot'] : []),
+                      ].map((field) => {
+                        const isRot = field === 'rot';
+                        const min = isRot ? -90 : 0;
+                        const max = isRot ? 90 : 100;
+                        const value = activeLayout[field] ?? 0;
+                        return (
+                          <label key={field}>{isRot ? 'ROTATE°' : field.toUpperCase()}
+                            <input type="range" min={min} max={max} step={isRot ? 1 : 0.5} value={value} onChange={(e) => updatePondLayout(field, e.target.value)} />
+                            <input type="number" min={min} max={max} step={isRot ? 1 : 0.5} value={value} onChange={(e) => updatePondLayout(field, e.target.value)} />
+                          </label>
+                        );
+                      })}
+                      <label style={{ fontWeight: 400 }}>
+                        <input type="checkbox" checked={showLayoutPoints} onChange={(e) => setShowLayoutPoints(e.target.checked)} />
+                        {' '}Show all hand / water points
+                      </label>
                       <button type="button" onClick={() => setPondLayout(DEFAULT_POND_LAYOUT)}>Reset</button>
                       <button
                         type="button"
@@ -2052,7 +2141,15 @@ const PondSceneContent = ({
 
               {/* Layout debug only: the hand cue points have no element of their own, so show a
                   draggable dot for each (the label says which one) to place the hand by eye. */}
-              {layoutOpen && [
+              {layoutOpen && (POND_ROCK_GAME ? [
+                ['leafSource', 'water source'],
+                ['leafPond', 'pond'],
+                ['mud', 'mud corner'],
+                ['rockCue', 'rock hold'],
+                ['reedsCueFrom', 'flowers hand start'],
+                ['reedsCueToIntro', 'flowers hand end'],
+                ['lotusCue', 'lotus hold'],
+              ] : [
                 ['leafSource', 'water source'],
                 ['leafRock', 'rock blocker'],
                 ['leafPond', 'pond target'],
@@ -2061,7 +2158,7 @@ const PondSceneContent = ({
                 ['leaf3', 'leaf 3'],
                 ['mud', 'mud corner'],
                 ['lotusCue', 'lotus hold'],
-              ].map(([key, label]) => (
+              ]).filter(([key]) => showLayoutPoints || key === layoutKey).map(([key, label]) => (
                 <div
                   key={key}
                   onPointerDown={(e) => startMainDrag(key, e)}
@@ -2084,7 +2181,7 @@ const PondSceneContent = ({
                 </div>
               ))}
 
-              {false && <GestureDemo
+              {POND_ROCK_GAME && <GestureDemo
                 paused={isSymbolPopupOpen}
                 type="drag"
                 from={pondLayout.reedsCueFrom}
@@ -2108,7 +2205,7 @@ const PondSceneContent = ({
                 zIndex={28}
               />}
 
-              {false && !sceneState.reedsParted && (
+              {POND_ROCK_GAME && !sceneState.reedsParted && (
                 <div
                   role="button"
                   aria-label="Gently move the flowers aside"
@@ -2136,7 +2233,7 @@ const PondSceneContent = ({
                   them aside doesn't make them disappear, just clears the way
                   for the water. Only the (invisible) hit-zone above unmounts
                   once parted, since it has no more job to do. */}
-              {false && ['flower1', 'flower2', 'flower3', 'flower4'].map((key, i) => {
+              {POND_ROCK_GAME && ['flower1', 'flower2', 'flower3', 'flower4'].map((key, i) => {
                 // L1 hint: the flowers themselves briefly part outward and
                 // return — "these move sideways" — instead of a gold glow.
                 // Only while nothing is actively dragging, so it never
@@ -2158,13 +2255,18 @@ const PondSceneContent = ({
                       width: `var(--pond-${key}-size)`,
                       cursor: layoutOpen ? 'move' : undefined,
                       pointerEvents: layoutOpen ? 'auto' : 'none',
+                      ...layoutPieceStyle(key),
+                      // Lean set in the layout panel, turned around the bottom of the stem. The
+                      // separate `rotate` property stacks with the parting / hint transforms.
+                      rotate: `${pondLayout[key].rot || 0}deg`,
+                      transformOrigin: '50% 100%',
                       '--pond-flower-hint-x': i % 2 === 0 ? '-6px' : '6px',
                     }}
                     onPointerDown={layoutOpen ? (e) => startMainDrag(key, e) : undefined}
                   />
                 );
               })}
-              {false && ['pebble1', 'pebble2', 'pebble3', 'pebble4'].map((key) => (
+              {POND_ROCK_GAME && ['pebble1', 'pebble2'].map((key) => (
                 <img
                   key={key}
                   src={pondPebble}
@@ -2177,6 +2279,7 @@ const PondSceneContent = ({
                     width: `var(--pond-${key}-size)`,
                     cursor: layoutOpen ? 'move' : undefined,
                     pointerEvents: layoutOpen ? 'auto' : 'none',
+                    ...layoutPieceStyle(key),
                   }}
                   onPointerDown={layoutOpen ? (e) => startMainDrag(key, e) : undefined}
                 />
@@ -2206,7 +2309,13 @@ const PondSceneContent = ({
               <VakratundaLeafWater
                 key={leafGameKey}
                 paused={pondPaused}
-                active={sceneState.welcomeShown && [PHASES.INITIAL, PHASES.ROCK_MOVING, PHASES.REEDS_ACTIVE].includes(sceneState.phase)}
+                active={!POND_ROCK_GAME && sceneState.welcomeShown && [PHASES.INITIAL, PHASES.ROCK_MOVING, PHASES.REEDS_ACTIVE].includes(sceneState.phase)}
+                scriptedWaterStage={POND_ROCK_GAME ? waterStage : null}
+                scriptedStops={{
+                  // The water stops at the rock picture's left edge (~4.8% in from its box), so it follows the rock when it is moved.
+                  rockX: ((pondLayout.rock.x + 4.8) / 100) * 1024,
+                  flowersX: (pondLayout.flowers.x / 100) * 1024,
+                }}
                 onWaterReached={finishLeafWater}
                 speakLine={speakPondPrompt}
                 isLineSpeaking={() => !!currentLineKeyRef.current}

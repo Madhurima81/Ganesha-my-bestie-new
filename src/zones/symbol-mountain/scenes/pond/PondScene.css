@@ -834,7 +834,8 @@
 }
 
 .pond-strength-rock-wrap.moved {
-  transform: translate(-36%, 20%) rotate(-7deg);
+  /* New art: the rock rolls DOWN off the stream line (the water runs straight along y≈66%). */
+  transform: translate(-8%, 46%) rotate(-7deg);
   pointer-events: none;
 }
 
@@ -1308,8 +1309,4 @@
   width:39%; height:auto;
   z-index:11; pointer-events:none;
   object-fit:contain;
-}
-/* Keep the heavy rock stationary after the water succeeds. */
-.pond-scene-container .pond-strength-rock-wrap.moved {
-  transform:none;
 }
