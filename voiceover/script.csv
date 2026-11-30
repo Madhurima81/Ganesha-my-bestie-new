@@ -159,7 +159,7 @@ mountain-symbols-16.mp3,symbol-mountain,symbol,instruction,Listen again — wher
 mountain-symbols-17.mp3,symbol-mountain,symbol,feedback,"You looked, listened, and used what you had to help.",P2 | source: symbol-mountain/scenes/tusk/SymbolMountainSceneV3.jsx:98
 mountain-symbols-18.mp3,symbol-mountain,symbol,feedback,You focused on what mattered.,P2 | source: symbol-mountain/scenes/tusk/SymbolMountainSceneV3.jsx:1374
 mountain-symbols-19.mp3,symbol-mountain,symbol,feedback,You listened for what helped.,P2 | source: symbol-mountain/scenes/tusk/SymbolMountainSceneV3.jsx:1374
-mountain-symbols-20.mp3,symbol-mountain,symbol,feedback,You used what you had for something important.,P2 | source: symbol-mountain/scenes/tusk/SymbolMountainSceneV3.jsx:1374
+mountain-symbols-20.mp3,symbol-mountain,symbol,feedback,You used what you had to finish what you started.,P2 | source: symbol-mountain/scenes/tusk/SymbolMountainSceneV3.jsx:1374
 mountain-symbols-21.mp3,symbol-mountain,symbol,instruction,"Oh no, the little bird's nest is broken. Bunny wants to rebuild it. Can the broken twig help? Drag it to the nest.",P2 | TOO LONG: 23 words (>20) - split into 2 clips for ages 5-7 | source: symbol-mountain/scenes/tusk/tuskNestFlow.json/beats/0/before/audio/voText
 mountain-symbols-22.mp3,symbol-mountain,symbol,instruction,Add the twig to the nest.,P2 | source: symbol-mountain/scenes/tusk/tuskNestFlow.json/beats/0/hints/l2VoText
 mountain-symbols-23.mp3,symbol-mountain,symbol,story,What about the short grass?,P2 | source: symbol-mountain/scenes/tusk/tuskNestFlow.json/beats/1/before/audio/voText
@@ -177,12 +177,12 @@ mountain-symbols-34.mp3,symbol-mountain,symbol,instruction,Listen for the grass 
 mountain-symbols-35.mp3,symbol-mountain,symbol,instruction,Where did you hear the grass?,P2 | added by hand 2026-11-16 (generator inputs gone) | source: EarsSoundMatchGame.jsx ROUNDS[cow].choosePrompt
 mountain-symbols-36.mp3,symbol-mountain,symbol,instruction,"Say with me, I can focus on what matters.",P2 | added by hand 2026-11-16 (generator inputs gone) | source: SymbolAutoReveal.jsx:99 (Eyes card)
 mountain-symbols-37.mp3,symbol-mountain,symbol,instruction,"Say with me, I can listen for what helps me.",P2 | added by hand 2026-11-16 (generator inputs gone) | source: SymbolAutoReveal.jsx:99 (Ears card)
-mountain-symbols-38.mp3,symbol-mountain,symbol,instruction,"Say with me, I can use what I have for something important.",P2 | added by hand 2026-11-16 (generator inputs gone) | source: SymbolAutoReveal.jsx:99 (Tusk card)
+mountain-symbols-38.mp3,symbol-mountain,symbol,instruction,"Say with me, I can use what I have to finish what I started.",P2 | added by hand 2026-11-16 (generator inputs gone) | source: SymbolAutoReveal.jsx:99 (Tusk card)
 mountain-final-01.mp3,symbol-mountain,final-scene,feedback,You found all eight symbols. Let’s see what you remember.,P2 | source: voiceGuidance.js[symbol-mountain.final-scene.openingModalPrompt]
 mountain-final-02.mp3,symbol-mountain,final-scene,story,Eyes. I can focus on what matters.,P2 | source: voiceGuidance.js[symbol-mountain.final-scene.cardEyes]
 mountain-final-03.mp3,symbol-mountain,final-scene,story,Ears. I can listen for what helps me.,P2 | source: voiceGuidance.js[symbol-mountain.final-scene.cardEars]
 mountain-final-04.mp3,symbol-mountain,final-scene,story,Trunk. I can be strong and gentle.,P2 | source: voiceGuidance.js[symbol-mountain.final-scene.cardTrunk]
-mountain-final-05.mp3,symbol-mountain,final-scene,story,Tusk. I can use what I have for something important.,P2 | source: voiceGuidance.js[symbol-mountain.final-scene.cardTusk]
+mountain-final-05.mp3,symbol-mountain,final-scene,story,Tusk. I can use what I have to finish what I started.,P2 | source: voiceGuidance.js[symbol-mountain.final-scene.cardTusk]
 mountain-final-06.mp3,symbol-mountain,final-scene,story,"Modak. I can learn, keep trying, and find joy.",P2 | PRONOUNCE: Modak [MO-dak] | source: voiceGuidance.js[symbol-mountain.final-scene.cardModak]
 mountain-final-07.mp3,symbol-mountain,final-scene,feedback,Lotus. I can keep growing when things are hard.,P2 | source: voiceGuidance.js[symbol-mountain.final-scene.cardLotus]
 mountain-final-08.mp3,symbol-mountain,final-scene,story,Big Belly. I can have lots of feelings and keep going.,P2 | source: voiceGuidance.js[symbol-mountain.final-scene.cardBelly]

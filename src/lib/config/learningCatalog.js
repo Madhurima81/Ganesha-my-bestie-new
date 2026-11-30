@@ -186,12 +186,12 @@ export const LEARNING_CATALOG = {
     title: 'Tusk',
     childMeaning:
       'Something imperfect or broken can still be useful when it serves something important.',
-    affirmation: 'I can use what I have for something important.',
+    affirmation: 'I can use what I have to finish what I started.',
     parent: {
       explored:
         'Your child explored that value does not disappear because something is imperfect; what matters is how it can still serve an important purpose.',
       ask:
-        'What do you have that you could use for something important?',
+        'What do you have that could help you finish something you started?',
       try:
         'Take something limited, imperfect or not ideal and find a meaningful use for it.',
       watchFor:

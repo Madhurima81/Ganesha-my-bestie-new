@@ -533,7 +533,7 @@ export const VOICE_SCRIPTS = {
         text: "Trunk. I can be strong and gentle."
       },
       cardTusk: {
-        text: "Tusk. I can use what I have for something important."
+        text: "Tusk. I can use what I have to finish what I started."
       },
       cardModak: {
         text: "Modak. I can learn, keep trying, and find joy."

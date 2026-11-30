@@ -148,9 +148,9 @@ const SACRED_SYMBOLS = [
     emoji: '??',
     image: symbolTuskColored,
     associationIcon: iconHammer,
-    associationText: "I can use what I have for something important.",
+    associationText: "I can use what I have to finish what I started.",
     bodyPartImage: ganeshaTusk,
-    blessing: "Tusk. I can use what I have for something important.",
+    blessing: "Tusk. I can use what I have to finish what I started.",
     bodyPart: 'tusk',
     correctZone: 'tusk',
     wrongZones: ['ears', 'left-hand', 'belly', 'trunk']

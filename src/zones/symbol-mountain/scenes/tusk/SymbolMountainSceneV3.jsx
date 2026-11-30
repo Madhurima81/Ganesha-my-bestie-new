@@ -457,7 +457,7 @@ const SymbolMountainSceneContent = ({
         symbolId: 'tusk',
         symbolImage: symbolTuskColored,
         symbolName: 'Tusk',
-        affirmation: 'I can use what I have for something important.',
+        affirmation: 'I can use what I have to finish what I started.',
         sidebarTarget: getSidebarTarget('tusk'),
         sayWithMeDelayMs: REVEAL_SAY_WITH_ME_DELAY_MS
       };
@@ -1369,7 +1369,7 @@ const SymbolMountainSceneContent = ({
                   const lines = {
                     eyes: 'You focused on what mattered.',
                     ears: 'You listened for what helped.',
-                    tusk: 'You used what you had for something important.',
+                    tusk: 'You used what you had to finish what you started.',
                   };
                   const symbol = symbolByPetal[earnedPetal?.id];
                   // The Mandala holds the next symbol until this line ends (done). No extra

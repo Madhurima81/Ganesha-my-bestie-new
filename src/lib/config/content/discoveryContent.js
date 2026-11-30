@@ -113,7 +113,7 @@ export const DISCOVERY_CONTENT = {
 
       tusk: {
         title: "Tusk",
-        affirmation: "I can use what I have for something important.",
+        affirmation: "I can use what I have to finish what I started.",
         icon: 'ganesha-tusk'
       }
     }

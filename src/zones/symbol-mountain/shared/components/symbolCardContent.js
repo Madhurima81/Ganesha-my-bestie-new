@@ -105,13 +105,13 @@ export const symbolCardContent = {
   tusk: {
     label: 'Tusk',
     icon: '/images/icons/broken-tusk-symbol.webp',
-    affirmation: 'I can use what I have for something important.',
+    affirmation: 'I can use what I have to finish what I started.',
     ganeshaLines: [
       'Ganesha’s tusk reminds us: even broken things can still help.',
       'Something broken, bent, torn, or short can still be useful for an important purpose.',
     ],
     invitation:
       'Think of something old or broken. What could it still help with?',
-    gift: 'You can use what you have for something important.',
+    gift: 'You can use what you have to finish what you started.',
   },
 };
