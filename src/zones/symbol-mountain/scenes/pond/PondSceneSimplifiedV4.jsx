@@ -111,9 +111,9 @@ const VOICE_LINES = {
   earlyReeds: 'A little farther.',
   // Leaf-and-water game (replaces the rock / reeds beats). Opening line names the action; the hand cues on "Drag".
   leafOpening: 'The rock is blocking the water! Drag a leaf into the water to find another way.',
-  leafPlaced: 'Now drag the little circle to turn the leaf.',
-  leafTurning: 'You turned the leaf!',
-  leafSecond: 'Now drag the other leaf into the water’s path to help it reach the lotus.',
+  leafPlaced: 'Now drag the little circle to turn this leaf.',
+  leafTurning: 'Look! The water is changing direction!',
+  leafSecond: 'Look! The water has a new path. Now drag the other leaf into the stream.',
   trunkSuccess: 'You found another way! The lotus is standing tall.',
   // Adaptive hint ladder: L1 is visual only, so only L2 / L3 have a line.
   leafHintPlaceL2: 'Try putting a leaf in the water.',
@@ -124,8 +124,8 @@ const VOICE_LINES = {
   leafHintGuideL3: 'Try moving or turning a leaf.',
   leafHintSecondPlaceL2: 'Could the other leaf help?',
   leafHintSecondPlaceL3: 'Drag the other leaf into the water’s path.',
-  leafHintSecondRotateL2: 'Try turning the second leaf.',
-  leafHintSecondRotateL3: 'Drag its little circle to turn the leaf.',
+  leafHintSecondRotateL2: 'Try turning the little circle.',
+  leafHintSecondRotateL3: 'Drag the circle to guide the water towards the lotus.',
 
   // Lotus phase (press-and-hold to bloom) — second
   lotusRound: 'Hold the bud to help it bloom.',
@@ -356,7 +356,7 @@ const PondSceneContent = ({
     pebble2: { x: 50, y: 65.7, size: 5.5 },
     pebble3: { x: 50.4, y: 69.3, size: 6 },
     pebble4: { x: 48.2, y: 67.9, size: 5.5 },
-    turtle: { x: 49.8, y: 39, size: 6.5 },
+    turtle: { x: 24.6, y: 82.4, size: 6.5 },
     // Hand cues are absolute CENTRE points (% of stage), unlike the element x/y above which are
     // box corners. Measured from the checklist screenshots at 1024x670: the flower/pebble cluster
     // is centred near (53, 59) and the lotus bud near (69.5, 52.5).
@@ -372,7 +372,7 @@ const PondSceneContent = ({
     leafRock: { x: 46.1, y: 66.7, size: 9.8 },
     leafPond: { x: 74.8, y: 63.7, size: 8.5 },
     leaf1: { x: 37.1, y: 39.2, size: 0 },
-    leaf2: { x: 62.4, y: 42.2, size: 0 },
+    leaf2: { x: 58.6, y: 56.7, size: 0 },
     leaf3: { x: 71.8, y: 46.3, size: 0 },
     mud: { x: 57, y: 55, size: 39 },
   };
@@ -485,6 +485,7 @@ const PondSceneContent = ({
   const sidebarPause = useSidebarPause();
   const {
     playTracked,
+    clearActive: clearActiveVoice,
     beginPause: beginSidebarPause,
     endPause: endSidebarPause,
   } = sidebarPause;
@@ -794,6 +795,19 @@ const PondSceneContent = ({
     resetIdleBaseline();
     speakPondPrompt(replayKey, () => { resetIdleBaseline(); done?.(); });
   }, [getPromptKeyForPhase, speakPondPrompt, resetIdleBaseline]);
+  // The moment the child touches a leaf (Modak pattern): the line stops, its hand goes, and a
+  // stopped opening line still counts as heard so the hint clock can run. A deliberate stop is
+  // not a sidebar interruption, so nothing is left to replay.
+  const stopVoiceForAction = useCallback(() => {
+    if (currentLineKeyRef.current) {
+      clearActiveVoice();
+      stopSpokenVoice();
+      currentLineKeyRef.current = null;
+    }
+    setLeafHand(null);
+    setLeafIntroDone(true);
+  }, [clearActiveVoice, stopSpokenVoice]);
+
   function onPauseHide() {
     stopSpokenVoice();
     if (rockHoldRafRef.current) {
@@ -2198,6 +2212,7 @@ const PondSceneContent = ({
                 isLineSpeaking={() => !!currentLineKeyRef.current}
                 introDone={leafIntroDone}
                 handCue={leafHand}
+                onActionStart={stopVoiceForAction}
                 allowThirdLeaf={false}
                 geometry={leafGeometry}
                 leafStarts={leafStarts}

@@ -16,10 +16,19 @@ const STEP = 7;
 const MAX_STEPS = 125; // longest successful route is ~111 steps (measured), so 125 never blocks a real solution
 const DEFAULT_GEOMETRY = { source: SOURCE, rock: ROCK, pond: POND };
 const DEFAULT_LEAVES = [
-  { id: 1, x: 380, y: 263, angle: 30 },
-  { id: 2, x: 639, y: 283, angle: -35 },
+  { id: 1, x: 380, y: 263, angle: -38 },
+  { id: 2, x: 600, y: 380, angle: -35 },
 ];
-const THIRD_LEAF = { id: 3, x: 735, y: 310, angle: -28 };
+// The leaf picture is 130 x 60; its visible body is a little smaller. Contact strip is slightly
+// forgiving (child fingers) but the water must really cross the leaf.
+const LEAF_HALF_LEN = 60;
+const LEAF_HALF_WIDTH = 26;
+// Invisible drag boundary: a leaf never goes under the symbol sidebar on the right (stage x ≈ 945+).
+const LEAF_MAX_X = 850;
+// A leaf may point down and back towards the pond (up to 110°), so from ANY spot on the water there
+// is a turn that reaches the lotus (measured: 0 of 38 spots fail; at 68° the right-most 3 could not).
+const MAX_DOWN_TURN = 110;
+const THIRD_LEAF ={ id: 3, x: 735, y: 310, angle: -28 };
 
 // Layout-debug helpers: pondLayout stores stage-% points; the game works in 1024x670 stage px.
 const pxX = (pct) => (pct / 100) * VW;
@@ -56,6 +65,7 @@ export function simulateVakratundaFlow(leaves, geometry = DEFAULT_GEOMETRY) {
   let x = source.x;
   let y = source.y;
   let angle = 0;
+  let targetAngle = 0;
   let remainingSteer = 0;
   const points = [[x, y]];
   const contacts = [];
@@ -68,8 +78,16 @@ export function simulateVakratundaFlow(leaves, geometry = DEFAULT_GEOMETRY) {
       let closestDistance = Infinity;
       leaves.forEach((leaf) => {
         if (used.has(leaf.id)) return;
-        const distance = Math.hypot(x - leaf.x, y - leaf.y);
-        if (distance < 70 && distance < closestDistance) {
+        // Contact = the water passes over the leaf's own body (a strip along its length, turned
+        // with the leaf), not "near its centre": the water must visibly meet the leaf.
+        const a = leaf.angle * Math.PI / 180;
+        const dx = x - leaf.x;
+        const dy = y - leaf.y;
+        const along = dx * Math.cos(a) + dy * Math.sin(a);
+        const across = -dx * Math.sin(a) + dy * Math.cos(a);
+        if (Math.abs(along) > LEAF_HALF_LEN || Math.abs(across) > LEAF_HALF_WIDTH) return;
+        const distance = Math.abs(across);
+        if (distance < closestDistance) {
           closest = leaf;
           closestDistance = distance;
         }
@@ -77,13 +95,16 @@ export function simulateVakratundaFlow(leaves, geometry = DEFAULT_GEOMETRY) {
       if (closest) {
         used.add(closest.id);
         contacts.push({ id: closest.id, x, y });
-        angle = closest.angle * Math.PI / 180;
+        targetAngle = closest.angle * Math.PI / 180;
         remainingSteer = 155;
       }
     }
-    if (remainingSteer > 0) remainingSteer -= STEP;
-    else angle += (0 - angle) * 0.055;
-    angle = clamp(angle, -1.18, 1.18);
+    if (remainingSteer > 0) {
+      remainingSteer -= STEP;
+      // Curve onto the leaf's direction over a few steps instead of a hard elbow.
+      angle += (targetAngle - angle) * 0.35;
+    } else angle += (0 - angle) * 0.055;
+    angle = clamp(angle, -1.18, MAX_DOWN_TURN * Math.PI / 180);
 
     const nextX = x + Math.cos(angle) * STEP;
     const nextY = y + Math.sin(angle) * STEP;
@@ -131,7 +152,6 @@ const TICK_MS = 250;
 const FINGER_SIZE = 96;
 const HINT_LINES = {
   placeFirst: ['leafHintPlaceL2', 'leafHintPlaceL3'],
-  rotateFirst: ['leafHintRotateL2', 'leafHintRotateL3'],
   placeSecond: ['leafHintSecondPlaceL2', 'leafHintSecondPlaceL3'],
   rotateSecond: ['leafHintSecondRotateL2', 'leafHintSecondRotateL3'],
   adjust: ['leafHintGuideL2', 'leafHintGuideL3'],
@@ -182,6 +202,7 @@ export default function VakratundaLeafWater({
   paused = false,
   onWaterReached = () => {},
   onFirstAttempt = () => {},
+  onActionStart = () => {}, // child touched a leaf / handle: scene stops the speaking line and its hand
   allowThirdLeaf = false,
   showDebug = false,
   geometry = DEFAULT_GEOMETRY,
@@ -209,33 +230,30 @@ export default function VakratundaLeafWater({
   const [selected, setSelected] = useState(null);
   const [extraAdded, setExtraAdded] = useState(false);
   const [hasAdjusted, setHasAdjusted] = useState(false);
-  const [hasRotated, setHasRotated] = useState(false);
+  const [firstPlaced, setFirstPlaced] = useState(false);
   const [secondRotated, setSecondRotated] = useState(false);
-  const [firstLeafId, setFirstLeafId] = useState(null);
-  const [firstRotateIntroDone, setFirstRotateIntroDone] = useState(false);
+  const [secondRotateIntroDone, setSecondRotateIntroDone] = useState(false);
   const [secondIntroDone, setSecondIntroDone] = useState(false);
   const [finished, setFinished] = useState(false);
   const [level, setLevel] = useState(0);
   const [handleCue, setHandleCue] = useState(false);
   const svgRef = useRef(null);
   const notifiedRef = useRef(false);
-  // Progressive reveal: initially only leaf 1 exists in the child's playable world.
-  // Leaf 2 enters both the water simulation and the drawing only after the
-  // first leaf has produced a meaningful change of direction (hasRotated).
-  // Keep both leaves editable thereafter; don't re-hide leaf 2 on readjustment.
+  // Leaf 1 is placement-only and has a fixed steering angle. Leaf 2 appears
+  // as soon as Leaf 1 is placed in flowing water; only Leaf 2 rotates.
   const visibleLeaves = useMemo(
-    () => hasRotated ? leaves : leaves.filter((leaf) => leaf.id === 1),
-    [leaves, hasRotated]
+    () => firstPlaced ? leaves : leaves.filter((leaf) => leaf.id === 1),
+    [leaves, firstPlaced]
   );
   const flow = useMemo(
-    () => simulateVakratundaFlow(visibleLeaves, geometry),
+    () => simulateVakratundaFlow(visibleLeaves.filter((leaf) => leaf.id !== 2 || leaf.moved), geometry),
     [visibleLeaves, geometry]
   );
   const { source, rock, pond } = geometry;
   const artEnd = 378; // painted banks stop just inside the rock
   const path = useMemo(() => smoothPath(flow.points), [flow.points]);
   // The painted SVG supplies the banks and the resting water up to the rock; live water sits on top.
-  const atPond = hasAdjusted && flow.reason === 'pond' && flow.contacts.length >= 2;
+  const atPond = secondRotated && flow.reason === 'pond' && flow.used.has(1) && flow.used.has(2);
   const tip = flow.points[flow.points.length - 1];
   // Water that reaches nothing (ran off the stage or out of length) thins out over its last ~150px
   // instead of running hard to the edge. The gradient lies along the end of the path.
@@ -247,30 +265,23 @@ export default function VakratundaLeafWater({
   leavesRef.current = leaves;
   const flowRef = useRef(flow);
   flowRef.current = flow;
-  // Leaves the water has ever touched keep their turn handle even if moved out of the stream.
-  const rotatableRef = useRef(new Set());
-  flow.used.forEach((id) => rotatableRef.current.add(id));
+  // Once the water has touched leaf 2 it keeps its turn handle, even if moved out of the stream.
+  const secondRotatableRef = useRef(false);
+  if (flow.used.has(2)) secondRotatableRef.current = true;
 
-  // Two independent leaf tasks, each with its own placement and rotation ladder.
-  // Never confuse moving leaf two with turning leaf one.
-  const firstContactId = firstLeafId ?? flow.contacts[0]?.id ?? null;
-  const firstIsInFlow = firstContactId !== null && flow.used.has(firstContactId);
+  // Only three teaching beats. Never request rotation of Leaf 1.
   const secondLeaf = leaves.find((leaf) => leaf.id === 2) ?? null;
-  const secondIsInFlow = !!secondLeaf && flow.used.has(secondLeaf.id);
-  const stage = !firstIsInFlow && !hasRotated ? 'placeFirst'
-    : !hasRotated ? 'rotateFirst'
+  const secondIsInFlow = firstPlaced && !!secondLeaf?.moved && flow.used.has(2);
+  const stage = !firstPlaced ? 'placeFirst'
     : !secondIsInFlow ? 'placeSecond'
     : !secondRotated ? 'rotateSecond'
     : 'adjust';
-  const targetLeafId = stage === 'placeFirst' || stage === 'rotateFirst'
-    ? (firstContactId ?? leaves[0]?.id)
-    : secondLeaf?.id;
-  const placeLeaf = stage === 'placeFirst'
-    ? (leaves.find((leaf) => !flow.used.has(leaf.id)) ?? leaves[0])
-    : stage === 'placeSecond' ? secondLeaf : null;
+  const targetLeafId = stage === 'placeFirst' ? 1 : 2;
+  const placeLeaf = stage === 'placeFirst' ? leaves.find((l) => l.id === 1) :
+    stage === 'placeSecond' ? secondLeaf : null;
   const otherLeaf = stage === 'placeSecond' ? secondLeaf : null;
-  const canStartHints = introDone && (stage !== 'rotateFirst' || firstRotateIntroDone)
-    && (stage !== 'placeSecond' || secondIntroDone);
+  const canStartHints = introDone && (stage !== 'placeSecond' || secondIntroDone)
+    && (stage !== 'rotateSecond' || secondRotateIntroDone);
 
   // ---- voice helpers ----
   const speakingNow = useCallback(() => !!(isLineSpeaking && isLineSpeaking()), [isLineSpeaking]);
@@ -339,24 +350,28 @@ export default function VakratundaLeafWater({
     return () => window.clearInterval(id);
   }, [active, paused, finished, canStartHints, atPond, speakLine, speakingNow, applyLevel]);
 
-  // Teach rotation after the first leaf reaches the stream; the second leaf gets
-  // a separate spoken introduction after the first successful change of direction.
+  // Placing Leaf 1 in the stream (and releasing it) reveals Leaf 2.
+  // The first leaf's angle is fixed: the child never has to rotate it.
   const placedRef = useRef(false);
-  const turningRef = useRef(false);
-  const cueTimerRef = useRef(null);
-  useEffect(() => () => { window.clearTimeout(cueTimerRef.current); }, []);
   useEffect(() => {
-    if (firstLeafId === null && flow.contacts.length > 0 && selected === null) {
-      setFirstLeafId(flow.contacts[0].id);
-    }
-  }, [firstLeafId, flow.contacts, selected]);
-  useEffect(() => {
-    if (placedRef.current || !firstIsInFlow || selected !== null || !active || paused || finished || !introDone) return;
+    if (placedRef.current || firstPlaced || selected !== null || !active || paused || finished || !introDone) return;
+    if (!flow.used.has(1) || !leavesRef.current.find((leaf) => leaf.id === 1)?.moved) return;
     placedRef.current = true;
-    speakWhenFree('leafPlaced', () => setFirstRotateIntroDone(true));
+    setFirstPlaced(true);
+    speakWhenFree('leafSecond', () => setSecondIntroDone(true));
+  }, [firstPlaced, flow, selected, active, paused, finished, introDone, speakWhenFree]);
+
+  // The second leaf has a rotation handle as soon as it enters the stream.
+  const secondPlacementRef = useRef(false);
+  const cueTimerRef = useRef(null);
+  useEffect(() => () => window.clearTimeout(cueTimerRef.current), []);
+  useEffect(() => {
+    if (secondPlacementRef.current || !secondIsInFlow || selected !== null || !active || paused || finished || !secondIntroDone) return;
+    secondPlacementRef.current = true;
+    speakWhenFree('leafPlaced', () => setSecondRotateIntroDone(true));
     setHandleCue(true);
     cueTimerRef.current = window.setTimeout(() => setHandleCue(false), 4500);
-  }, [firstIsInFlow, selected, active, paused, finished, introDone, speakWhenFree]);
+  }, [secondIsInFlow, selected, active, paused, finished, secondIntroDone, speakWhenFree]);
 
   // Do not complete the scene from a transient drag-preview. Let the child release
   // the leaf and SEE the water arrive. Repositioning stays possible until then.
@@ -382,12 +397,20 @@ export default function VakratundaLeafWater({
   }, []);
 
   const beginDrag = useCallback((event, leaf, mode) => {
-    if (!active || paused || finished) return;
+    if (!active || paused || finished || (leaf.id === 1 && mode === 'rotate') || (leaf.id === 2 && !firstPlaced)) return;
     const point = screenPoint(event);
     if (!point) return;
     event.preventDefault();
     event.stopPropagation();
     event.currentTarget.setPointerCapture?.(event.pointerId);
+    // The action starts: the speaking line, its hand, the handle pulse and any showing hint all stop
+    // (Modak pattern). An intro line cut short still counts as heard, so its hint clock can run later.
+    onActionStart();
+    window.clearTimeout(cueTimerRef.current);
+    setHandleCue(false);
+    resetLadder();
+    if (firstPlaced) setSecondIntroDone(true);
+    if (secondIsInFlow) setSecondRotateIntroDone(true);
     const f = flowRef.current;
     dragRef.current = {
       id: leaf.id,
@@ -403,7 +426,7 @@ export default function VakratundaLeafWater({
       changed: false,
     };
     setSelected(leaf.id);
-  }, [active, paused, finished, screenPoint]);
+  }, [active, paused, finished, firstPlaced, secondIsInFlow, screenPoint, onActionStart, resetLadder]);
 
   const moveDrag = useCallback((event) => {
     const drag = dragRef.current;
@@ -417,8 +440,8 @@ export default function VakratundaLeafWater({
     const nextLeaves = leavesRef.current.map((leaf) => {
       if (leaf.id !== drag.id) return leaf;
       const updated = drag.mode === 'rotate'
-        ? { ...leaf, moved: true, angle: clamp(drag.startAngle + ((Math.atan2(point.y - leaf.y, point.x - leaf.x) * 180 / Math.PI - drag.pointerStartAngle + 540) % 360 - 180), -68, 68) }
-        : { ...leaf, moved: true, x: clamp(point.x - drag.offsetX, 58, VW - 60), y: clamp(point.y - drag.offsetY, 150, VH - 42) };
+        ? { ...leaf, moved: true, angle: clamp(drag.startAngle + ((Math.atan2(point.y - leaf.y, point.x - leaf.x) * 180 / Math.PI - drag.pointerStartAngle + 540) % 360 - 180), -68, MAX_DOWN_TURN) }
+        : { ...leaf, moved: true, angle: leaf.id === 1 ? -38 : leaf.angle, x: clamp(point.x - drag.offsetX, 58, LEAF_MAX_X), y: clamp(point.y - drag.offsetY, 150, VH - 42) };
       if (Math.abs(updated.x - leaf.x) + Math.abs(updated.y - leaf.y) + Math.abs(updated.angle - leaf.angle) >= 0.5) {
         drag.changed = true;
       }
@@ -441,35 +464,19 @@ export default function VakratundaLeafWater({
       setHasAdjusted(true);
       // Meaningful manipulation restarts this beat's hint ladder, even after L1/L2.
       resetLadder();
-      if (drag.mode === 'rotate') {
-        const leaf = (drag.previewLeaves || leavesRef.current).find((l) => l.id === drag.id);
-        const f = simulateVakratundaFlow(drag.previewLeaves || leavesRef.current, geometry);
-        const endTip = f.points[f.points.length - 1];
+      if (drag.mode === 'rotate' && drag.id === 2) {
+        const leaf = (drag.previewLeaves || leavesRef.current).find((l) => l.id === 2);
         const turned = leaf ? Math.abs(leaf.angle - drag.startAngle) : 0;
-        // A genuinely rotated leaf counts when it is in the water's path.
-        // The old 50px endpoint threshold blocked ordinary, visibly useful turns.
-        // Check either the before or after contact: rotating can move the tip away.
-        const contacted = drag.startFlow.used.has(drag.id) || f.used.has(drag.id);
-        if (leaf && contacted && turned >= 12) {
-          if (!hasRotated && (firstLeafId === null || leaf.id === firstLeafId)) {
-            setHasRotated(true);
-            if (!turningRef.current) {
-              turningRef.current = true;
-              speakWhenFree('leafTurning', () => {
-                // If the child already placed leaf two during this VO, don't ask them to do it again.
-                const alreadyPlaced = flowRef.current.contacts.some((c) => c.id !== leaf.id);
-                if (alreadyPlaced) { setSecondIntroDone(true); return; }
-                speakWhenFree('leafSecond', () => setSecondIntroDone(true));
-              });
-            }
-          } else if (leaf.id !== firstLeafId) {
-            setSecondRotated(true);
-          }
+        const f = simulateVakratundaFlow(drag.previewLeaves || leavesRef.current, geometry);
+        // A meaningful second-leaf rotation unlocks adjustment, not an arbitrary
+        // endpoint-distance threshold. Actual pond contact still decides success.
+        if (turned >= 12 && (drag.startFlow.used.has(2) || f.used.has(2))) {
+          setSecondRotated(true);
         }
       }
     }
     setSelected(null);
-  }, [hasAdjusted, hasRotated, firstLeafId, onFirstAttempt, speakWhenFree, resetLadder, geometry]);
+  }, [hasAdjusted, onFirstAttempt, resetLadder, geometry]);
 
   // After success the finished water and leaves stay on screen, frozen.
   if (!active && !finished) return null;
@@ -484,7 +491,7 @@ export default function VakratundaLeafWater({
   const placeVec = placeLeaf && (stage === 'placeFirst' || stage === 'placeSecond') && (handCue === 'place' || handCue === 'placeFar')
     ? dragVector(placeLeaf, handCue === 'placeFar') : null;
   const guideVec = stage === 'placeSecond' && handCue === 'guide' && otherLeaf ? dragVector(otherLeaf, false) : null;
-  const swingSweep = (stage === 'rotateFirst' || stage === 'rotateSecond' || stage === 'adjust') && (handCue === 'turn' || handCue === 'turnBig')
+  const swingSweep = (stage === 'rotateSecond' || stage === 'adjust') && (handCue === 'turn' || handCue === 'turnBig')
     ? (handCue === 'turnBig' ? 34 : 20) : 0;
 
   return (
@@ -552,8 +559,8 @@ export default function VakratundaLeafWater({
         {visibleLeaves.map((leaf) => {
           const isTarget = leaf.id === targetLeafId;
           const pulseLeaf = (stage === 'placeFirst' || stage === 'placeSecond') && level >= 1 && isTarget;
-          const canRotate = flow.used.has(leaf.id) || rotatableRef.current.has(leaf.id);
-          const pulseHandle = canRotate && isTarget && ((stage !== 'placeFirst' && stage !== 'placeSecond' && level >= 1) || handleCue);
+          const canRotate = leaf.id === 2 && (secondIsInFlow || secondRotatableRef.current);
+          const pulseHandle = canRotate && isTarget && ((stage === 'rotateSecond' && level >= 1) || handleCue);
           return (
             <g key={leaf.id}
               className={leaf.id === 2 ? 'vak-leaf-game__second-leaf-reveal' : undefined}
@@ -609,7 +616,7 @@ export default function VakratundaLeafWater({
           }}>+ Third leaf</button>
       )}
       {showDebug && <div className="vak-leaf-game__status">
-        {flow.reason} · second leaf: {hasRotated ? 'visible' : 'hidden'} · leaf contacts: {flow.contacts.length} · stage {stage} · hint L{level} · {atPond ? 'water at pond' : 'keep experimenting'}
+        {flow.reason} · second leaf: {firstPlaced ? 'visible' : 'hidden'} · leaf contacts: {flow.contacts.length} · stage {stage} · hint L{level} · {atPond ? 'water at pond' : 'keep experimenting'}
       </div>}
     </div>
   );
