@@ -31,8 +31,8 @@ export const LEARNING_CATALOG = {
     },
     dailyTries: [
       'Pick one big thing you want to do. Take one tiny step today.',
-      'Something feels too big? Do only the next small part.',
-      'Choose one thing and move it forward just a little.',
+      'Something feels too big? Just do the next small part.',
+      "Think of something you've been working on. What little progress have you made?",
     ],
   },
 
@@ -55,8 +55,8 @@ export const LEARNING_CATALOG = {
     },
     dailyTries: [
       'Notice two different feelings you have today.',
-      'When a hard feeling comes, name it and keep going.',
-      'Can two different feelings both be true today?',
+      'When a hard feeling comes, give it some space. You can still keep going.',
+      'Think of a time you felt happy and worried together. Can both feelings be there?',
     ],
   },
 
@@ -78,9 +78,9 @@ export const LEARNING_CATALOG = {
         'Quiet pride or satisfaction after practice, persistence or finally understanding something.',
     },
     dailyTries: [
-      'Try something that feels a little hard today.',
-      'Keep going with one thing long enough to learn something new.',
-      'After you finish something tricky, stop and notice the good feeling inside.',
+      'Try one tricky thing today. Then notice how you feel inside.',
+      "Choose something you'd like to learn. Give it another try today.",
+      'Remember something that was hard at first. How did you feel when you finally did it?',
     ],
   },
 
@@ -103,8 +103,8 @@ export const LEARNING_CATALOG = {
     },
     dailyTries: [
       'Find one thing today that needs strong hands.',
-      'Find one thing that needs gentle hands.',
-      'Before you act, ask: strong or gentle?',
+      'Find something delicate. See how gently you can handle it.',
+      'Before one task today, ask yourself: strong or gentle?',
     ],
   },
 
@@ -126,9 +126,9 @@ export const LEARNING_CATALOG = {
         'A setback, difficult practice, friendship problem or challenge that cannot be removed immediately.',
     },
     dailyTries: [
-      'Something feels hard today? Take one growing step anyway.',
-      'Think of one hard thing you are getting better at.',
-      'Do one small thing that helps you grow through a challenge.',
+      'Try one thing today, even if it feels a little hard.',
+      "Something isn't going your way? Find one way you can still grow.",
+      "Think of something you couldn't do before, but can do a little better now.",
     ],
   },
 
@@ -150,9 +150,9 @@ export const LEARNING_CATALOG = {
         'Distraction by interesting but unimportant details, noise, toys or competing tasks.',
     },
     dailyTries: [
-      'Choose the most important thing to notice right now.',
-      'When lots of things grab your eyes, find what matters most.',
-      'Before you begin, decide: what matters here?',
+      'Choose one important thing to focus on today.',
+      'When lots of things catch your eye, bring your attention back to what matters.',
+      'Before you begin something, ask yourself: what matters most here?',
     ],
   },
 
@@ -174,9 +174,9 @@ export const LEARNING_CATALOG = {
         'Getting pulled by every sound, comment or distraction instead of the information that matters.',
     },
     dailyTries: [
-      'Listen today for one thing that helps you.',
-      'In a noisy moment, find the useful sound or words.',
-      'Before reacting to what you hear, ask: does this help me?',
+      'Listen carefully today for one thing that helps you.',
+      'When lots of sounds are around you, listen for the one that matters.',
+      'Think of something you heard today. Did it help you?',
     ],
   },
 
@@ -198,9 +198,9 @@ export const LEARNING_CATALOG = {
         '"It\'s ruined," "I can\'t use this," or abandoning something because it is not perfect.',
     },
     dailyTries: [
-      'Something is not perfect today? Find one useful thing you can still do with it.',
-      'Use what you already have to help with something important.',
-      'Before throwing something aside, ask: can this still help?',
+      "Find something that's not perfect. Can you still use it?",
+      'Before throwing something aside, see if it can help with something useful.',
+      "Think of something that didn't turn out perfectly. What could you still do with it?",
     ],
   },
 
@@ -225,9 +225,9 @@ export const LEARNING_CATALOG = {
         'Getting stuck because something "has to" work one particular way.',
     },
     dailyTries: [
-      'Stuck today? Change your plan once.',
-      'Plan A did not work? Try a different Plan B.',
-      'Find another way around one small problem.',
+      'Stuck today? Try one different way.',
+      "When your first plan doesn't work, think of another way to do it.",
+      'Remember a time you changed your plan. What happened?',
     ],
   },
 
@@ -249,9 +249,9 @@ export const LEARNING_CATALOG = {
         'Excluding someone, insisting only their idea can fit, or struggling to share space or attention.',
     },
     dailyTries: [
-      'Make room for someone else\'s idea today.',
-      'Invite someone in who might be left out.',
-      'Let another person\'s choice have some space too.',
+      "Make room for someone else's idea today.",
+      'Invite someone to join in who might be feeling left out.',
+      'Think of a time someone made room for you. How did it feel?',
     ],
   },
 
@@ -273,9 +273,9 @@ export const LEARNING_CATALOG = {
         '"Nothing will work," discouragement, or giving up because a situation feels dark.',
     },
     dailyTries: [
-      'Something feels difficult? Find one hopeful thing that is still possible.',
-      'Notice one little bit of light in a hard moment.',
-      'Think of one thing that could get better.',
+      "Something feels difficult? Find one hopeful thing that's still possible.",
+      'When something goes wrong, look for one thing that could still go right.',
+      'Think of a difficult day that got a little better. What changed?',
     ],
   },
 
@@ -298,8 +298,8 @@ export const LEARNING_CATALOG = {
     },
     dailyTries: [
       'Something looks worrying? Look again before you decide.',
-      'Check what is really there today instead of guessing.',
-      'Notice one first impression—and then look closer.',
+      "Before guessing what's happening, look for one more clue.",
+      'Think of something that looked different when you took a closer look.',
     ],
   },
 
@@ -321,9 +321,9 @@ export const LEARNING_CATALOG = {
         'Overwhelm when several problems appear together.',
     },
     dailyTries: [
-      'Big problem? Solve only the first part.',
-      'Find one thing in your way and work on that.',
-      'Clear one obstacle before thinking about the next.',
+      'Big problem? Solve just the first part.',
+      "Find one thing that's in your way today. Work on clearing that first.",
+      "Think of a problem you've solved. What was the first thing you did?",
     ],
   },
 
@@ -345,9 +345,9 @@ export const LEARNING_CATALOG = {
         'Struggling silently, waiting to be rescued, or immediately demanding that someone solve everything.',
     },
     dailyTries: [
-      'If you truly need help today, ask clearly.',
-      'Choose someone who can help and tell them what you need.',
-      'Try first. If you are still stuck, ask for help.',
+      'If you need help today, ask clearly.',
+      'Find someone who can help you. Tell them what you need.',
+      'Remember a time someone helped you. What became easier?',
     ],
   },
 
@@ -370,8 +370,8 @@ export const LEARNING_CATALOG = {
     },
     dailyTries: [
       'Use one Ganesha idea in something you do today.',
-      'When a challenge appears, choose one Bestie reminder.',
-      'Before one task today, think: what would Ganesha remind me?',
+      'When something feels tricky, remember a Ganesha symbol that could help.',
+      'Think about something you did today. Which Ganesha reminder could help you next time?',
     ],
   },
 
@@ -393,9 +393,9 @@ export const LEARNING_CATALOG = {
         'Thinking of Ganesha only as something connected to festivals, puja or the app.',
     },
     dailyTries: [
-      'Remember Ganesha once during an ordinary moment today.',
-      'Morning, afternoon or night—pause once and think of Ganesha.',
-      'Notice one moment today when you feel Ganesha close to you.',
+      'Pause once today, and remember Ganesha.',
+      'Choose a moment — morning, afternoon or night — to think of Ganesha.',
+      'Think about your day. When did you remember Ganesha?',
     ],
   },
 };
