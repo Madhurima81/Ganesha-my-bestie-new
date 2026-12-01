@@ -108,6 +108,43 @@ Known gaps:
 
 ---
 
+## Parent account & cross-device — developer handoff (2026-12-01)
+
+Locked: one parent account → up to **4** child profiles → independent progress each. Local play without an account. No new providers, newsletter integrations or profile fields in this work.
+
+| # | Task | Status |
+|---|---|---|
+| 1 | Google sign-in from Dashboard → Settings returns there | **Done (code)**: single-use `gmb_signin_return` marker `{to:'dashboard', at}`, honoured within 10 min and only if a real (non-anonymous) parent session exists; otherwise normal start with the gate. Needs staging test |
+| 2 | Parent dashboard: status, sign in, sync on/off, sign out, delete account copy, updates opt-in | **Done (code, compiles)**. Sign-out / sync-off keep local data. "Delete all data" = device + cloud. Per-child delete = Explorers card → Delete explorer → `CloudSync.deleteProfile`, now deletes that child's `profiles`, `progress` and `scene_plays` rows (filtered by child id, others untouched) even when sync is off. Edit card: "Name or nickname" + avatar; **age stepper removed**, saving clears any old stored age. Needs staging test |
+| 3 | Parent login screen | **Done (code)**: "Your child's adventure, wherever you go." / "Sign in to save progress and continue playing across devices." / Google, email (magic link, one Continue for new + existing). Apple **hidden** (`SHOW_APPLE=false`) until built. Skip = "Not now — I'll keep playing on this device". "Parent account only. Your child's profile is managed by you." |
+| 4 | Multi-child picker | **Done (code)**: existing picker renamed "Who's playing today?" (avatar + nickname, real profiles only, Add slot only when < 4, add goes through the gate, limit note at 4). New device + Google sign-in now waits for the cloud pull and shows the picker if the account has children. **Gap**: email magic link opens in a new tab with no return marker, so that tab starts at the welcome screen (profiles do download) |
+| 5 | Independent progress + two-device sync | Not tested. Model unchanged: `profiles` row per child, `progress` row per child (`profile_id`), pull keeps newer local, then local pushed. **Gap**: pulling cloud profiles into a device that already has local ones can exceed 4 — needs a merge rule |
+| 6 | Updates opt-in | **Done**: Option A — saved on the parent auth record (`user_metadata.gmb_updates_opt_in`), off by default, changeable in the dashboard, **nothing is sent**. Unsubscribe (email + dashboard) required before any send |
+| 7 | Data-flow tasks | Open: remove `VITE_POSTHOG_KEY` on Netlify; inspect a real Sentry report; clean up old anonymous Supabase users; automate `beta_signups` deletion |
+| 8 | Staging tests | Open — see list below |
+
+**Server-side 4-profile limit (not applied — run in Supabase SQL editor after review):**
+
+```sql
+create or replace function enforce_max_profiles() returns trigger
+language plpgsql as $$
+begin
+  if (select count(*) from profiles where user_id = new.user_id and id <> new.id) >= 4 then
+    raise exception 'GMB: a parent account can have at most 4 child profiles';
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists profiles_max_four on profiles;
+create trigger profiles_max_four
+  before insert on profiles
+  for each row execute function enforce_max_profiles();
+```
+
+Note `CloudSync.pushProfiles` upserts all local profiles in one call; with the trigger, a 5th row makes that whole upsert fail — the client should then show the limit message.
+
+**Staging tests (definition of done):** 1 / 2 / 4 children and a 5th attempt; edit a child; Device A → sign in on Device B → all profiles, correct progress per child, progress from B syncs back to A; delete one child (others stay, cloud rows gone); sync off (local stays); sign out and back in; account delete with 2 children; check `profiles`, `progress`, `scene_plays`, `beta_signups`; QR handoff on a real iPad.
+
 ## Laws to assess (lawyer to confirm applicability)
 
 - **US — COPPA** (amended rule effective 22 Apr 2026): child-directed service; verifiable parental consent for personal info from under-13s.

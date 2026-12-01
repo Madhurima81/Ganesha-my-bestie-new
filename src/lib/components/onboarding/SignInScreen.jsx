@@ -11,7 +11,11 @@ import './SignInScreen.css';
 // child plays fully on-device via ProgressManager / localStorage.
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-const SignInScreen = ({ onContinue, onSkip }) => {
+// Apple sign-in is not implemented: keep the button hidden until it is built
+// and tested (handoff 2026-12-01: don't show an option that doesn't work).
+const SHOW_APPLE = false;
+
+const SignInScreen = ({ onContinue, onSkip, skipLabel = "Not now — I'll keep playing on this device", returnTo = null }) => {
   const [showPrivacy, setShowPrivacy] = useState(false);
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
@@ -32,7 +36,12 @@ const SignInScreen = ({ onContinue, onSkip }) => {
         return;
       }
       const options = { redirectTo: window.location.origin };
-      try { sessionStorage.setItem('gmb_signin_return', '1'); } catch { /* ignore */ }
+      try {
+        // Single-use return marker read by App.jsx after the Google redirect.
+        sessionStorage.setItem('gmb_signin_return', returnTo === 'dashboard'
+          ? JSON.stringify({ to: 'dashboard', at: Date.now() })
+          : '1');
+      } catch { /* ignore */ }
       // Plain parent sign-in. No anonymous session exists any more (CloudSync is
       // local-only until a parent signs in); local play is uploaded after sign-in.
       const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options });
@@ -72,17 +81,19 @@ const SignInScreen = ({ onContinue, onSkip }) => {
 
   return (
     <OnboardingCard
-      heading="Save your child's progress"
-      subheading="Create a parent account to continue their adventure across devices."
+      heading="Your child's adventure, wherever you go."
+      subheading="Sign in to save progress and continue playing across devices."
     >
       <button type="button" className="onb-btn onb-btn--ghost si-oauth" onClick={handleGoogle} disabled={busy}>
         <img className="si-oauth-icon" src="/images/onboarding/google.svg" alt="" aria-hidden="true" />
         Continue with Google
       </button>
-      <button type="button" className="onb-btn onb-btn--ghost si-oauth" onClick={() => setMsg('Apple sign-in is coming soon. Please use Google or email.')}>
-        <img className="si-oauth-icon" src="/images/onboarding/apple.svg" alt="" aria-hidden="true" />
-        Continue with Apple
-      </button>
+      {SHOW_APPLE && (
+        <button type="button" className="onb-btn onb-btn--ghost si-oauth" onClick={() => setMsg('Apple sign-in is coming soon. Please use Google or email.')}>
+          <img className="si-oauth-icon" src="/images/onboarding/apple.svg" alt="" aria-hidden="true" />
+          Continue with Apple
+        </button>
+      )}
 
       <div className="onb-divider">or</div>
 
@@ -99,15 +110,16 @@ const SignInScreen = ({ onContinue, onSkip }) => {
       {msg && <p className="si-msg" role="alert">{msg}</p>}
 
       <button type="button" className="onb-btn" onClick={handleEmailContinue} disabled={busy}>
-        {busy ? 'One moment…' : 'Continue'}
+        {busy ? 'One moment…' : 'Continue with email'}
       </button>
 
       <button type="button" className="onb-link" onClick={onSkip}>
-        Skip for now
+        {skipLabel}
       </button>
 
       <p className="si-legal">
-        With an account, we save your child&apos;s nickname, avatar and game progress
+        Parent account only. Your child&apos;s profile is managed by you.
+        {' '}With an account, we save your child&apos;s nickname, avatar and game progress
         so it follows them to your other devices. Skip, and everything stays on this device only.
         {' '}By creating an account, you agree to our{' '}
         <button type="button" className="si-legal-link" onClick={() => setShowPrivacy(true)}>

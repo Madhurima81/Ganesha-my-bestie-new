@@ -648,7 +648,7 @@ const CleanProfileSelector = ({
             )}
 
             <div className="clean-profile-header">
-              <ScreenHeader title="Who's Playing?" glowColor="purple" />
+              <ScreenHeader title="Who's playing today?" glowColor="purple" />
               <button className="clean-info-btn" onClick={() => setShowInfo(true)}>
                 ?
               </button>
@@ -699,6 +699,14 @@ const CleanProfileSelector = ({
                 </div>
               ))}
             </div>
+            {emptySlots === 0 && (
+              <p className="clean-profile-limit-note" style={{
+                fontFamily: 'Nunito, sans-serif', textAlign: 'center',
+                color: '#5D2E0F', opacity: 0.8, margin: '0.8rem 0 0',
+              }}>
+                A family can have up to 4 explorers. To add a new one, a grown-up can delete one in the Parent Dashboard.
+              </p>
+            )}
           </>
         )}
 

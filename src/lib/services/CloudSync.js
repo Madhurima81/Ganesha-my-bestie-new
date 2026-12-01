@@ -5,6 +5,13 @@
 
 import { getSupabaseClient, isSupabaseEnabled } from './supabase';
 
+// Parent's cloud-sync switch (Parent Dashboard → Parent account). Default ON
+// once a parent has signed in; '0' = off. Stored on the device only.
+const SYNC_PREF_KEY = 'gmb_cloud_sync';
+export const isSyncEnabled = () => {
+  try { return localStorage.getItem(SYNC_PREF_KEY) !== '0'; } catch { return true; }
+};
+
 class CloudSync {
   constructor() {
     this._userId = null;
@@ -35,6 +42,9 @@ class CloudSync {
       // Leftover anonymous sessions from older builds are ignored, not synced.
       const { data: { session } } = await this._supabase.auth.getSession();
       if (!session?.user || session.user.is_anonymous) return;
+      // Parent turned cloud sync off in the Parent Dashboard: stay signed in,
+      // but nothing is pulled or pushed.
+      if (!isSyncEnabled()) return;
 
       this._userId = session.user.id;
       this._ready = true;
@@ -170,14 +180,30 @@ class CloudSync {
 
   // ── Delete profile from cloud ─────────────────────────────────────────────
 
+  // One child only: their profile, progress and play counts. Uses the signed-in
+  // parent session directly, so it also works when sync is turned off. Other
+  // children's rows are never touched (every delete is filtered by this id).
   async deleteProfile(profileId) {
-    if (!this._ready) return;
+    if (!profileId || !isSupabaseEnabled()) return;
+    clearTimeout(this._saveTimers[profileId]);
+    delete this._saveTimers[profileId];
 
     try {
-      await Promise.all([
-        this._supabase.from('profiles').delete().eq('id', profileId).eq('user_id', this._userId),
-        this._supabase.from('progress').delete().eq('profile_id', profileId).eq('user_id', this._userId)
+      const supabase = this._supabase || await getSupabaseClient();
+      if (!supabase) return;
+      const { data: { session } } = await supabase.auth.getSession();
+      const userId = session?.user && !session.user.is_anonymous ? session.user.id : null;
+      if (!userId) return;
+      const results = await Promise.all([
+        supabase.from('profiles').delete().eq('id', profileId).eq('user_id', userId),
+        supabase.from('progress').delete().eq('profile_id', profileId).eq('user_id', userId),
+        supabase.from('scene_plays').delete().eq('child_id', profileId).eq('user_id', userId)
       ]);
+      results.forEach((r) => {
+        if (r?.error && !['42P01', 'PGRST205'].includes(r.error.code)) {
+          console.warn('[CloudSync] deleteProfile row delete failed:', r.error.message);
+        }
+      });
     } catch (err) {
       console.warn('[CloudSync] deleteProfile failed:', err.message);
     }
@@ -195,15 +221,28 @@ class CloudSync {
     Object.values(this._saveTimers).forEach(clearTimeout);
     this._saveTimers = {};
 
-    const ready = await this.whenReady();
-    if (!ready || !this._userId) return { ok: true, skipped: true };
+    // Works from the signed-in parent session itself, not the sync state, so
+    // the cloud copy is deleted even when the parent has turned sync off.
+    let supabase;
+    let userId;
+    try {
+      if (!isSupabaseEnabled()) return { ok: true, skipped: true };
+      supabase = this._supabase || await getSupabaseClient();
+      if (!supabase) return { ok: true, skipped: true };
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user || session.user.is_anonymous) return { ok: true, skipped: true };
+      userId = session.user.id;
+    } catch (err) {
+      console.warn('[CloudSync] deleteAllForUser could not read the session:', err.message);
+      return { ok: false };
+    }
 
     try {
       const [profilesRes, progressRes, playsRes] = await Promise.all([
-        this._supabase.from('profiles').delete().eq('user_id', this._userId),
-        this._supabase.from('progress').delete().eq('user_id', this._userId),
+        supabase.from('profiles').delete().eq('user_id', userId),
+        supabase.from('progress').delete().eq('user_id', userId),
         // per-child play counts written by sceneAnalytics.js
-        this._supabase.from('scene_plays').delete().eq('user_id', this._userId)
+        supabase.from('scene_plays').delete().eq('user_id', userId)
       ]);
       // scene_plays is created by a manual SQL step (see sceneAnalytics.js); if
       // it was never created there is nothing to delete, so a missing-table
@@ -215,6 +254,76 @@ class CloudSync {
     } catch (err) {
       console.warn('[CloudSync] deleteAllForUser failed:', err.message);
       return { ok: false };
+    }
+  }
+
+  // ── Parent account controls (Parent Dashboard) ───────────────────────────
+  // None of these touch local progress: the child keeps playing on this device.
+
+  // { signedIn, email, syncOn, updatesOptIn } — signedIn is false for no
+  // session and for leftover anonymous sessions from older builds.
+  async getAccount() {
+    const empty = { signedIn: false, email: null, syncOn: isSyncEnabled(), updatesOptIn: false };
+    if (!isSupabaseEnabled()) return empty;
+    try {
+      const supabase = this._supabase || await getSupabaseClient();
+      if (!supabase) return empty;
+      const { data: { session } } = await supabase.auth.getSession();
+      const user = session?.user;
+      if (!user || user.is_anonymous) return empty;
+      return {
+        signedIn: true,
+        email: user.email || null,
+        syncOn: isSyncEnabled(),
+        updatesOptIn: user.user_metadata?.gmb_updates_opt_in === true,
+      };
+    } catch {
+      return empty;
+    }
+  }
+
+  // Turn sync off: stop pulling/pushing right away (pending pushes cancelled).
+  // Turn it on: start again, which pulls the cloud copy then uploads local play.
+  async setSyncEnabled(on) {
+    try { localStorage.setItem(SYNC_PREF_KEY, on ? '1' : '0'); } catch { /* ignore */ }
+    if (!on) {
+      Object.values(this._saveTimers).forEach(clearTimeout);
+      this._saveTimers = {};
+      this._ready = false;
+      this._userId = null;
+      this._initPromise = null;
+      return;
+    }
+    this._initPromise = null;
+    await this.init();
+  }
+
+  // Sign out on this device. Local profiles and progress stay; sync stops.
+  async signOut() {
+    Object.values(this._saveTimers).forEach(clearTimeout);
+    this._saveTimers = {};
+    this._ready = false;
+    this._userId = null;
+    this._initPromise = null;
+    try {
+      const supabase = this._supabase || await getSupabaseClient();
+      await supabase?.auth.signOut();
+    } catch (err) {
+      console.warn('[CloudSync] signOut failed:', err.message);
+    }
+  }
+
+  // Optional GMB updates (marketing) — a separate choice, never required.
+  // Stored on the parent's auth record so it follows the account.
+  async setUpdatesOptIn(optIn) {
+    try {
+      const supabase = this._supabase || await getSupabaseClient();
+      const { error } = await supabase.auth.updateUser({ data: { gmb_updates_opt_in: !!optIn } });
+      if (error) throw error;
+      return true;
+    } catch (err) {
+      console.warn('[CloudSync] setUpdatesOptIn failed:', err.message);
+      return false;
     }
   }
 

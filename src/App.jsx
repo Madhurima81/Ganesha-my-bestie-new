@@ -933,8 +933,9 @@ const initializeApp = async () => {
     if (
       isStandalone() &&
       !hasExistingProfiles &&
-      localStorage.getItem('gmb_onboarding_name') &&
-      localStorage.getItem('gmb_onboarding_age')
+      // age is no longer collected (2026-12-01), so the name alone marks a
+      // parent who finished setup but has not picked a friend yet
+      localStorage.getItem('gmb_onboarding_name')
     ) {
       setCurrentView('handoff');
       return;
@@ -943,12 +944,45 @@ const initializeApp = async () => {
     // Returning from the Google sign-in redirect (SignInScreen sets the flag
     // just before leaving): carry on to "enter name" instead of restarting.
     let returningFromSignIn = false;
+    let returnToDashboard = false;
     try {
-      returningFromSignIn = sessionStorage.getItem('gmb_signin_return') === '1';
-      if (returningFromSignIn) sessionStorage.removeItem('gmb_signin_return');
-    } catch { /* storage blocked — fall through to normal start */ }
+      const marker = sessionStorage.getItem('gmb_signin_return');
+      if (marker) sessionStorage.removeItem('gmb_signin_return'); // single-use
+      returningFromSignIn = marker === '1';
+      // Sign-in started from Parent Dashboard → Settings: {to:'dashboard', at}.
+      // Honoured only within 10 minutes of leaving for Google.
+      if (marker && marker !== '1') {
+        const m = JSON.parse(marker);
+        returnToDashboard = m?.to === 'dashboard' && Date.now() - Number(m.at) < 10 * 60 * 1000;
+      }
+    } catch { /* storage blocked or bad marker — fall through to normal start */ }
+    if (returnToDashboard && hasExistingProfiles) {
+      // Skip the grown-up check ONLY for this immediate return, and only if
+      // the parent really is signed in now; otherwise normal start (gate kept).
+      import('./lib/services/supabase')
+        .then(({ getSupabaseClient }) => getSupabaseClient())
+        .then((sb) => sb?.auth.getSession())
+        .then((res) => {
+          const user = res?.data?.session?.user;
+          if (user && !user.is_anonymous) {
+            setResumeDashboardSettings(true);
+            setCurrentView('parent-dashboard');
+          }
+        })
+        .catch(() => { /* stay on the normal start screen */ });
+    }
     if (returningFromSignIn && !hasExistingProfiles) {
-      setCurrentView('profile-create');
+      // New device, parent just signed in: their account may already have
+      // children. Wait for the cloud pull; if profiles arrive, show the
+      // parent the "Who's playing today?" picker instead of creating a new one.
+      setCurrentView('loading');
+      import('./lib/services/CloudSync')
+        .then(({ cloudSync }) => cloudSync.init().then(() => cloudSync))
+        .then(() => {
+          const pulled = Object.keys(GameStateManager.getProfiles?.()?.profiles || {}).length;
+          setCurrentView(pulled > 0 ? 'profile-selector' : 'profile-create');
+        })
+        .catch(() => setCurrentView('profile-create'));
       return;
     }
 

@@ -19,6 +19,7 @@ import { isVoiceMuted, setVoiceMuted, subscribeVoiceMute, migrateLegacyVoicePref
 import pwaInstallManager, { isStandalone, getInstallGuide } from '../../services/PwaInstallManager'
 import ExplorerManager from './ExplorerManager'
 import { cloudSync } from '../../services/CloudSync'
+import SignInScreen from '../onboarding/SignInScreen'
 
 const SOUND_PREF_KEYS = {
   ambience: 'gmb_parent_sound_ambience',
@@ -80,6 +81,8 @@ export default function ParentDashboard({ onBack, onOpenChildProfile, initialUnl
   const [showAbout, setShowAbout] = useState(false)
   const [showLegal, setShowLegal] = useState(null) // 'terms' | 'copyright'
   const [soundSettings, setSoundSettings] = useState(readSoundSettings)
+  const [showSignIn, setShowSignIn] = useState(false)
+  const [signInEmailSent, setSignInEmailSent] = useState(false)
 
   // Home mute button flips the same flag: keep the Voice switch in step.
   useEffect(() => subscribeVoiceMute((muted) => {
@@ -241,6 +244,20 @@ export default function ParentDashboard({ onBack, onOpenChildProfile, initialUnl
     return <LegalScreen kind={showLegal} onBack={() => setShowLegal(null)} />
   }
 
+  // Parent signs in later, from here (not during the child's onboarding).
+  // Google leaves the page and comes back to the app; email shows the
+  // "check your inbox" note on the account card.
+  if (showSignIn) {
+    return (
+      <SignInScreen
+        onContinue={() => { setShowSignIn(false); setSignInEmailSent(true) }}
+        onSkip={() => setShowSignIn(false)}
+        skipLabel="Not now"
+        returnTo="dashboard"
+      />
+    )
+  }
+
   const name = childName || 'Your child'
 
   const tabs = [
@@ -341,6 +358,9 @@ export default function ParentDashboard({ onBack, onOpenChildProfile, initialUnl
         {activeTab === 'settings' && (
           <div className="pd-panel">
 
+            <SettingsSectionLabel>Parent account</SettingsSectionLabel>
+            <ParentAccountCard onSignIn={() => setShowSignIn(true)} emailSent={signInEmailSent} />
+
             <SettingsSectionLabel>Sound</SettingsSectionLabel>
             <div style={{
               background: CV.ivory,
@@ -405,7 +425,7 @@ export default function ParentDashboard({ onBack, onOpenChildProfile, initialUnl
               />
               <SettingRow
                 label="Delete all data"
-                sublabel="Remove all explorers, progress and settings from this device"
+                sublabel="Remove all explorers, progress and settings from this device and your account"
                 action={handleDeleteAllData}
                 actionLabel="Delete"
                 danger
@@ -426,6 +446,126 @@ export default function ParentDashboard({ onBack, onOpenChildProfile, initialUnl
         )}
 
       </div>{/* /scroll */}
+    </div>
+  )
+}
+
+// ─── Parent account (sign in / sync / sign out / updates) ──────
+// Login is a parent feature. Nothing here touches local progress: signing out
+// or turning sync off keeps the child playing on this device. "Delete all
+// data" (Danger zone) is the full delete, cloud copy included.
+function ParentAccountCard({ onSignIn, emailSent }) {
+  const [account, setAccount] = useState(null) // null = loading
+  const [busy, setBusy] = useState(false)
+  const [note, setNote] = useState('')
+
+  const reload = () => cloudSync.getAccount().then(setAccount)
+  useEffect(() => { reload() }, [])
+
+  const run = async (fn, doneNote) => {
+    if (busy) return
+    setBusy(true)
+    setNote('')
+    try {
+      await fn()
+      if (doneNote) setNote(doneNote)
+    } finally {
+      await reload()
+      setBusy(false)
+    }
+  }
+
+  const handleSignOut = () => {
+    const ok = window.confirm(
+      'Sign out on this device? Your child keeps playing here and their progress stays on this device. It just stops saving to your account.'
+    )
+    if (ok) run(() => cloudSync.signOut(), 'Signed out. Progress is now saved on this device only.')
+  }
+
+  const handleWithdraw = () => {
+    const ok = window.confirm(
+      'Delete the copy saved in your GMB account and sign out? Profiles and progress stay on this device. This cannot be undone.'
+    )
+    if (!ok) return
+    run(async () => {
+      const res = await cloudSync.deleteAllForUser()
+      if (!res.ok) {
+        window.alert('We could not reach your GMB account. Please check your internet connection and try again. Nothing has been deleted.')
+        return
+      }
+      await cloudSync.signOut()
+    }, 'Your account copy was deleted and you are signed out. Everything is still on this device.')
+  }
+
+  const card = {
+    background: CV.ivory,
+    border: `1.5px solid ${CV.lavenderBg}`,
+    borderRadius: 16,
+    padding: '1rem',
+    marginBottom: '1.2rem',
+  }
+  const text = { fontFamily: 'Nunito, sans-serif', fontSize: '0.85rem', color: CV.softBrown, margin: '0 0 0.6rem' }
+
+  if (!account) {
+    return <div style={card}><p style={{ ...text, margin: 0 }}>Checking your account…</p></div>
+  }
+
+  if (!account.signedIn) {
+    return (
+      <div style={{ marginBottom: '1.2rem' }}>
+        <SettingRow
+          label="Not signed in"
+          sublabel="Progress is saved on this device only. Sign in to continue on your other devices."
+          action={onSignIn}
+          actionLabel="Sign in"
+        />
+        {emailSent && (
+          <p style={{ ...text, marginTop: '0.5rem' }} role="status">
+            Check your email for a sign-in link. Open it on this device to start saving progress to your account.
+          </p>
+        )}
+      </div>
+    )
+  }
+
+  return (
+    <div style={card}>
+      <p style={{ ...text, color: CV.brown, fontWeight: 700 }}>
+        Signed in{account.email ? ` as ${account.email}` : ''}
+      </p>
+      <SoundToggleRow
+        label="Save progress to my account"
+        sublabel={account.syncOn
+          ? 'Nickname, avatar and progress follow your child to your other devices'
+          : 'Off: progress is saved on this device only'}
+        checked={account.syncOn}
+        onChange={() => run(() => cloudSync.setSyncEnabled(!account.syncOn))}
+      />
+      <SoundToggleRow
+        label="GMB updates by email"
+        sublabel="Optional news about new adventures. Never required."
+        checked={account.updatesOptIn}
+        onChange={() => run(async () => {
+          const ok = await cloudSync.setUpdatesOptIn(!account.updatesOptIn)
+          if (!ok) window.alert('We could not save that choice. Please try again.')
+        })}
+        last
+      />
+      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.8rem' }}>
+        <button type="button" className="pd-setting-action" onClick={handleSignOut} disabled={busy} style={{
+          background: CV.lavenderBg, border: 'none', borderRadius: 999, padding: '0.4rem 0.9rem',
+          fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: '0.82rem', color: CV.lavender, cursor: 'pointer',
+        }}>
+          Sign out
+        </button>
+        <button type="button" className="pd-setting-action" onClick={handleWithdraw} disabled={busy} style={{
+          background: '#FDECEA', border: 'none', borderRadius: 999, padding: '0.4rem 0.9rem',
+          fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: '0.82rem', color: CV.red, cursor: 'pointer',
+        }}>
+          Delete account copy
+        </button>
+      </div>
+      {note && <p style={{ ...text, margin: '0.6rem 0 0' }} role="status">{note}</p>}
     </div>
   )
 }

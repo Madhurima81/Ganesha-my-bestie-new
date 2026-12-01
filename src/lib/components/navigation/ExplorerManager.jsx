@@ -44,7 +44,6 @@ function ExplorerAvatar({ avatar, className = '' }) {
 
 function EditExplorerCard({ profile, onCancel, onSave, onDelete }) {
   const [name, setName] = useState(profile.name || '')
-  const [age, setAge] = useState(Number.isFinite(profile.age) ? profile.age : 7)
   const [avatar, setAvatar] = useState(getExplorerAvatarId(profile.avatar) || 'owl')
   const [pickingAvatar, setPickingAvatar] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
@@ -102,31 +101,7 @@ function EditExplorerCard({ profile, onCancel, onSave, onDelete }) {
                   </svg>
                 </span>
               </button>
-
-              <div className="pdex-age" role="group" aria-label="Age">
-                <button
-                  type="button"
-                  className="pdex-step"
-                  aria-label="Younger"
-                  disabled={age <= MIN_AGE}
-                  onClick={() => setAge((a) => Math.max(MIN_AGE, a - 1))}
-                >
-                  −
-                </button>
-                <div className="pdex-age-value">
-                  <span className="pdex-age-label">Age</span>
-                  <span className="pdex-age-number">{age}</span>
-                </div>
-                <button
-                  type="button"
-                  className="pdex-step"
-                  aria-label="Older"
-                  disabled={age >= MAX_AGE}
-                  onClick={() => setAge((a) => Math.min(MAX_AGE, a + 1))}
-                >
-                  +
-                </button>
-              </div>
+              {/* Age stepper removed 2026-12-01: age is not collected (data policy). */}
             </div>
 
             {pickingAvatar && (
@@ -147,7 +122,7 @@ function EditExplorerCard({ profile, onCancel, onSave, onDelete }) {
               </div>
             )}
 
-            <label className="pdex-field-label" htmlFor="pdex-name">Name</label>
+            <label className="pdex-field-label" htmlFor="pdex-name">Name or nickname</label>
             <div className="pdex-name-wrap">
               <input
                 id="pdex-name"
@@ -182,7 +157,7 @@ function EditExplorerCard({ profile, onCancel, onSave, onDelete }) {
                 type="button"
                 className="pdex-btn pdex-btn--primary"
                 disabled={!canSave}
-                onClick={() => onSave(profile.id, { name: name.trim(), age, avatar })}
+                onClick={() => onSave(profile.id, { name: name.trim(), age: null, avatar })}
               >
                 Okay
               </button>
