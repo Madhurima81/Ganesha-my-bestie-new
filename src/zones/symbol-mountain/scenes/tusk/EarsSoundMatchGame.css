@@ -652,3 +652,28 @@
 .ears-sound-game.is-paused *::after {
   animation-play-state: paused !important;
 }
+
+/* Bush reveal (spring / grass): slower crossfade, a short sideways wiggle as the leaves part,
+   then a soft glow on what's revealed. Plays once when the class is added (live reveal only).
+   Animates the inner picture so the source's translate(-50%,-50%) position is untouched. */
+.ears-source.ears-source--revealing > .pose-image {
+  animation: earsBushPart 560ms ease-out both, earsRevealGlow 1400ms ease-out 200ms both;
+  transform-origin: 50% 90%;
+}
+.ears-source.ears-source--revealing > .pose-image > img.pose-image-entering { animation-duration: 500ms; }
+.ears-source.ears-source--revealing > .pose-image > img.pose-image-previous { animation-duration: 500ms; }
+@keyframes earsBushPart {
+  0%   { transform: rotate(0deg) scale(1); }
+  20%  { transform: rotate(-3deg) scale(1.03, 0.98); }
+  45%  { transform: rotate(3deg) scale(1.04, 0.99); }
+  70%  { transform: rotate(-1.5deg) scale(1.01); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+@keyframes earsRevealGlow {
+  0%   { filter: drop-shadow(0 0 0 rgba(255, 224, 130, 0)); }
+  40%  { filter: drop-shadow(0 0 18px rgba(255, 224, 130, 0.95)); }
+  100% { filter: drop-shadow(0 0 6px rgba(255, 224, 130, 0.35)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ears-source.ears-source--revealing > .pose-image { animation: earsRevealGlow 1400ms ease-out both; }
+}

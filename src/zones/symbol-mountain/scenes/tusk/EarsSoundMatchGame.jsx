@@ -1073,6 +1073,13 @@ const EarsSoundMatchGame = ({
     handleZoneTap(zoneId, e);
   }, [handleZoneTap]);
 
+  // Bushes already open when the game mounts (Continue) don't replay the parting animation.
+  const revealedAtMountRef = useRef(null);
+  // (Reset to nothing-solved = Play Again inside the scene: let the bushes animate again.)
+  if (revealedAtMountRef.current === null || completedIds.size === 0) {
+    revealedAtMountRef.current = { center: completedIds.has('elephant'), right: completedIds.has('cow') };
+  }
+
   // Happy animations play once: give each showing a fresh copy so it restarts on the iPad.
   const elephantHappySrc = useFreshAnimSrc(elephantHappyWaterImg, completedIds.has('elephant'));
   const cowHappySrc = useFreshAnimSrc(cowHappyChewingImg, completedIds.has('cow'));
@@ -1134,16 +1141,20 @@ const EarsSoundMatchGame = ({
         // left has no hidden/revealed pair — it's plain decoration throughout.
         // center (spring) reveals once Elephant is solved; right (grass)
         // reveals once Cow is solved.
+        const zoneRevealed = Boolean(zone.hiddenImg) && (zone.id === 'center' ? elephantSolved : cowSolved);
         const zoneImg = !zone.hiddenImg
           ? zone.img
-          : (zone.id === 'center' ? elephantSolved : cowSolved)
+          : zoneRevealed
             ? zone.revealedImg
             : zone.hiddenImg;
+        // Leaves part (wiggle + glow, slower crossfade) only when the reveal happens live,
+        // not when the game opens already solved (Continue).
+        const revealAnim = zoneRevealed && !revealedAtMountRef.current[zone.id] ? ' ears-source--revealing' : '';
 
         return (
           <div
             key={zone.id}
-            className={`ears-source ${locked ? 'locked' : 'ready'} ${isPlaying ? 'playing' : ''} ${isWrong ? 'wrong' : ''} ${isHinted ? 'hinted' : ''} ${isCorrect ? 'correct' : ''} ${isComplete ? 'resolving' : ''} ${debugMode && selectedDebugKey === zone.layoutKey ? 'is-debug-selected' : ''}`}
+            className={`ears-source${revealAnim} ${locked ? 'locked' : 'ready'} ${isPlaying ? 'playing' : ''} ${isWrong ? 'wrong' : ''} ${isHinted ? 'hinted' : ''} ${isCorrect ? 'correct' : ''} ${isComplete ? 'resolving' : ''} ${debugMode && selectedDebugKey === zone.layoutKey ? 'is-debug-selected' : ''}`}
             style={{ ...styleFromLayout(layout[zone.layoutKey]), '--source-index': index + 1 }}
             onPointerDown={(e) => debugMode && startDebugDrag(e, zone.layoutKey)}
             aria-hidden="true"

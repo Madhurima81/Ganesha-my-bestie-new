@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import './TuskNestSettle.css';
 import BeatPlayerGame from '../../../../lib/beatPlayer/BeatPlayerGame';
 import useAppVisibility from '../../../../lib/hooks/useAppVisibility';
 import { getTuskNestFlow } from './tuskNestFlowSelect';
@@ -71,9 +72,31 @@ function TuskBeatPlayerLive({ isActive = true, isAudioOn = true, onGameComplete,
   // iPad/desktop and phone have separate item layouts (see tuskNestFlowSelect.js).
   const [flowJson] = useState(getTuskNestFlow);
 
+  // Nest "settle": each time an item is placed (a beat completes) the nest dips and springs
+  // back with a few sparkles, so the nest visibly gets fuller (PoseImage already crossfades
+  // nest-N -> nest-N+1). `settle` alternates a/b so the CSS animation restarts every time.
+  const [settle, setSettle] = useState(null);
+  const nestPos = useMemo(() => {
+    const nest = flowJson?.beats?.['0']?.before?.items?.find((it) => it.gameKey === 'nestSprite');
+    return nest ? { left: `${nest.x}%`, top: `${nest.y}%` } : null;
+  }, [flowJson]);
+  const settleTimer = useRef(null);
+  useEffect(() => () => clearTimeout(settleTimer.current), []);
+  const handleBeatComplete = useCallback((...args) => {
+    setSettle((s) => (s === 'a' ? 'b' : 'a'));
+    clearTimeout(settleTimer.current);
+    settleTimer.current = setTimeout(() => setSettle(null), 1100);
+    onBeatComplete?.(...args);
+  }, [onBeatComplete]);
+
   return (
-    <div className={`tusk-giving-game ${className}`}>
+    <div className={`tusk-giving-game ${className}${settle ? ` tusk-nest-settle-${settle}` : ''}`}>
       <img className="tusk-bg" src={bgImg} alt="" />
+      {settle && nestPos && (
+        <div key={settle} className="tusk-nest-sparkles" style={nestPos} aria-hidden="true">
+          {[0, 1, 2, 3, 4, 5].map((n) => <span key={n} className={`tusk-nest-sparkle tusk-nest-sparkle--${n}`}>✦</span>)}
+        </div>
+      )}
       <BeatPlayerGame
         flowJson={flowJson}
         assetMap={ASSET_MAP}
@@ -86,7 +109,7 @@ function TuskBeatPlayerLive({ isActive = true, isAudioOn = true, onGameComplete,
         onComplete={onGameComplete}
         initialBeatPos={startBeat > 0 ? (resumeAtNextBeat ? startBeat : startBeat - 1) : 0}
         initialStateName={startBeat > 0 && !resumeAtNextBeat ? 'after' : 'before'}
-        onBeatComplete={onBeatComplete}
+        onBeatComplete={handleBeatComplete}
         onBeatSuccessDone={onBeatSuccessDone}
       />
     </div>

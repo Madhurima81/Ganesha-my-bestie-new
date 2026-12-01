@@ -1,0 +1,60 @@
+/* Tusk nest "settle": when an item is placed the nest dips and springs back, with sparkles.
+   Scoped under .tusk-giving-game; every keyframe is prefixed (Vite bundles one global sheet).
+   The bounce is on the nest's inner picture wrapper so the item's own translate/position is untouched. */
+.tusk-giving-game.tusk-nest-settle-a [data-beat-key="nestSprite"] > .pose-image {
+  animation: tuskNestSettleA 650ms cubic-bezier(.3, 1.4, .5, 1) both;
+  transform-origin: 50% 85%;
+}
+.tusk-giving-game.tusk-nest-settle-b [data-beat-key="nestSprite"] > .pose-image {
+  animation: tuskNestSettleB 650ms cubic-bezier(.3, 1.4, .5, 1) both;
+  transform-origin: 50% 85%;
+}
+/* Two identical keyframes so switching a <-> b restarts the animation on every placement. */
+@keyframes tuskNestSettleA {
+  0%   { transform: translateY(0) scale(1, 1); }
+  30%  { transform: translateY(5%) scale(1.06, 0.9); }
+  65%  { transform: translateY(-4%) scale(0.97, 1.05); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes tuskNestSettleB {
+  0%   { transform: translateY(0) scale(1, 1); }
+  30%  { transform: translateY(5%) scale(1.06, 0.9); }
+  65%  { transform: translateY(-4%) scale(0.97, 1.05); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+.tusk-nest-sparkles {
+  position: absolute;
+  width: clamp(90px, 14vw, 180px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  z-index: 30;
+  pointer-events: none;
+}
+.tusk-nest-sparkle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  font-size: clamp(14px, 1.8vw, 24px);
+  color: #FFD54F;
+  text-shadow: 0 0 6px rgba(255, 213, 79, 0.9);
+  opacity: 0;
+  animation: tuskNestSparkle 900ms ease-out both;
+}
+.tusk-nest-sparkle--0 { --tns-x: -46px; --tns-y: -38px; animation-delay: 60ms; }
+.tusk-nest-sparkle--1 { --tns-x: 40px;  --tns-y: -44px; animation-delay: 120ms; }
+.tusk-nest-sparkle--2 { --tns-x: -58px; --tns-y: 6px;   animation-delay: 180ms; }
+.tusk-nest-sparkle--3 { --tns-x: 56px;  --tns-y: 2px;   animation-delay: 90ms; }
+.tusk-nest-sparkle--4 { --tns-x: -18px; --tns-y: -58px; animation-delay: 210ms; }
+.tusk-nest-sparkle--5 { --tns-x: 20px;  --tns-y: -56px; animation-delay: 150ms; }
+@keyframes tuskNestSparkle {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+  35%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--tns-x) * 1.4), calc(-50% + var(--tns-y) * 1.4)) scale(1.1) rotate(40deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tusk-giving-game.tusk-nest-settle-a [data-beat-key="nestSprite"] > .pose-image,
+  .tusk-giving-game.tusk-nest-settle-b [data-beat-key="nestSprite"] > .pose-image { animation: none; }
+  .tusk-nest-sparkle { animation-duration: 1ms; }
+}
