@@ -35,6 +35,31 @@ live — tracker step 4's Netlify item is closed), **no `VITE_SENTRY_DSN`** (Sen
 the scrubbed config applies when a DSN is added), no `VITE_ANTHROPIC_API_KEY`, no Supabase variables.
 `RESEND_API_KEY` is unused after F1/F2 — recommended: delete it.
 
+## Launch decision (2026-12-01): Track 1 — local-only, India first
+
+GMB launches **local-only**: no parent accounts, no cloud sync (production switch stays off). Wording rule:
+say **"child gameplay data stays on the device"**, never "no data leaves the device" — Netlify hosting logs still
+receive IP address and browser details. India is the first market; no future-market compliance work now.
+
+Done 2026-12-01 (code, not yet deployed-tested):
+- Privacy Policy screen rewritten for local-only (what is saved, kept on device, Netlify hosting logs, no ads/tracking/chat/selling, how to delete, contact).
+- Landing page FAQ "Is my child's data safe?" rewritten (no Supabase/PostHog/sign-in/cloud copy).
+- Parent Dashboard "Delete all data" says "this device" while sync is off.
+
+### Launch list — India-first, local-only (the 7 items)
+
+| # | Item | Owner | Status |
+|---|---|---|---|
+| 1 | Confirm the privacy contact email | Madhurima (buying the GMB domain first) | ☐ Open — set `PRIVACY_EMAIL` in `src/lib/config/contact.js`; until then the policy and FAQ say "coming soon" (no fake address) |
+| 2 | Privacy Policy: Netlify hosting-logs line | Dev | ✅ Code done (whole policy rewritten for local-only) — check on staging |
+| 3 | Landing FAQ: no Supabase/PostHog/sign-in/cloud; no accounts, no ads, gameplay on device; pricing unchanged | Dev | ✅ Code done — check on staging |
+| 4 | `RESEND_API_KEY` in Netlify | Madhurima | ✅ Decided 2026-12-01: **keep** for later email use. Not a privacy issue — it shares no data by itself and no live code uses it (continuation email deleted, feedback email unscheduled and needs Supabase). Any future email feature needs its own notice/opt-in/unsubscribe check first |
+| 5 | Real iPad + phone test (install, QR, voice, 13 scenes, Play Again, delete) | Madhurima | ☐ Open — `docs/LAUNCH_TEST_SHEET.md` |
+| 6 | Lawyer review of the local-only version (privacy policy + India children's-app requirements) | Madhurima | ☐ Open |
+| 7 | Final production check: the tested and reviewed version is what goes live, cloud sync disabled (`VITE_CLOUD_SYNC_ENABLED` not set in production) | Madhurima + dev | ☐ Open — last step, after merging `staging` → `prod` |
+
+Parent accounts and cloud sync are later work (Track 2), not part of these seven.
+
 ## Working checklist (v2, India first) — use this day to day
 
 `GMB_Simple_Child_Privacy_Compliance_Checklist_v2_India_First.docx` (1 Dec 2026) **replaces v1 as the working checklist**.

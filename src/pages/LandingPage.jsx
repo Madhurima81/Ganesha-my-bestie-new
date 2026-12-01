@@ -28,6 +28,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import DeviceChoiceModal from '../lib/components/navigation/DeviceChoiceModal';
+import { PRIVACY_EMAIL } from '../lib/config/contact';
 import './LandingPage.css';
 
 const IMG = '/images/landing';
@@ -185,7 +186,9 @@ const FAQS = [
   { q: 'What ages is it for?', a: 'GMB is designed for children aged 5–10. Younger children may enjoy it with a parent nearby.' },
   { q: 'Do I need to install anything?', a: "No app store needed. GMB runs right in the browser — tap Start Free and you're in." },
   { q: 'Does it work on phone and iPad?', a: "Yes, though GMB is designed to feel best on a bigger screen. We'll always let you continue on iPad if you'd like more room to play." },
-  { q: "Is my child's data safe?", a: "We keep it simple. A parent signs in, never the child. We save your child's first name and age, plus the little things they share in the games (like a favourite food or a friend's first name) so Ganesha can remember them. There's no chat, no ads, and we never sell data. To run GMB, we use trusted services for sign-in and storage (Supabase), crash reports (Sentry) and anonymous usage stats (PostHog). You can delete your child's data from the Parent Dashboard at any time." },
+  // Local-only release wording (2026-12-01). Rewrite before parent accounts /
+  // cloud sync are switched on. Contact: src/lib/config/contact.js.
+  { q: "Is my child's data safe?", a: `Your child's gameplay stays on your device. There are no child accounts and no ads, no tracking of your child, no chat, and we never sell data. GMB saves only what the games need — a nickname, an avatar, their progress and the little things they share in About Me — on your device, so Ganesha can remember them. Like any website, our hosting provider (Netlify) receives standard technical information such as IP address and browser type when the app loads. You can delete everything from the Parent Dashboard at any time.${PRIVACY_EMAIL ? ` Questions? Email ${PRIVACY_EMAIL}.` : ''}` },
   { q: 'What if my child gets stuck?', a: 'There are no fail states or timers in GMB. Every game gently guides your child toward trying again, at their own pace.' },
 ];
 

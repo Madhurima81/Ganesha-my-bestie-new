@@ -20,6 +20,7 @@ import pwaInstallManager, { isStandalone, getInstallGuide } from '../../services
 import ExplorerManager from './ExplorerManager'
 import { cloudSync } from '../../services/CloudSync'
 import SignInScreen from '../onboarding/SignInScreen'
+import { isCloudSyncAvailable } from '../../services/supabase'
 
 const SOUND_PREF_KEYS = {
   ambience: 'gmb_parent_sound_ambience',
@@ -166,7 +167,9 @@ export default function ParentDashboard({ onBack, onOpenChildProfile, initialUnl
 
   const handleDeleteAllData = async () => {
     const confirmed = window.confirm(
-      'Delete all saved child profiles, progress, parent consent, and dashboard data from this device and from your GMB account? This cannot be undone.'
+      isCloudSyncAvailable()
+        ? 'Delete all saved child profiles, progress, parent consent, and dashboard data from this device and from your GMB account? This cannot be undone.'
+        : 'Delete all saved child profiles, progress, and dashboard data from this device? This cannot be undone.'
     )
     if (!confirmed) return
 
@@ -425,7 +428,9 @@ export default function ParentDashboard({ onBack, onOpenChildProfile, initialUnl
               />
               <SettingRow
                 label="Delete all data"
-                sublabel="Remove all explorers, progress and settings from this device and your account"
+                sublabel={isCloudSyncAvailable()
+                  ? 'Remove all explorers, progress and settings from this device and your account'
+                  : 'Remove all explorers, progress and settings from this device'}
                 action={handleDeleteAllData}
                 actionLabel="Delete"
                 danger

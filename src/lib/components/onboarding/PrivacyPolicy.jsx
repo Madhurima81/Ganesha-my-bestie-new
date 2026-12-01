@@ -1,6 +1,11 @@
 import React from 'react';
 import './PrivacyPolicy.css';
+import { PRIVACY_EMAIL } from '../../config/contact';
 
+// Privacy Policy for the LOCAL-ONLY release (2026-12-01): no accounts, no cloud
+// sync, no analytics. Child gameplay data stays on the device; only standard
+// hosting logs reach Netlify. Must be rewritten before parent accounts / cloud
+// sync are ever switched on (see docs/COMPLIANCE.md).
 const PrivacyPolicy = ({ onBack }) => {
   return (
     <div className="privacy-policy-screen">
@@ -19,43 +24,61 @@ const PrivacyPolicy = ({ onBack }) => {
 
         <div className="privacy-policy-content">
           <section>
-            <h2>What this app stores</h2>
+            <h2>What GMB saves</h2>
             <p>
-              Ganesha My Bestie stores a child&apos;s first name, age, avatar
-              choice, and game progress so the adventure can continue on this
-              device.
+              To let your child continue their adventure, GMB saves on this
+              device: each child&apos;s nickname and avatar, their game
+              progress (scenes finished, stars and symbols found), the answers
+              and drawings they make in About Me, and your settings.
             </p>
           </section>
 
           <section>
-            <h2>Where the information lives</h2>
+            <h2>Where it is kept</h2>
             <p>
-              This information is stored on this device only using browser
-              local storage (`localStorage`).
+              Your child&apos;s gameplay data stays on this device, in the
+              browser&apos;s storage. GMB has no child accounts and does not
+              upload your child&apos;s profile, progress, answers or drawings.
+            </p>
+          </section>
+
+          <section>
+            <h2>Hosting</h2>
+            <p>
+              GMB is hosted by Netlify. Like any website, when the app loads,
+              Netlify&apos;s servers receive standard technical information such
+              as your IP address, browser and device type, and the pages
+              requested. This is used to deliver and protect the site. GMB does
+              not use it to identify your child.
             </p>
           </section>
 
           <section>
             <h2>What we do not do</h2>
             <p>
-              We do not send this information to servers, share it with third
-              parties, show ads, or use tracking for this local-only version.
+              No ads. No tracking or analytics of your child. No chat with
+              other users. We never sell data.
             </p>
           </section>
 
           <section>
             <h2>How to delete data</h2>
             <p>
-              A parent can delete all saved profiles, progress, and consent
-              data from the Parent Dashboard, or clear browser/app site data on
-              the device.
+              In the Parent Dashboard, you can delete one explorer or tap
+              &ldquo;Delete all data&rdquo; to remove every profile, all
+              progress and settings from this device. Clearing this site&apos;s
+              data in your browser, or removing the app, does the same.
             </p>
           </section>
 
           <section>
             <h2>Parent contact</h2>
             <p>
-              Questions? Contact: <a href="mailto:privacy@example.com">privacy@example.com</a>
+              {PRIVACY_EMAIL ? (
+                <>Questions about privacy? Email <a href={`mailto:${PRIVACY_EMAIL}`}>{PRIVACY_EMAIL}</a>.</>
+              ) : (
+                <>A privacy contact email is coming soon.</>
+              )}
             </p>
           </section>
         </div>
