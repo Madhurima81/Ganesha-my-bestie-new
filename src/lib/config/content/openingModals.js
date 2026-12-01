@@ -32,8 +32,8 @@ export const OPENING_MODALS = {
     'pond': {
       title: "Help the Lotus Bloom",
       description: "Clear the way for the water.",
-      icons: ['lotus', 'trunk'],
-      iconLabels: ['Lotus', 'Trunk'],
+      icons: ['trunk', 'lotus'],
+      iconLabels: ['Trunk', 'Lotus'],
       buttonText: "Let's Explore",
       character: null
     },
