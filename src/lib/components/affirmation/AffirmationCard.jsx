@@ -70,7 +70,7 @@ export default function AffirmationCard({
   return (
     <div className="affCard-backdrop" onClick={onClose}>
       <div
-        className="affCard"
+        className={`affCard${dare?.text ? ' affCard--dare' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label={`${name} affirmation`}

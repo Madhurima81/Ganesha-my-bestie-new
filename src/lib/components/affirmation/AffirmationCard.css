@@ -122,6 +122,7 @@
 .affCard-speaker:focus-visible { outline: 3px solid #7663C1; outline-offset: 2px; }
 
 /* Mandala version: intro + affirmation + one Daily Dare (only when `dare` is passed) */
+.affCard.affCard--dare { width: clamp(300px, 52vw, 640px); }
 .affCard-intro {
   margin: 0;
   width: 100%;
