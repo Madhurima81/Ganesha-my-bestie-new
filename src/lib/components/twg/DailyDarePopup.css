@@ -79,6 +79,17 @@
   color: #4f3a88;
 }
 
+/* What the symbol / word means — spoken first, shown softer above the dare. */
+.dare-intro {
+  font-family: 'Nunito', sans-serif;
+  color: #6f6496;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.45;
+  text-align: center;
+  margin: 0 8px;
+}
+
 .dare-task {
   font-family: 'Nunito', sans-serif;
   color: #4b3f72;

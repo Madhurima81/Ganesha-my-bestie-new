@@ -1,5 +1,10 @@
 # CHANGELOG.md
 Append one entry per work session. Newest on top.
+## [2026-12-01] - Daily Dare: new recorded set (16 intros + 48 dares)
+**Touched:** learningCatalog.js (dareIntro + dailyTries per symbol/word), DailyDarePopup.jsx/.css (intro shown above the dare, spoken first, then the dare), voiceover/script.csv + voClipMap.generated.js (old dare-01..48 rows removed; new rows dare-<symbol>-intro, dare-<symbol>-1..3), public/audio/dare-*.mp3 (64 clips), vo-manifest.json.
+**Changed:** Daily Dare uses the new script: each symbol/word has an intro line + 3 dares, all recorded. Voice still plays once per day (first opening); the intro plays every time before the dare.
+**Open:** decide if the intro should play only the first time a child gets each symbol. Popup still has the "I'll try it" button; replay icon not added. Device test pending.
+
 ## [2026-11-30] - Tusk affirmation reworded; Pond and Daily Dare voice
 **Touched:** discoveryContent.js, voiceGuidance.js, learningCatalog.js, symbolCardContent.js, SymbolMountainSceneV3.jsx, SacredAssemblySceneV8.jsx, voiceover/script.csv + voClipMap.generated.js, public/audio/mountain-symbols-38.mp3 (new take), mountain-final-05 + mountain-symbols-20 removed (old wording, kept locally in public/audio/superseded/), vo-manifest.json.
 **Changed:** Tusk affirmation is now "I can use what I have to finish what I started." everywhere (card, sidebar/Mandala text, final-scene blessing, Daily Dare catalog); Tusk petal line, symbol-card gift and parent-guide question reworded to match.

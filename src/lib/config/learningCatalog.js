@@ -29,10 +29,11 @@ export const LEARNING_CATALOG = {
       watchFor:
         'A moment when a task feels too big, or their attention starts jumping away from it.',
     },
+    dareIntro: "Mooshika is Ganesha's little friend who helps guide a jumpy mind one tiny step at a time.",
     dailyTries: [
-      'Pick one big thing you want to do. Take one tiny step today.',
-      'Something feels too big? Just do the next small part.',
-      "Think of something you've been working on. What little progress have you made?",
+      'Pick one thing you want to do. Do just the first tiny bit today.',
+      'Lots of things to do today? Pick one thing to finish first.',
+      'What is one thing you started and worked on a little bit today?',
     ],
   },
 
@@ -53,10 +54,11 @@ export const LEARNING_CATALOG = {
       watchFor:
         'Mixed feelings: excitement and nervousness, happiness and disappointment, pride and worry.',
     },
+    dareIntro: "Ganesha's big belly reminds us there is room inside us for all kinds of feelings.",
     dailyTries: [
-      'Notice two different feelings you have today.',
-      'When a hard feeling comes, give it some space. You can still keep going.',
-      'Think of a time you felt happy and worried together. Can both feelings be there?',
+      'Feeling mad or sad? Take a slow breath in, then let it out slowly.',
+      'What feelings did you have today? Sometimes we feel two things at once, like happy and tired.',
+      'Have you ever felt two feelings at once, like excited and a little scared?',
     ],
   },
 
@@ -77,10 +79,11 @@ export const LEARNING_CATALOG = {
       watchFor:
         'Quiet pride or satisfaction after practice, persistence or finally understanding something.',
     },
+    dareIntro: 'Modak is a sweet treat that reminds us of the happy feeling of trying and learning.',
     dailyTries: [
-      'Try one tricky thing today. Then notice how you feel inside.',
-      "Choose something you'd like to learn. Give it another try today.",
-      'Remember something that was hard at first. How did you feel when you finally did it?',
+      'Finish one small thing you started today. Notice how good it feels when you do it.',
+      'Did you make or finish something today? Take a moment to feel proud of yourself.',
+      'Think of something you learned or finished. How did you feel when you were done?',
     ],
   },
 
@@ -101,10 +104,11 @@ export const LEARNING_CATALOG = {
       watchFor:
         'Using too much force, or being too tentative when strength is actually needed.',
     },
+    dareIntro: "Ganesha's trunk can lift heavy logs or pick up tiny flowers, just like knowing when to be strong or gentle.",
     dailyTries: [
-      'Find one thing today that needs strong hands.',
-      'Find something delicate. See how gently you can handle it.',
-      'Before one task today, ask yourself: strong or gentle?',
+      'Someone pushing or not listening? Say no in a strong voice, or ask a grown-up to help.',
+      'Is someone feeling sad today? Can you use kind words or do something to help?',
+      'When did you stand up for yourself or someone else today? How were you kind and caring?',
     ],
   },
 
@@ -125,10 +129,11 @@ export const LEARNING_CATALOG = {
       watchFor:
         'A setback, difficult practice, friendship problem or challenge that cannot be removed immediately.',
     },
+    dareIntro: 'A lotus flower grows clean and bright, even in muddy water, just like how we grow through hard moments.',
     dailyTries: [
-      'Try one thing today, even if it feels a little hard.',
-      "Something isn't going your way? Find one way you can still grow.",
-      "Think of something you couldn't do before, but can do a little better now.",
+      'Try one new thing today, even if it feels hard at first.',
+      "Can't do something yet? Try one more time.",
+      'Has something felt too hard for you? What helped you keep trying?',
     ],
   },
 
@@ -149,10 +154,11 @@ export const LEARNING_CATALOG = {
       watchFor:
         'Distraction by interesting but unimportant details, noise, toys or competing tasks.',
     },
+    dareIntro: "Ganesha's eyes remind us to pay attention to the things that matter.",
     dailyTries: [
-      'Choose one important thing to focus on today.',
-      'When lots of things catch your eye, bring your attention back to what matters.',
-      'Before you begin something, ask yourself: what matters most here?',
+      'Pick one important thing to pay attention to today.',
+      "Getting distracted? Look back at what you're doing right now.",
+      'Think of a time you picked what mattered most. How did you choose?',
     ],
   },
 
@@ -173,10 +179,11 @@ export const LEARNING_CATALOG = {
       watchFor:
         'Getting pulled by every sound, comment or distraction instead of the information that matters.',
     },
+    dareIntro: "Ganesha's big ears remind us to listen carefully for words that help us learn and care.",
     dailyTries: [
-      'Listen carefully today for one thing that helps you.',
-      'When lots of sounds are around you, listen for the one that matters.',
-      'Think of something you heard today. Did it help you?',
+      'Lots of noise? Listen for one helpful word.',
+      'Name one kind or useful thing you heard today.',
+      'Listen closely today. What helpful thing can you hear?',
     ],
   },
 
@@ -197,10 +204,11 @@ export const LEARNING_CATALOG = {
       watchFor:
         '"It\'s ruined," "I can\'t use this," or abandoning something because it is not perfect.',
     },
+    dareIntro: "Ganesha's broken tusk reminds us to use what we have to finish what we started.",
     dailyTries: [
-      "Find something that's not perfect. Can you still use it?",
-      'Before throwing something aside, see if it can help with something useful.',
-      "Think of something that didn't turn out perfectly. What could you still do with it?",
+      'Use what you have to finish something you started today.',
+      'Did something break while you were doing a task? Can you use something else to finish it?',
+      'Think of a time something broke while you were doing a task. What did you use to finish it?',
     ],
   },
 
@@ -224,10 +232,11 @@ export const LEARNING_CATALOG = {
       watchFor:
         'Getting stuck because something "has to" work one particular way.',
     },
+    dareIntro: "Vakratunda reminds us that when something isn't working, we can try another way.",
     dailyTries: [
-      'Stuck today? Try one different way.',
-      "When your first plan doesn't work, think of another way to do it.",
-      'Remember a time you changed your plan. What happened?',
+      'Stuck on something today? Try a different way!',
+      'First plan not working? Try another way!',
+      'Think of a time you changed your plan. How did it go?',
     ],
   },
 
@@ -248,10 +257,11 @@ export const LEARNING_CATALOG = {
       watchFor:
         'Excluding someone, insisting only their idea can fit, or struggling to share space or attention.',
     },
+    dareIntro: 'Mahakaya reminds us to include others and listen to their ideas.',
     dailyTries: [
-      "Make room for someone else's idea today.",
-      'Invite someone to join in who might be feeling left out.',
-      'Think of a time someone made room for you. How did it feel?',
+      'Include someone in something you do today.',
+      'Is someone being left out? Can you invite them to join?',
+      'When did you include someone or listen to their idea today?',
     ],
   },
 
@@ -272,10 +282,11 @@ export const LEARNING_CATALOG = {
       watchFor:
         '"Nothing will work," discouragement, or giving up because a situation feels dark.',
     },
+    dareIntro: 'Suryakoti reminds us to look for something good, even when things go wrong.',
     dailyTries: [
-      "Something feels difficult? Find one hopeful thing that's still possible.",
-      'When something goes wrong, look for one thing that could still go right.',
-      'Think of a difficult day that got a little better. What changed?',
+      'Feeling sad or upset? Find one thing that makes you smile!',
+      'Something went wrong? Name one thing that is still okay.',
+      'Think of a time something went wrong, but things got better. What helped?',
     ],
   },
 
@@ -296,10 +307,11 @@ export const LEARNING_CATALOG = {
       watchFor:
         'Jumping to a conclusion, especially from a shadow, partial view, rumour or first impression.',
     },
+    dareIntro: 'Samaprabha reminds us to look carefully before deciding what something is.',
     dailyTries: [
-      'Something looks worrying? Look again before you decide.',
-      "Before guessing what's happening, look for one more clue.",
-      'Think of something that looked different when you took a closer look.',
+      'Something looks scary or worrying? Look closely before you decide.',
+      'Not sure what something is? Take a closer look.',
+      'Think of something that looked scary at first. What was it really?',
     ],
   },
 
@@ -320,10 +332,11 @@ export const LEARNING_CATALOG = {
       watchFor:
         'Overwhelm when several problems appear together.',
     },
+    dareIntro: 'Nirvighnam reminds us to clear things in our way, so we can keep going one step at a time.',
     dailyTries: [
-      'Big problem? Solve just the first part.',
-      "Find one thing that's in your way today. Work on clearing that first.",
-      "Think of a problem you've solved. What was the first thing you did?",
+      'Something stopping you? What can you move so you can keep going?',
+      "Is something stopping you today? Notice what's in your way.",
+      'Think of something that was in your way. How did you clear it?',
     ],
   },
 
@@ -344,10 +357,11 @@ export const LEARNING_CATALOG = {
       watchFor:
         'Struggling silently, waiting to be rescued, or immediately demanding that someone solve everything.',
     },
+    dareIntro: 'Kurumedeva is a gentle reminder that it is okay to ask for help when we need it.',
     dailyTries: [
-      'If you need help today, ask clearly.',
-      'Find someone who can help you. Tell them what you need.',
-      'Remember a time someone helped you. What became easier?',
+      'Need help today? Ask clearly for what you need.',
+      'Stuck on something? Tell someone who can help.',
+      'Think of a time someone helped you. What got easier?',
     ],
   },
 
@@ -368,10 +382,11 @@ export const LEARNING_CATALOG = {
       watchFor:
         'A real-life moment that mirrors a GMB experience—being stuck, distracted, needing help or facing difficulty.',
     },
+    dareIntro: "Sarvakaryeshu reminds us to use Ganesha's strengths in everything we do.",
     dailyTries: [
-      'Use one Ganesha idea in something you do today.',
-      'When something feels tricky, remember a Ganesha symbol that could help.',
-      'Think about something you did today. Which Ganesha reminder could help you next time?',
+      "Use one of Ganesha's strengths in something you do today.",
+      "Feeling stuck? Use one of Ganesha's strengths, like taking a slow breath or listening.",
+      "Which of Ganesha's strengths could help you next time you feel stuck?",
     ],
   },
 
@@ -392,10 +407,11 @@ export const LEARNING_CATALOG = {
       watchFor:
         'Thinking of Ganesha only as something connected to festivals, puja or the app.',
     },
+    dareIntro: 'Sarvada reminds us that Ganesha is always with us.',
     dailyTries: [
-      'Pause once today, and remember Ganesha.',
-      'Choose a moment — morning, afternoon or night — to think of Ganesha.',
-      'Think about your day. When did you remember Ganesha?',
+      "What is one of Ganesha's strengths you used today?",
+      "Which of Ganesha's strengths would you like to use more often?",
+      "Think of one of Ganesha's strengths you can use today.",
     ],
   },
 };

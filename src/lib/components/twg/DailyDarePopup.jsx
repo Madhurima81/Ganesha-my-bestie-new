@@ -79,6 +79,7 @@ export default function DailyDarePopup({ onClose }) {
       learningId: learning.learningId,
       sourceSceneId: learning.sourceSceneId,
       title: catalogEntry.title,
+      intro: catalogEntry.dareIntro || '',
       text: catalogEntry.dailyTries[dareIndex],
       dareIndex,
     };
@@ -97,12 +98,20 @@ export default function DailyDarePopup({ onClose }) {
     if (!dare) return undefined;
 
     const voKey = `gmb_daily_prompt_vo_${todayKey}`;
+    // Intro line first (what the symbol means), then the dare. A stopped / cancelled intro
+    // still fires onEnd, so the dare only follows while this popup is still showing it.
+    let active = true;
     if (!localStorage.getItem(voKey)) {
-      speak(dare.text);
       localStorage.setItem(voKey, '1');
+      if (dare.intro) {
+        speak(dare.intro, { onEnd: () => { if (active) speak(dare.text); } });
+      } else {
+        speak(dare.text);
+      }
     }
 
     return () => {
+      active = false;
       stop();
       if (typeof window !== 'undefined' && window.speechSynthesis) {
         window.speechSynthesis.cancel();
@@ -142,6 +151,7 @@ export default function DailyDarePopup({ onClose }) {
 
         <p className="dare-subtitle">Today's Dare</p>
         <h2 className="dare-title">{dare.title}</h2>
+        {dare.intro && <p className="dare-intro">{dare.intro}</p>}
         <p className="dare-task">{dare.text}</p>
 
         <button
