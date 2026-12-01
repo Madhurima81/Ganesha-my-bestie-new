@@ -4,9 +4,9 @@ import OnboardingCard from './OnboardingCard';
 import { getSupabaseClient } from '../../services/supabase';
 import './SignInScreen.css';
 
-// Google + email go through Supabase auth, LINKED to the existing anonymous
-// session CloudSync creates (so the child's cloud progress is kept). Google
-// needs the provider enabled + manual linking on in the Supabase dashboard.
+// Google + email go through Supabase Auth as a plain PARENT sign-in. CloudSync
+// is local-only until then (no anonymous account), and uploads this device's
+// profiles + progress once a parent session exists.
 // Apple is still a "coming soon" stub. Skipping proceeds with no account — the
 // child plays fully on-device via ProgressManager / localStorage.
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -31,13 +31,11 @@ const SignInScreen = ({ onContinue, onSkip }) => {
         setMsg("Sign-in isn't available right now. You can skip and sign in later.");
         return;
       }
-      const { data: { session } } = await supabase.auth.getSession();
       const options = { redirectTo: window.location.origin };
       try { sessionStorage.setItem('gmb_signin_return', '1'); } catch { /* ignore */ }
-      // Anonymous session → link Google to it (keeps progress); else plain sign-in.
-      const { error } = session?.user?.is_anonymous
-        ? await supabase.auth.linkIdentity({ provider: 'google', options })
-        : await supabase.auth.signInWithOAuth({ provider: 'google', options });
+      // Plain parent sign-in. No anonymous session exists any more (CloudSync is
+      // local-only until a parent signs in); local play is uploaded after sign-in.
+      const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options });
       if (error) throw error;
       // Browser is now redirecting to Google — nothing else to do.
     } catch (err) {
@@ -60,11 +58,9 @@ const SignInScreen = ({ onContinue, onSkip }) => {
     try {
       const supabase = await getSupabaseClient();
       if (supabase) {
-        const { data: { session } } = await supabase.auth.getSession();
-        // Anonymous session → attach the email (Supabase sends a confirm link);
-        // otherwise send a magic link. Failure never blocks the child.
-        if (session?.user?.is_anonymous) await supabase.auth.updateUser({ email: clean });
-        else await supabase.auth.signInWithOtp({ email: clean, options: { emailRedirectTo: window.location.origin } });
+        // Passwordless magic link; opening it signs the parent in and sync
+        // starts on that device. Failure never blocks the child.
+        await supabase.auth.signInWithOtp({ email: clean, options: { emailRedirectTo: window.location.origin } });
       }
     } catch (err) {
       console.warn('Email sign-in failed (continuing offline):', err);
@@ -76,8 +72,8 @@ const SignInScreen = ({ onContinue, onSkip }) => {
 
   return (
     <OnboardingCard
-      heading="Stay in the loop"
-      subheading="Save your child's progress, get updates and new adventures."
+      heading="Save your child's progress"
+      subheading="Create a parent account to continue their adventure across devices."
     >
       <button type="button" className="onb-btn onb-btn--ghost si-oauth" onClick={handleGoogle} disabled={busy}>
         <img className="si-oauth-icon" src="/images/onboarding/google.svg" alt="" aria-hidden="true" />
@@ -111,9 +107,11 @@ const SignInScreen = ({ onContinue, onSkip }) => {
       </button>
 
       <p className="si-legal">
-        By continuing, you agree to our{' '}
+        With an account, we save your child&apos;s nickname, avatar and game progress
+        so it follows them to your other devices. Skip, and everything stays on this device only.
+        {' '}By creating an account, you agree to our{' '}
         <button type="button" className="si-legal-link" onClick={() => setShowPrivacy(true)}>
-          Terms &amp; Privacy Policy
+          Terms and Privacy Policy
         </button>
         .
       </p>

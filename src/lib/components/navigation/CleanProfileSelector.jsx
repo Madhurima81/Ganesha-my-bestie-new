@@ -196,7 +196,7 @@ const CleanProfileSelector = ({
         newProfileName.trim(),
         selectedAnimal?.id || 'monkey',
         '#000000',
-        selectedAge
+        null // age is not collected (data policy 2026-12-01: no live content uses it)
       );
 
       if (newProfile && newProfile.id) {
@@ -486,6 +486,21 @@ const CleanProfileSelector = ({
     );
   }
 
+  // Name done → straight to "All set" (the age step was removed 2026-12-01:
+  // no live content uses age, so it is not collected). The name is stashed so
+  // an installed-PWA relaunch can resume at "pick your friend".
+  function finishNameStep() {
+    setCreateError('');
+    try {
+      localStorage.setItem(ONB_NAME_KEY, newProfileName.trim());
+      localStorage.removeItem(ONB_AGE_KEY);
+    } catch { /* ignore */ }
+    setShowCreateProfile(false);
+    setAllSetPhase('install');
+    setShowInstallSteps(false);
+    setTransitionStage('allset');
+  }
+
   if (showAddGate) {
     return (
       <ParentGate
@@ -529,8 +544,8 @@ const CleanProfileSelector = ({
                 <div className="create-step-content">
                   {currentStep === 1 && (
                     <>
-                      <h2 className="create-step-heading">What&rsquo;s your child&rsquo;s name?</h2>
-                      <p className="create-step-subheading">We&rsquo;ll use this to personalise their experience.</p>
+                      <h2 className="create-step-heading">What should we call your adventurer?</h2>
+                      <p className="create-step-subheading">Choose a name or nickname for their adventure.</p>
                       <div className="name-input-wrap">
                         <img className="name-input-icon" src="/images/onboarding/icon-name.webp" alt="" aria-hidden="true" />
                         <input
@@ -538,11 +553,11 @@ const CleanProfileSelector = ({
                           value={newProfileName}
                           onChange={(e) => setNewProfileName(e.target.value)}
                           onKeyDown={(e) => {
-                            if (e.key === 'Enter' && newProfileName.trim().length >= 2) {
-                              setCurrentStep(2);
+                            if (e.key === 'Enter' && newProfileName.trim().length >= 2 && !isCreatingProfile) {
+                              finishNameStep();
                             }
                           }}
-                          placeholder="Enter their name"
+                          placeholder="Enter a name or nickname"
                           maxLength={12}
                           className="name-input"
                           autoFocus
@@ -584,24 +599,7 @@ const CleanProfileSelector = ({
 
                 <PrimaryBtn
                   label={currentStep < 2 ? '→' : 'Next'}
-                  onClick={() => {
-                    setCreateError('');
-                    if (currentStep === 1) {
-                      setCurrentStep(2);
-                      return;
-                    }
-                    // Age done — stash name + age so an installed-PWA relaunch
-                    // can resume at "pick your friend", then go to the one
-                    // "All set" scene.
-                    try {
-                      localStorage.setItem(ONB_NAME_KEY, newProfileName.trim());
-                      localStorage.setItem(ONB_AGE_KEY, String(selectedAge || 7));
-                    } catch { /* ignore */ }
-                    setShowCreateProfile(false);
-                    setAllSetPhase('install');
-                    setShowInstallSteps(false);
-                    setTransitionStage('allset');
-                  }}
+                  onClick={finishNameStep}
                   disabled={(currentStep === 1 && newProfileName.trim().length < 2) || isCreatingProfile}
                   size="md"
                   fullWidth={currentStep === 2}

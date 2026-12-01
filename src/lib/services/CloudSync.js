@@ -28,21 +28,21 @@ class CloudSync {
       this._supabase = await getSupabaseClient();
       if (!this._supabase) return;
 
-      // Reuse existing session or sign in anonymously
+      // LOCAL-ONLY until a parent signs in (data policy 2026-12-01): no
+      // anonymous cloud account is created at app start, and nothing about the
+      // child leaves the device. Sync starts only for a real (non-anonymous)
+      // parent session — Google or email sign-in through Supabase Auth.
+      // Leftover anonymous sessions from older builds are ignored, not synced.
       const { data: { session } } = await this._supabase.auth.getSession();
+      if (!session?.user || session.user.is_anonymous) return;
 
-      if (session?.user) {
-        this._userId = session.user.id;
-      } else {
-        const { data, error } = await this._supabase.auth.signInAnonymously();
-        if (error) throw error;
-        this._userId = data.user.id;
-      }
-
+      this._userId = session.user.id;
       this._ready = true;
 
       // On first load pull cloud data into localStorage (won't overwrite newer local data)
       await this._pullAll();
+      // Then upload what was played on this device before signing in.
+      await this._pushAllLocal();
     } catch (err) {
       console.warn('[CloudSync] init failed, offline mode:', err.message);
     }
@@ -117,6 +117,22 @@ class CloudSync {
       await this._supabase.from('profiles').upsert(rows, { onConflict: 'id' });
     } catch (err) {
       console.warn('[CloudSync] pushProfiles failed:', err.message);
+    }
+  }
+
+  // After sign-in: upload every local profile and its progress once, so play
+  // from before the parent signed in follows them to other devices. Runs
+  // after _pullAll, which already took any newer cloud copy.
+  async _pushAllLocal() {
+    try {
+      await this.pushProfiles();
+      const store = this._getLocal('gameProfiles');
+      const ids = Object.keys(store?.profiles || {});
+      for (const id of ids) {
+        await this._doPushProgress(id);
+      }
+    } catch (err) {
+      console.warn('[CloudSync] pushAllLocal failed:', err.message);
     }
   }
 

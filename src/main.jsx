@@ -35,7 +35,7 @@ primeVoClips() // reads /audio/vo-manifest.json once; no manifest = no recorded 
 // after the initial render instead of blocking it.
 const deferredInit = () => {
   initErrorMonitoring();   // Sentry
-  initAnalytics();         // PostHog
+  // initAnalytics();      // PostHog OFF for launch (data policy 2026-12-01, pending legal review)
   cloudSync.init();        // Supabase cloud sync
 };
 // Dev safety: prevent stale UI from old PWA service-worker caches on localhost.

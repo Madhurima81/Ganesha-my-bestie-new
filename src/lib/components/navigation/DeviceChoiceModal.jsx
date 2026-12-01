@@ -172,7 +172,7 @@ const DeviceChoiceModal = ({ isOpen, onClose, onContinueHere }) => {
               </span>
               <span className="dcm-row__text">
                 <span className="dcm-row__title">Send to iPad</span>
-                <span className="dcm-row__sub">Share a link, scan a code or get an email.</span>
+                <span className="dcm-row__sub">Scan a QR code to continue setup on your iPad.</span>
               </span>
               <span className="dcm-row__chev" aria-hidden="true">›</span>
             </button>
@@ -204,13 +204,9 @@ const DeviceChoiceModal = ({ isOpen, onClose, onContinueHere }) => {
               </span>
               <span className="dcm-row__chev" aria-hidden="true">›</span>
             </button>
-            <button type="button" className="dcm-row" onClick={() => setView('email')}>
-              <span className="dcm-row__text">
-                <span className="dcm-row__title">Email me the link</span>
-                <span className="dcm-row__sub">We will send it to your inbox.</span>
-              </span>
-              <span className="dcm-row__chev" aria-hidden="true">›</span>
-            </button>
+            {/* "Email me the link" removed 2026-12-01 (data minimisation: no parent
+                email collected at handoff; it went to beta_signups). The email view
+                and handleSendToIpad stay below, unreachable, if it is ever restored. */}
             {copyFailed && (
               <input className="dcm-input dcm-linkbox" readOnly value={ipadLink} onFocus={(e) => e.target.select()} aria-label="Link to open on the iPad" />
             )}
