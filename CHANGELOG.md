@@ -18,6 +18,7 @@ Append one entry per work session. Newest on top.
 ## [2026-12-01] - Daily Dare: new recorded set (16 intros + 48 dares)
 **Touched:** learningCatalog.js (dareIntro + dailyTries per symbol/word), DailyDarePopup.jsx/.css (intro shown above the dare, spoken first, then the dare), voiceover/script.csv + voClipMap.generated.js (old dare-01..48 rows removed; new rows dare-<symbol>-intro, dare-<symbol>-1..3), public/audio/dare-*.mp3 (64 clips), vo-manifest.json.
 **Changed:** Daily Dare uses the new script: each symbol/word has an intro line + 3 dares, all recorded. Voice still plays once per day (first opening); the intro plays every time before the dare.
+**Docs:** docs/DAILY_DARE_64_TRANSCRIPT.md - the final 64 lines (symbol, intro/dare, exact text, clip name, ElevenLabs source file), plus the 2 dropped dares (Mooshika "Thoughts hopping...", Modak "Try one tricky thing...") and the batch files used elsewhere (Pond petals, Tusk lines).
 **Open:** decide if the intro should play only the first time a child gets each symbol. Popup still has the "I'll try it" button; replay icon not added. Device test pending.
 
 ## [2026-11-30] - Tusk affirmation reworded; Pond and Daily Dare voice
