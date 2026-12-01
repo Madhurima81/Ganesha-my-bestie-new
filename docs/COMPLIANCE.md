@@ -18,6 +18,29 @@ Laws · Documentation still needed · Change log · **Appendix A** — complianc
 not-building list · **Appendix B** — full Official Children's Privacy Compliance Checklist v1.0 (sections A–E, India DPDP dates,
 acceptance test pack, source register, sign-off record)
 
+## Working checklist (v2, India first) — use this day to day
+
+`GMB_Simple_Child_Privacy_Compliance_Checklist_v2_India_First.docx` (1 Dec 2026) **replaces v1 as the working checklist**.
+One child-first privacy standard for every child; **India is the first market**; no separate US/UK/EU/China/Bangladesh
+versions now — check only what differs when a market is chosen (child age, parent-verification method, extra notices/risk
+assessments, data transfer/hosting, rights/deadlines). v1 (Appendix B) stays as the detailed reference.
+
+| Done | Task | Status |
+|---|---|---|
+| ☐ | Parent notice | Draft in app (`ParentConsentPrompt`), wording not approved |
+| ☐ | Verifiable parental consent | Gate built; verification method not chosen (checkbox = attestation only) |
+| ☐ | Separate choices | Sign-in, consent/sync and updates opt-in are separate in code; not tested |
+| ☐ | Data map | **Done per code review → `docs/DATA_FLOW_AUDIT.md`**; network/DB evidence pending |
+| ☐ | Supabase security (RLS on every table/API/function/bucket) | Not audited |
+| ☐ | Profile limit (server) | SQL written, not run |
+| ☐ | Sync and merge | Code done, not tested |
+| ☐ | Parent rights and deletion | Partly built, not tested |
+| ☐ | Vendor and retention checks | Not started |
+| ☐ | Evidence | Not started |
+
+Release rule (v2): no production child cloud sync until notice + required authorisation, Supabase access controls, the
+4-profile limit, merge/deletion tests and the local-only check all pass.
+
 ## Source document
 
 `GMB_Official_Childrens_Privacy_Compliance_Checklist_v1.docx` (v1.0, 1 Dec 2026, in Madhurima's Downloads) — the authoritative
