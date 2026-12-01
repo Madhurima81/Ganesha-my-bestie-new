@@ -1,8 +1,19 @@
 # CHANGELOG.md
 Append one entry per work session. Newest on top.
+## [2026-12-01 e] - Symbol animations replay everywhere; Forest Friends nest/bush/bird; pond lotus; subtler final sparkles
+**Touched (all pushed on staging: 1d10efae, 81ff7437, 325d8411, de67bef7, a8a54ee8, ce8da2cf):** new `lib/hooks/useFreshAnimSrc.js` + `lib/components/animation/FreshAnimImg.jsx`; SymbolAutoReveal, AffirmationCard, InnerMandala, ProgressPopup, OpeningModal, ParentDiscoveries, SceneCompletionCelebration; tusk/EyesPopUpGame, EarsSoundMatchGame(.css), TuskBeatPlayerLive + new TuskNestSettle.css, tuskNestFlow.json + tuskNestFlowPhone.json; pond/PondSceneSimplifiedV4 + 5 new lotus webps; final scene/SacredAssemblySceneV8.
+**Changed:**
+- Play-once animations (symbol cards, mandala petals/cards, sidebars, opening-card icons, Parent Dashboard, completion pop-up, Monkey/Peacock/Elephant/Cow happy animations) now restart from frame 1 every time they are shown on iPad: each showing gets its own blob: copy (fetched once per session via the SW cache; only `-anim` files). Pond lotus and final-scene card use their own equivalent.
+- Pond: lotus rise (water arrives) and bloom (hold) play once, cut from "Animated Golden Lotus Bloom" aligned on the stem base, with matching stills; preloaded so no flash. Checked in the browser pane.
+- Tusk nest: baby bird no longer vanishes during the last item (missing from beat 3 'before'); happy bird now sits where the sad bird was (face change only, no jump into the nest). Each placed item makes the nest dip and spring back with a small gold sparkle burst (scene only; BeatPlayerGame untouched).
+- Ears: spring / grass bush reveal crossfades over 0.5s with a leaf-parting wiggle and soft glow (live reveal only; replays after Play Again).
+- Final scene: placement sparkles toned down (gold 15 -> 6, magic 10 -> 4, smaller, shorter); no glow added (Madhurima: one effect, subtle).
+- Scene-wise animation lists done for Modak, Pond, Forest Friends, final scene (in chat).
+**Open:** all of this untested on a real iPad (nest settle could not be triggered by a scripted drag; check it first). Bunny shows the happy "helping" loop from the start - waiting for a bunny blink file from Madhurima. Old pond lotus pictures (trunk-lotus-*-aligned / bloomed-new) now unused but still in the folder. Baby bird sad -> happy is still an instant face swap.
+
 ## [2026-12-01 d] - Parent Dashboard + Mandala Daily Dare card; Symbol Mountain iPad QA fixes
 **Touched (committed on staging: 538fd31e, 74e0b42a, b0925cb1, e251cb28):** ParentDiscoveries.jsx/.css, navigation/parent-icons/ (lotus, try, notice, reflect webp), ProgressPopup.jsx, affirmation/AffirmationCard.jsx/.css, App.jsx.
-**Touched (uncommitted):** NewModakSceneV7.jsx, FlowerJourneyGame2.jsx/.css, tusk/SymbolMountainSceneV3.jsx, final scene/SacredAssemblySceneV8.jsx, docs/KNOWN_PITFALLS.md (#70, #71).
+**Touched (later committed in 1d10efae):** NewModakSceneV7.jsx, FlowerJourneyGame2.jsx/.css, tusk/SymbolMountainSceneV3.jsx, final scene/SacredAssemblySceneV8.jsx, docs/KNOWN_PITFALLS.md (#70, #71).
 **Changed:**
 - Parent Dashboard "For Parents": symbol cards in a left column, purple heading bars, affirmation in a lavender pill with lotus icon, "Today's Daily Dare" box (intro + TRY / NOTICE / REFLECT with the user's icons), "Ask your child" with speech bubble. Content from DAILY_DARE_64_TRANSCRIPT (already matched learningCatalog).
 - Mandala petal tap opens one card: symbol picture + name, intro, lotus affirmation, one Daily Dare that rotates TRY -> NOTICE -> REFLECT per visit per profile (localStorage `gmb_mandala_dare_<profile>_<symbol>`), also after the symbol is complete. Card 640px wide, alignment CSS from Madhurima; speaker plays intro -> "Say with me" affirmation -> dare (seqRef-guarded).
