@@ -3,6 +3,15 @@ const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 export const isSupabaseEnabled = () => !!(url && anonKey && !url.startsWith('your_'));
 
+// PRODUCTION SWITCH for parent accounts + cloud sync (release gate, 2026-12-01).
+// OFF unless the build sets VITE_CLOUD_SYNC_ENABLED=true (e.g. only on the
+// Netlify staging deploy context). While off: no sign-in screen, no account
+// section sign-in, nothing is ever uploaded — the app is fully local-only.
+// Turn it on in production ONLY after every P0 item in docs/COMPLIANCE.md has
+// passing staging evidence.
+export const isCloudSyncAvailable = () =>
+  isSupabaseEnabled() && import.meta.env.VITE_CLOUD_SYNC_ENABLED === 'true';
+
 // @supabase/supabase-js (~137KB gzip, pulling in auth-js/postgrest-js/
 // realtime-js/storage-js) is dynamic-imported here instead of at module top.
 // Only .auth and .from() are actually used anywhere in this app (verified —

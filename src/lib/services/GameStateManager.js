@@ -154,8 +154,9 @@ scenes: ['family-tree', 'favorite-food', 'dreams-wishes', 'my-indian-story']
     // Initialize game progress for this profile
     this.initializeProfileProgress(profileId);
 
-    // Sync to cloud (async, non-blocking)
-    cloudSync.pushProfiles();
+    // Sync to cloud (async, non-blocking): joins the signed-in parent's account
+    // if it has room (max 4), otherwise stays on this device. No-op when local-only.
+    cloudSync.linkNewProfile(profileId);
 
     if (import.meta.env.DEV) console.log('🎯 Profile creation complete, returning:', newProfile);
     return newProfile;

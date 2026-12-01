@@ -25,11 +25,14 @@ import { GANESHA_USAGE_SYSTEM } from './lib/config/ganeshaUsageSystem';
 const CleanGameWelcomeScreen = lazy(() => import('./lib/components/navigation/CleanGameWelcomeScreen'));
 const CleanProfileSelector   = lazy(() => import('./lib/components/navigation/CleanProfileSelector'));
 const ParentDashboard        = lazy(() => import('./lib/components/navigation/ParentDashboard'));
+const ProfileMergePrompt     = lazy(() => import('./lib/components/onboarding/ProfileMergePrompt'));
+const ParentConsentPrompt    = lazy(() => import('./lib/components/onboarding/ParentConsentPrompt'));
 const CleanMapZone         = lazy(() => import('./pages/CleanMapZone'));
 const LandingPage          = lazy(() => import('./pages/LandingPage'));
 const ZoneWelcome          = lazy(() => import('./lib/components/zone/ZoneWelcome'));
 import { getZoneConfig } from './lib/components/zone/ZoneConfig';
 import GameStateManager from './lib/services/GameStateManager';
+import { isCloudSyncAvailable } from './lib/services/supabase';
 // import { GameCoachProvider } from './lib/components/coach/GameCoach'; // disabled — GameCoach not used (CLAUDE.md)
 import ProgressManager from './lib/services/ProgressManager';
 import SimpleSceneManager from './lib/services/SimpleSceneManager';
@@ -941,48 +944,67 @@ const initializeApp = async () => {
       return;
     }
 
-    // Returning from the Google sign-in redirect (SignInScreen sets the flag
-    // just before leaving): carry on to "enter name" instead of restarting.
-    let returningFromSignIn = false;
-    let returnToDashboard = false;
+    // Returning from parent sign-in. Two carriers, same meaning:
+    //  • Google: single-use sessionStorage marker set just before the redirect
+    //    ('1' = onboarding, or {to:'dashboard', at}), valid 10 minutes.
+    //  • Email magic link (opens in a NEW tab, so sessionStorage is empty):
+    //    ?gmb_return=onboarding|dashboard&t=<sent at> on the link, valid 60
+    //    minutes, single-use (the query is stripped and the t is remembered).
+    let authReturn = null; // 'onboarding' | 'dashboard' | null
     try {
       const marker = sessionStorage.getItem('gmb_signin_return');
-      if (marker) sessionStorage.removeItem('gmb_signin_return'); // single-use
-      returningFromSignIn = marker === '1';
-      // Sign-in started from Parent Dashboard → Settings: {to:'dashboard', at}.
-      // Honoured only within 10 minutes of leaving for Google.
-      if (marker && marker !== '1') {
+      if (marker) sessionStorage.removeItem('gmb_signin_return');
+      if (marker === '1') authReturn = 'onboarding';
+      else if (marker) {
         const m = JSON.parse(marker);
-        returnToDashboard = m?.to === 'dashboard' && Date.now() - Number(m.at) < 10 * 60 * 1000;
+        if (m?.to === 'dashboard' && Date.now() - Number(m.at) < 10 * 60 * 1000) authReturn = 'dashboard';
       }
-    } catch { /* storage blocked or bad marker — fall through to normal start */ }
-    if (returnToDashboard && hasExistingProfiles) {
-      // Skip the grown-up check ONLY for this immediate return, and only if
-      // the parent really is signed in now; otherwise normal start (gate kept).
+    } catch { /* storage blocked or bad marker */ }
+    try {
+      const to = params.get('gmb_return');
+      const sentAt = Number(params.get('t'));
+      if (to) {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('gmb_return');
+        url.searchParams.delete('t');
+        window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+        const used = localStorage.getItem('gmb_signin_link_used');
+        const fresh = Date.now() - sentAt < 60 * 60 * 1000 && String(sentAt) !== used;
+        if (fresh && (to === 'dashboard' || to === 'onboarding')) {
+          localStorage.setItem('gmb_signin_link_used', String(sentAt));
+          authReturn = to;
+        }
+      }
+    } catch { /* bad link — normal start */ }
+
+    if (authReturn) {
+      // Only for a REAL parent session (checked below) do we skip the
+      // grown-up check; otherwise the normal start screen stays (gate kept).
+      // Wait for the cloud pull so the account's children are on this device:
+      //   dashboard → Parent Dashboard → Settings
+      //   onboarding → "Who's playing today?" if the account has children,
+      //                otherwise child profile creation.
+      setCurrentView('loading');
+      const fallback = () => setCurrentView(
+        hasExistingProfiles ? 'profile-welcome' : (authReturn === 'onboarding' ? 'profile-create' : 'main-welcome')
+      );
       import('./lib/services/supabase')
         .then(({ getSupabaseClient }) => getSupabaseClient())
         .then((sb) => sb?.auth.getSession())
-        .then((res) => {
+        .then(async (res) => {
           const user = res?.data?.session?.user;
-          if (user && !user.is_anonymous) {
+          if (!user || user.is_anonymous) { fallback(); return; }
+          const { cloudSync } = await import('./lib/services/CloudSync');
+          await cloudSync.init();
+          const count = Object.keys(GameStateManager.getProfiles?.()?.profiles || {}).length;
+          if (authReturn === 'dashboard') {
             setResumeDashboardSettings(true);
             setCurrentView('parent-dashboard');
+          } else {
+            setCurrentView(count > 0 ? 'profile-selector' : 'profile-create');
           }
         })
-        .catch(() => { /* stay on the normal start screen */ });
-    }
-    if (returningFromSignIn && !hasExistingProfiles) {
-      // New device, parent just signed in: their account may already have
-      // children. Wait for the cloud pull; if profiles arrive, show the
-      // parent the "Who's playing today?" picker instead of creating a new one.
-      setCurrentView('loading');
-      import('./lib/services/CloudSync')
-        .then(({ cloudSync }) => cloudSync.init().then(() => cloudSync))
-        .then(() => {
-          const pulled = Object.keys(GameStateManager.getProfiles?.()?.profiles || {}).length;
-          setCurrentView(pulled > 0 ? 'profile-selector' : 'profile-create');
-        })
-        .catch(() => setCurrentView('profile-create'));
+        .catch(fallback);
       return;
     }
 
@@ -1685,7 +1707,7 @@ chants: result?.chants || result?.chantedVerses || {},
       {currentView === 'parent-gate' && (
         <div className="view-transition">
           <ParentGate
-            onComplete={() => setCurrentView(isIOS() && !isStandalone() ? 'install-first' : 'sign-in')}
+            onComplete={() => setCurrentView(isIOS() && !isStandalone() ? 'install-first' : (isCloudSyncAvailable() ? 'sign-in' : 'profile-create'))}
             onBackToWelcome={() => setCurrentView('main-welcome')}
           />
         </div>
@@ -1693,7 +1715,7 @@ chants: result?.chants || result?.chantedVerses || {},
 
       {currentView === 'install-first' && (
         <div className="view-transition">
-          <InstallFirstStep onContinue={() => setCurrentView('sign-in')} />
+          <InstallFirstStep onContinue={() => setCurrentView(isCloudSyncAvailable() ? 'sign-in' : 'profile-create')} />
         </div>
       )}
 
@@ -2034,6 +2056,16 @@ if (tempData.playAgainRequested) {
         </ErrorBoundary>
       )}
       
+      {/* Parent-only merge step: explorers on this device that are not in the
+          signed-in parent's account yet (max 4). Never shown on child screens. */}
+      {(currentView === 'parent-dashboard' || currentView === 'profile-selector' || currentView === 'profile-create') && (
+        <Suspense fallback={null}>
+          {/* consent first (sync is blocked until agreed), then the merge step */}
+          <ParentConsentPrompt />
+          <ProfileMergePrompt />
+        </Suspense>
+      )}
+
       {/* Fallback view */}
       {!['loading', 'error', 'main-welcome', 'landing', 'parent-gate', 'install-first', 'sign-in', 'profile-welcome', 'profile-create', 'profile-selector', 'handoff', 'map', 'zone-welcome', 'scene', 'parent-dashboard', 'twg'].includes(currentView) && (
         <div className="unknown-view-error">

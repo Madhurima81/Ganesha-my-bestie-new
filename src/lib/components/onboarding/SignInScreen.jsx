@@ -69,7 +69,11 @@ const SignInScreen = ({ onContinue, onSkip, skipLabel = "Not now — I'll keep p
       if (supabase) {
         // Passwordless magic link; opening it signs the parent in and sync
         // starts on that device. Failure never blocks the child.
-        await supabase.auth.signInWithOtp({ email: clean, options: { emailRedirectTo: window.location.origin } });
+        // The link opens in a new tab, so the return destination rides on the
+        // link itself (App.jsx reads + strips it; single-use, 60 min).
+        const to = returnTo === 'dashboard' ? 'dashboard' : 'onboarding';
+        const emailRedirectTo = `${window.location.origin}/?gmb_return=${to}&t=${Date.now()}`;
+        await supabase.auth.signInWithOtp({ email: clean, options: { emailRedirectTo } });
       }
     } catch (err) {
       console.warn('Email sign-in failed (continuing offline):', err);

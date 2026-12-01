@@ -3,11 +3,32 @@
 // All methods are fire-and-forget — they never block the game.
 // If Supabase is not configured or offline, everything silently falls back to localStorage.
 
-import { getSupabaseClient, isSupabaseEnabled } from './supabase';
+import { getSupabaseClient, isSupabaseEnabled, isCloudSyncAvailable } from './supabase';
+
+// ── Parent consent record (release gate, 2026-12-01) ─────────────────────────
+// Sync stays BLOCKED after sign-in until the parent has read the notice and
+// agreed. The record lives on the parent's Supabase auth record
+// (user_metadata.gmb_consent) so it follows the account:
+//   { version, at, method, scope, withdrawnAt? }
+// NOTICE_VERSION must change whenever the notice wording changes; a record for
+// an older version does not count, so the parent is asked again.
+// METHOD is a plain parent attestation (checkbox). It is NOT verified parental
+// consent under COPPA / DPDP r.10 — the verification step plugs in here after
+// the legal review (docs/COMPLIANCE.md step 8).
+export const NOTICE_VERSION = 'draft-2026-12-01';
+const CONSENT_METHOD = 'parent-attestation-checkbox';
+const CONSENT_SCOPE = 'cloud-sync';
+export const hasValidConsent = (user) => {
+  const c = user?.user_metadata?.gmb_consent;
+  return !!(c && c.version === NOTICE_VERSION && c.scope === CONSENT_SCOPE && !c.withdrawnAt);
+};
 
 // Parent's cloud-sync switch (Parent Dashboard → Parent account). Default ON
 // once a parent has signed in; '0' = off. Stored on the device only.
 const SYNC_PREF_KEY = 'gmb_cloud_sync';
+// One parent account → at most 4 child profiles (also enforced by a Supabase
+// trigger — see docs/COMPLIANCE.md).
+export const MAX_PROFILES = 4;
 export const isSyncEnabled = () => {
   try { return localStorage.getItem(SYNC_PREF_KEY) !== '0'; } catch { return true; }
 };
@@ -29,7 +50,8 @@ class CloudSync {
   }
 
   async _doInit() {
-    if (!isSupabaseEnabled()) return;
+    this._needsConsent = false;
+    if (!isCloudSyncAvailable()) return; // production switch off → local-only
 
     try {
       this._supabase = await getSupabaseClient();
@@ -45,14 +67,26 @@ class CloudSync {
       // Parent turned cloud sync off in the Parent Dashboard: stay signed in,
       // but nothing is pulled or pushed.
       if (!isSyncEnabled()) return;
+      // No current consent record → signed in, but nothing is pulled or
+      // pushed. The parent consent prompt asks (parent screens only).
+      if (!hasValidConsent(session.user)) {
+        this._needsConsent = true;
+        this._emit();
+        return;
+      }
 
       this._userId = session.user.id;
       this._ready = true;
 
       // On first load pull cloud data into localStorage (won't overwrite newer local data)
-      await this._pullAll();
-      // Then upload what was played on this device before signing in.
+      const cloudIds = await this._pullAll();
+      // Every profile already in the account is linked to it on this device.
+      this._addLinked(cloudIds || []);
+      // Upload ONLY account-linked profiles. Profiles that were made on this
+      // device before signing in are NOT uploaded until the parent confirms
+      // (merge prompt: getMergeCandidates / linkProfiles / keepOnDevice).
       await this._pushAllLocal();
+      this._emit();
     } catch (err) {
       console.warn('[CloudSync] init failed, offline mode:', err.message);
     }
@@ -60,15 +94,17 @@ class CloudSync {
 
   // ── Pull (cloud → localStorage on app start) ──────────────────────────────
 
+  // Returns the ids of the profiles that exist in the account (null on error).
   async _pullAll() {
-    if (!this._ready) return;
+    if (!this._ready) return null;
 
     try {
       // Pull profiles
-      const { data: profileRows } = await this._supabase
+      const { data: profileRows, error: profileErr } = await this._supabase
         .from('profiles')
         .select('id, data, updated_at')
         .eq('user_id', this._userId);
+      if (profileErr) throw profileErr;
 
       if (profileRows?.length) {
         const local = this._getLocal('gameProfiles') || { profiles: {}, lastUpdated: 0 };
@@ -103,10 +139,84 @@ class CloudSync {
           }
         });
       }
+      return (profileRows || []).map((r) => r.id);
     } catch (err) {
       console.warn('[CloudSync] pull failed:', err.message);
+      return null;
     }
   }
+
+  // ── Account-linked profiles (merge rule, 2026-12-01) ─────────────────────
+  // A parent account holds at most MAX_PROFILES children. On each device we
+  // remember which local profile ids belong to the signed-in account
+  // ("linked"), and which the parent chose to keep on this device only
+  // ("kept"). Only linked profiles are ever uploaded. Matching is by stable
+  // profile id, never by name. Nothing is deleted by the merge.
+
+  _linkedKey() { return `gmb_account_linked_${this._userId}`; }
+  _keptKey() { return `gmb_account_kept_local_${this._userId}`; }
+  _getIdList(key) { const v = this._getLocal(key); return Array.isArray(v) ? v : []; }
+  _getLinked() { return this._userId ? this._getIdList(this._linkedKey()) : []; }
+  _addLinked(ids) {
+    if (!this._userId || !ids.length) return;
+    this._setLocal(this._linkedKey(), [...new Set([...this._getLinked(), ...ids])]);
+  }
+  isLinked(profileId) { return this._ready && this._getLinked().includes(profileId); }
+
+  // null when not signed in / sync off. Otherwise { room, accountCount,
+  // candidates: [{id, name, avatar}] } — local profiles not yet in the
+  // account and not kept-local, which need the parent's decision.
+  getMergeCandidates() {
+    if (!this._ready) return null;
+    const store = this._getLocal('gameProfiles');
+    const local = Object.values(store?.profiles || {});
+    const linked = new Set(this._getLinked());
+    const kept = new Set(this._getIdList(this._keptKey()));
+    const accountCount = linked.size;
+    const candidates = local
+      .filter((p) => p?.id && !linked.has(p.id) && !kept.has(p.id))
+      .map((p) => ({ id: p.id, name: p.name, avatar: p.avatar }));
+    return { accountCount, room: Math.max(0, MAX_PROFILES - accountCount), candidates };
+  }
+
+  // Parent confirmed: add these local profiles to the account (up to the room
+  // left), then upload them. The rest of the candidates stay on this device.
+  async linkProfiles(ids) {
+    const info = this.getMergeCandidates();
+    if (!info) return;
+    const allowed = ids.filter((id) => info.candidates.some((c) => c.id === id)).slice(0, info.room);
+    this._addLinked(allowed);
+    this.keepOnDevice(info.candidates.map((c) => c.id).filter((id) => !allowed.includes(id)));
+    await this.pushProfiles();
+    for (const id of allowed) await this._doPushProgress(id);
+    this._emit();
+  }
+
+  // Parent chose: keep these on this device only (never uploaded, not asked again).
+  keepOnDevice(ids) {
+    if (!this._userId || !ids.length) return;
+    this._setLocal(this._keptKey(), [...new Set([...this._getIdList(this._keptKey()), ...ids])]);
+    this._emit();
+  }
+
+  // A child created on this device while the parent is signed in joins the
+  // account automatically if there is room; otherwise it stays on the device.
+  linkNewProfile(profileId) {
+    if (!this._ready || !profileId) return;
+    if (this._getLinked().length < MAX_PROFILES) {
+      this._addLinked([profileId]);
+      this.pushProfiles();
+    } else {
+      this.keepOnDevice([profileId]);
+    }
+  }
+
+  subscribe(fn) {
+    this._listeners = this._listeners || new Set();
+    this._listeners.add(fn);
+    return () => this._listeners.delete(fn);
+  }
+  _emit() { (this._listeners || []).forEach((fn) => { try { fn(); } catch { /* ignore */ } }); }
 
   // ── Push profiles ─────────────────────────────────────────────────────────
 
@@ -117,14 +227,17 @@ class CloudSync {
       const store = this._getLocal('gameProfiles');
       if (!store?.profiles) return;
 
-      const rows = Object.entries(store.profiles).map(([id, data]) => ({
+      const linked = new Set(this._getLinked());
+      const rows = Object.entries(store.profiles).filter(([id]) => linked.has(id)).map(([id, data]) => ({
         id,
         user_id: this._userId,
         data,
         updated_at: new Date().toISOString()
       }));
 
-      await this._supabase.from('profiles').upsert(rows, { onConflict: 'id' });
+      if (!rows.length) return;
+      const { error } = await this._supabase.from('profiles').upsert(rows, { onConflict: 'id' });
+      if (error) throw error;
     } catch (err) {
       console.warn('[CloudSync] pushProfiles failed:', err.message);
     }
@@ -137,7 +250,8 @@ class CloudSync {
     try {
       await this.pushProfiles();
       const store = this._getLocal('gameProfiles');
-      const ids = Object.keys(store?.profiles || {});
+      const linked = new Set(this._getLinked());
+      const ids = Object.keys(store?.profiles || {}).filter((id) => linked.has(id));
       for (const id of ids) {
         await this._doPushProgress(id);
       }
@@ -149,7 +263,7 @@ class CloudSync {
   // ── Push progress (debounced per profile, 3 s) ───────────────────────────
 
   pushProgress(profileId) {
-    if (!this._ready) return;
+    if (!this._ready || !this._getLinked().includes(profileId)) return; // kept-local child: never uploaded
 
     clearTimeout(this._saveTimers[profileId]);
     this._saveTimers[profileId] = setTimeout(() => {
@@ -187,6 +301,11 @@ class CloudSync {
     if (!profileId || !isSupabaseEnabled()) return;
     clearTimeout(this._saveTimers[profileId]);
     delete this._saveTimers[profileId];
+    if (this._userId) {
+      // frees an account slot for a new child
+      this._setLocal(this._linkedKey(), this._getLinked().filter((id) => id !== profileId));
+      this._setLocal(this._keptKey(), this._getIdList(this._keptKey()).filter((id) => id !== profileId));
+    }
 
     try {
       const supabase = this._supabase || await getSupabaseClient();
@@ -262,9 +381,47 @@ class CloudSync {
 
   // { signedIn, email, syncOn, updatesOptIn } — signedIn is false for no
   // session and for leftover anonymous sessions from older builds.
+  needsConsent() { return !!this._needsConsent; }
+
+  // Parent ticked the notice checkbox and agreed: store the consent record on
+  // their account, then start sync (pull, merge prompt, upload).
+  async recordConsent() {
+    const supabase = this._supabase || await getSupabaseClient();
+    const { error } = await supabase.auth.updateUser({
+      data: { gmb_consent: { version: NOTICE_VERSION, at: new Date().toISOString(), method: CONSENT_METHOD, scope: CONSENT_SCOPE } },
+    });
+    if (error) throw error;
+    try { localStorage.setItem(SYNC_PREF_KEY, '1'); } catch { /* ignore */ }
+    this._initPromise = null;
+    await this.init();
+    this._emit();
+  }
+
+  // Parent chose "Not now" at the consent prompt: keep everything on this
+  // device (sync switch off) and stop asking until they turn sync on again.
+  async declineConsent() {
+    await this.setSyncEnabled(false);
+    this._needsConsent = false;
+    this._emit();
+  }
+
+  // Withdraw consent: future sync stops; the record keeps when it was given
+  // and when it was withdrawn. Deleting the account copy is a separate step.
+  async withdrawConsent() {
+    try {
+      const supabase = this._supabase || await getSupabaseClient();
+      const { data: { session } } = await supabase.auth.getSession();
+      const prev = session?.user?.user_metadata?.gmb_consent || {};
+      await supabase.auth.updateUser({ data: { gmb_consent: { ...prev, withdrawnAt: new Date().toISOString() } } });
+    } catch (err) {
+      console.warn('[CloudSync] withdrawConsent failed:', err.message);
+    }
+    await this.setSyncEnabled(false);
+  }
+
   async getAccount() {
-    const empty = { signedIn: false, email: null, syncOn: isSyncEnabled(), updatesOptIn: false };
-    if (!isSupabaseEnabled()) return empty;
+    const empty = { available: isCloudSyncAvailable(), signedIn: false, email: null, syncOn: isSyncEnabled(), updatesOptIn: false, hasConsent: false };
+    if (!isCloudSyncAvailable()) return empty;
     try {
       const supabase = this._supabase || await getSupabaseClient();
       if (!supabase) return empty;
@@ -272,6 +429,8 @@ class CloudSync {
       const user = session?.user;
       if (!user || user.is_anonymous) return empty;
       return {
+        available: true,
+        hasConsent: hasValidConsent(user),
         signedIn: true,
         email: user.email || null,
         syncOn: isSyncEnabled(),

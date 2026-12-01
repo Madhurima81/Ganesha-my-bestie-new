@@ -461,6 +461,8 @@ function ParentAccountCard({ onSignIn, emailSent }) {
 
   const reload = () => cloudSync.getAccount().then(setAccount)
   useEffect(() => { reload() }, [])
+  // Consent given / declined in the notice prompt → refresh this card.
+  useEffect(() => cloudSync.subscribe(() => { reload() }), [])
 
   const run = async (fn, doneNote) => {
     if (busy) return
@@ -493,6 +495,7 @@ function ParentAccountCard({ onSignIn, emailSent }) {
         window.alert('We could not reach your GMB account. Please check your internet connection and try again. Nothing has been deleted.')
         return
       }
+      await cloudSync.withdrawConsent() // so signing in again asks first
       await cloudSync.signOut()
     }, 'Your account copy was deleted and you are signed out. Everything is still on this device.')
   }
@@ -508,6 +511,25 @@ function ParentAccountCard({ onSignIn, emailSent }) {
 
   if (!account) {
     return <div style={card}><p style={{ ...text, margin: 0 }}>Checking your account…</p></div>
+  }
+
+  // Production switch off (release gate): no accounts yet, everything local.
+  if (!account.available) {
+    return (
+      <div style={card}>
+        <p style={{ ...text, color: CV.brown, fontWeight: 700 }}>Saved on this device</p>
+        <p style={{ ...text, margin: 0 }}>
+          Your child&apos;s progress is saved on this device only. Saving to a parent account is coming soon.
+        </p>
+      </div>
+    )
+  }
+
+  const handleWithdrawConsent = () => {
+    const ok = window.confirm(
+      'Withdraw your agreement? Saving to your account stops. What is already saved stays in your account until you delete it. Your child keeps playing on this device.'
+    )
+    if (ok) run(() => cloudSync.withdrawConsent(), 'Agreement withdrawn. Progress is now saved on this device only.')
   }
 
   if (!account.signedIn) {
@@ -533,13 +555,19 @@ function ParentAccountCard({ onSignIn, emailSent }) {
       <p style={{ ...text, color: CV.brown, fontWeight: 700 }}>
         Signed in{account.email ? ` as ${account.email}` : ''}
       </p>
+      {!account.hasConsent && (
+        <p style={{ ...text }}>
+          Nothing is saved to your account until you read and agree to how we use it.
+        </p>
+      )}
       <SoundToggleRow
         label="Save progress to my account"
-        sublabel={account.syncOn
+        sublabel={account.syncOn && account.hasConsent
           ? 'Nickname, avatar and progress follow your child to your other devices'
           : 'Off: progress is saved on this device only'}
-        checked={account.syncOn}
-        onChange={() => run(() => cloudSync.setSyncEnabled(!account.syncOn))}
+        checked={account.syncOn && account.hasConsent}
+        // Turning it on without a current agreement opens the notice first.
+        onChange={() => run(() => cloudSync.setSyncEnabled(!(account.syncOn && account.hasConsent)))}
       />
       <SoundToggleRow
         label="GMB updates by email"
@@ -558,6 +586,14 @@ function ParentAccountCard({ onSignIn, emailSent }) {
         }}>
           Sign out
         </button>
+        {account.hasConsent && (
+          <button type="button" className="pd-setting-action" onClick={handleWithdrawConsent} disabled={busy} style={{
+            background: CV.lavenderBg, border: 'none', borderRadius: 999, padding: '0.4rem 0.9rem',
+            fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: '0.82rem', color: CV.lavender, cursor: 'pointer',
+          }}>
+            Withdraw agreement
+          </button>
+        )}
         <button type="button" className="pd-setting-action" onClick={handleWithdraw} disabled={busy} style={{
           background: '#FDECEA', border: 'none', borderRadius: 999, padding: '0.4rem 0.9rem',
           fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: '0.82rem', color: CV.red, cursor: 'pointer',
