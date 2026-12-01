@@ -462,7 +462,17 @@
 .fjg2-belly-mooshika { --mooshika-art-scale: 0.89; }
 .fjg2-belly-mooshika > img:first-child { transform: scale(var(--mooshika-art-scale)); }
 
-.fjg2-belly-emotion { position: absolute; width: calc(clamp(46px, 4.2vw, 68px) * var(--emoji-scale, 1)); aspect-ratio: 1; height: auto; object-fit: contain; animation: fjg2EmotionIn 400ms ease both; }
+.fjg2-belly-emotion { position: absolute; width: calc(clamp(46px, 4.2vw, 68px) * var(--emoji-scale, 1)); aspect-ratio: 1; height: auto; object-fit: contain; animation: fjg2BellyEmojiBounce 650ms cubic-bezier(.3, 1.4, .5, 1) both; }
+/* Pop in with a small bounce on its spoken word, then rest (plays once — no loop competing with the VO). */
+@keyframes fjg2BellyEmojiBounce {
+  0%   { opacity: 0; transform: translateY(10px) scale(.4); }
+  45%  { opacity: 1; transform: translateY(-8px) scale(1.18); }
+  70%  { transform: translateY(2px) scale(.95); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fjg2-belly-emotion { animation: fjg2EmotionIn 300ms ease both; }
+}
 /* Left column = harder feelings (upset -> nervous -> sad), right column =
    lighter feelings (pleased -> happy -> excited) — a balanced 3-left/3-right
    arc around Mooshika so nothing overlaps his face. */

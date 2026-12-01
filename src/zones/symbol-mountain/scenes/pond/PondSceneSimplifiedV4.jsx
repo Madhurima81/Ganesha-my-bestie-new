@@ -4,7 +4,7 @@ import PoseImage, { usePreloadPoses } from '../../../../lib/components/animation
 // Rock teaches the hold mechanic once. Flowers teach the drag mechanic once.
 // Lotus gets its own intro hold demo, then uses visual reminders only.
 
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import './PondScene.css';
 import VakratundaLeafWater, { layoutToLeafGeometry, layoutToLeafStarts } from './VakratundaLeafWater';
 import muddyPondAsset from './assets/cartoon_muddy_puddle_asset.png';
@@ -67,9 +67,15 @@ import SceneStallPrompt from '../../../../lib/components/feedback/SceneStallProm
 import pondBgFixed from './assets/images/pond-bg-fixed.webp';
 import pondStreamOverlay from './assets/images/pond-stream-overlay.webp';
 import pondTurtleSad from './assets/images/pond-turtle-blink.webp'; // the same turtle as Nirvighnam, blinking (2.5 s rest); fitted to the old picture's box
-import lotusDormant from './assets/images/trunk-lotus-dormant-aligned.webp';
-import lotusUpright from './assets/images/trunk-lotus-upright-aligned.webp';
-import lotusBloomedImg from './assets/images/trunk-lotus-bloomed-new.webp';
+// Lotus: stills + two play-once animations, all cut from "Animated Golden Lotus Bloom" and aligned on
+// the stem base (2026-12-01). Rise = drooping bud lifts and turns gold (water arrives);
+// bloom = bud opens (hold done). Each still is the matching end frame, so swaps don't pop.
+import lotusDormant from './assets/images/lotus-droop-still.webp';
+import lotusUpright from './assets/images/lotus-upright-still.webp';
+import lotusBloomedImg from './assets/images/lotus-bloomed-still.webp';
+import lotusRiseAnim from './assets/images/lotus-rise-once-anim.webp';   // 10 frames x 120ms
+import lotusBloomAnim from './assets/images/lotus-bloom-once-anim.webp'; // 13 frames x 110ms
+const LOTUS_ANIM_MS = { rise: 1250, bloom: 1500 };
 import pondBigRock from './assets/images/pond-big-rock.webp';
 import pondPebble from './assets/images/pond-pebble.webp';
 import pondFlower from './assets/images/pond-flower.webp';
@@ -1722,7 +1728,46 @@ const PondSceneContent = ({
     }
   ];
 
+  // Play the rise / bloom animation once when that change happens LIVE. On mount (Continue,
+  // reload) the refs start at the saved values, so a resumed lotus just shows its still.
+  // Each play gets its own blob: URL: Safari/iPad keeps a finished play-once webp finished
+  // for the same URL (Play Again would show only the last frame). fetch() uses the SW cache.
+  const [lotusAnimSrc, setLotusAnimSrc] = useState('');
+  const lotusPrevRef = useRef({ upright: !!sceneState?.lotusUpright, bloomed: !!sceneState?.lotusBloomed });
+  // Fetch both animations once on mount, so the swap is synchronous (no flash of the
+  // end-still while a fetch is in flight).
+  const lotusBlobsRef = useRef({});
+  useEffect(() => {
+    let alive = true;
+    [['rise', lotusRiseAnim], ['bloom', lotusBloomAnim]].forEach(([k, url]) => {
+      fetch(url).then((r) => (r.ok ? r.blob() : null)).then((b) => { if (alive && b) lotusBlobsRef.current[k] = b; }).catch(() => {});
+    });
+    return () => { alive = false; };
+  }, []);
+  // Layout effect: the anim src is in place before the browser paints the new state.
+  useLayoutEffect(() => {
+    const prev = lotusPrevRef.current;
+    const upright = !!sceneState?.lotusUpright;
+    const bloomed = !!sceneState?.lotusBloomed;
+    lotusPrevRef.current = { upright, bloomed };
+    const kind = bloomed && !prev.bloomed ? 'bloom' : upright && !prev.upright && !bloomed ? 'rise' : null;
+    if (!kind) {
+      if (!upright && !bloomed) setLotusAnimSrc(''); // Play Again reset
+      return undefined;
+    }
+    const blob = lotusBlobsRef.current[kind];
+    const objectUrl = blob ? URL.createObjectURL(blob) : '';
+    setLotusAnimSrc(objectUrl || (kind === 'bloom' ? lotusBloomAnim : lotusRiseAnim));
+    const done = setTimeout(() => setLotusAnimSrc(''), LOTUS_ANIM_MS[kind] + 400);
+    return () => {
+      clearTimeout(done);
+      // Revoke after the still has taken over (PoseImage may still be fading out the anim).
+      if (objectUrl) setTimeout(() => URL.revokeObjectURL(objectUrl), 2000);
+    };
+  }, [sceneState?.lotusUpright, sceneState?.lotusBloomed]);
+
   const getLotusImage = () => {
+    if (lotusAnimSrc) return lotusAnimSrc;
     if (sceneState?.lotusBloomed) return lotusBloomedImg;
     if (sceneState?.lotusUpright) return lotusUpright;
     return lotusDormant;

@@ -502,6 +502,8 @@ const SymbolMountainSceneContent = ({
   const recoverFirstLine = useCallback((game) => {
     if (firstLineRecoveringRef.current === game) return;
     firstLineRecoveringRef.current = game;
+    // Forget the old line so the remounted game's first line is checked afresh.
+    gameLineRef.current = null;
     logSceneEvent(SCENE_LOG_KEY, 'first-line:recover', { game });
 
     if (
@@ -918,12 +920,17 @@ const SymbolMountainSceneContent = ({
   ]);
 
   useEffect(() => {
+    // The game's mount effect runs BEFORE this (child effects first), so its first line can be
+    // reported before the watchdog is armed. Already heard -> don't arm, or it fires 10s later
+    // and remounts the game, repeating the intro until the child's first tap (iPad QA 2026-12-01).
+    const heardAlready = (game) => gameLineRef.current?.game === game;
     if (
       sceneState?.welcomeShown &&
       sceneState?.phase === PHASES.EYES_GAME &&
       sceneState?.showEyesTelescopeGame &&
       !sceneState?.discoveredSymbols?.eyes
     ) {
+      if (heardAlready('eyes')) { disarmWatchdog('first-line'); return undefined; }
       armWatchdog('first-line', 10000, () => recoverFirstLine('eyes'));
       return () => disarmWatchdog('first-line');
     }
@@ -934,6 +941,7 @@ const SymbolMountainSceneContent = ({
       sceneState?.showEarsRhythmGame &&
       !sceneState?.discoveredSymbols?.ears
     ) {
+      if (heardAlready('ears')) { disarmWatchdog('first-line'); return undefined; }
       armWatchdog('first-line', 10000, () => recoverFirstLine('ears'));
       return () => disarmWatchdog('first-line');
     }

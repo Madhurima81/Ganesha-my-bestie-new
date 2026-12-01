@@ -633,6 +633,17 @@ Object.keys(localStorage).filter(k => k.includes('final-scene')).map(k => [k, JS
 - **Rules:** any game that saves a `...SuccessDone` marker must use this helper once it plays recordings (Eyes still uses the 1.5 s rule: its clips are over 3 s). Test with a fake Audio, see `EarsSoundMatchGame.test.jsx` and `BeatPlayerGame.recordedVoice.test.jsx`. jest now stubs css/webp/audio and `import.meta.env` (`jest.viteTransform.cjs`) so game components can be loaded in tests.
 - **Also wired in the same pass:** Eyes, Ears and the shared `BeatPlayerGame` (Tusk) play recordings and stop them on pause / tab hide / unmount (they were direct Web Speech, see #67).
 
+## 70. A teaching hand is late because an old fixed delay is stacked on top of a word cue
+- **Symptom (Mooshika calm, iPad QA 2026-12-01):** the "Press and hold" hand appeared ~3 s after the word, then vanished quickly. The voice cue (`getLineCue('modak:calmMooshika')`) already set `introGesture` ON the word "Press", but `GestureDemo` still had the pre-cue guess `idleDelay={introGesture ? 3300 : 0}`, so the two delays added up.
+- **Fix:** `idleDelay={0}` when the gesture is driven by a voice cue.
+- **Rules:** a gesture shown by `getLineCue` gets NO extra `idleDelay`. When switching a hand from a guessed timer to a word cue, delete the old delay in the same change. For recorded lines, measure `cueMs` with `markCue()` — the 80 ms/char estimate is only a fallback.
+
+## 71. A parent "first line heard" watchdog misses a report that arrives before it is armed, and remounts the game in a loop
+- **Symptom (Forest Friends / Eyes, iPad QA 2026-12-01):** the intro "Monkey is hungry…" repeated over and over until the child tapped the mango.
+- **Cause:** React runs child effects before parent effects. EyesPopUpGame speaks its intro (and reports it via `onLineSpoken`, which disarms the watchdog) in its mount effect; THEN the scene's effect arms the 10 s `first-line` watchdog. Nothing disarms it, so `recoverFirstLine` remounts the game → intro again → loop.
+- **Fix:** before arming, skip if `gameLineRef.current?.game` already matches; `recoverFirstLine` clears `gameLineRef` so the remounted game is checked afresh.
+- **Rules:** any watchdog armed in a parent effect must check whether its "done" signal already arrived from a child; never rely on the child reporting after the parent arms.
+
 ## Before you call a scene "done"
 1. `npm run check:css` — no new clashes. 2. `vite build` passes. 3. The scene's checklist
 (`http://localhost:5173/?unlockall=1`) passes, including Replay and "Continue from the completion modal".

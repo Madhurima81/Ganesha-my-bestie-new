@@ -1353,7 +1353,10 @@ export default function FlowerJourneyGame2({
       // ~320ms apart so all six are up by ~2s into the line.
       // Each emoji lands when its word is spoken ("Mooshika felt" runs ~0.9s before
       // "upset"), for the first run and any replay alike.
-      const WORD_SYNCED_MS = [900, 1400, 1950, 2500, 3000, 3650];
+      // Measured from the recorded line (public/audio/mountain-modak-34.mp3, 6.5s) with
+      // ffmpeg silencedetect: upset ~1.1s, sad 1.92, nervous 2.82, pleased 3.79,
+      // happy 4.60, excited ~5.5. The old TTS-tuned values ran up to 2s early on iPad.
+      const WORD_SYNCED_MS = [1100, 1920, 2820, 3790, 4600, 5500];
       const popEmojis = () => {
         beatTimers.forEach(cancelTimer);
         beatTimers.length = 0;

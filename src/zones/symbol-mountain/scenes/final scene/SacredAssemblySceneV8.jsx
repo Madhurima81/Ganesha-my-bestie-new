@@ -372,10 +372,39 @@ const ACTIVE_BODY_PART_IMAGES = {
 
 function SymbolFlipCard({ name, associationText, image, flipped, imageFallback }) {
   const [currentImage, setCurrentImage] = useState(image || imageFallback || '');
+  // The symbol pictures are play-once animated webp. Safari/iPad keeps a finished animation
+  // finished for the same URL, so after Continue (or a symbol already seen earlier in the zone)
+  // the card showed only the last frame. Give each card show its own blob: URL so the
+  // animation always starts from frame 1. fetch() goes through the service worker cache,
+  // so this still works offline; a ?query would miss that cache.
+  const [playSrc, setPlaySrc] = useState('');
 
   useEffect(() => {
     setCurrentImage(image || imageFallback || '');
   }, [image, imageFallback]);
+
+  useEffect(() => {
+    if (!currentImage || currentImage.startsWith('data:')) { setPlaySrc(currentImage); return undefined; }
+    let objectUrl = '';
+    let cancelled = false;
+    setPlaySrc('');
+    // If the copy is slow or fails, fall back to the normal picture rather than an empty card.
+    const fallback = setTimeout(() => { if (!cancelled) setPlaySrc((s) => s || currentImage); }, 800);
+    fetch(currentImage)
+      .then((r) => (r.ok ? r.blob() : Promise.reject()))
+      .then((blob) => {
+        if (cancelled) return;
+        objectUrl = URL.createObjectURL(blob);
+        clearTimeout(fallback);
+        setPlaySrc(objectUrl);
+      })
+      .catch(() => { if (!cancelled) { clearTimeout(fallback); setPlaySrc(currentImage); } });
+    return () => {
+      cancelled = true;
+      clearTimeout(fallback);
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [currentImage]);
 
   const wrapperStyle = {
     perspective: '1200px',
@@ -451,7 +480,8 @@ function SymbolFlipCard({ name, associationText, image, flipped, imageFallback }
         >
           {currentImage ? (
             <img
-              src={currentImage}
+              src={playSrc || undefined}
+              key={playSrc}
               alt=""
               style={imageStyle}
               onError={() => {

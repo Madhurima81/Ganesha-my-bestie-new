@@ -1814,7 +1814,8 @@ const NewModakSceneMVPContent = ({
                       isActive
                       isPaused={isSymbolPopupOpen}
                       isAudioOn={isAudioOn}
-                      freezeMooshika={isSymbolPopupOpen || !!revealConfig}
+                      // Side panel open: Mooshika keeps blinking (QA 2026-12-01); still only behind a symbol reveal card.
+                      freezeMooshika={!!revealConfig}
                       onFlowersUpdate={handleGame2FlowersUpdate}
                       onComplete={handleGame2Complete}
                       stopVoice={stopVoice}
@@ -1832,7 +1833,8 @@ const NewModakSceneMVPContent = ({
                       isActive
                       isPaused={isSymbolPopupOpen}
                       isAudioOn={isAudioOn}
-                      freezeMooshika={isSymbolPopupOpen || !!revealConfig}
+                      // Side panel open: Mooshika keeps blinking (QA 2026-12-01); still only behind a symbol reveal card.
+                      freezeMooshika={!!revealConfig}
                       onComplete={handleGame3Complete}
                       initialBuilt={Boolean(sceneState.garlandBuilt)}
                       onBuildComplete={() => sceneActions.checkpoint({ garlandBuilt: true })}
@@ -1851,20 +1853,11 @@ const NewModakSceneMVPContent = ({
                       y: parsePercentValue((sceneState.mooshikaPosition || CALM_DISTRACTIONS[0]).top, 52)
                     }}
                     active={(introGesture || (!mushikaHoldLearnedRef.current && idleHintLevel >= 2)) && sceneState.phase === PHASES.CALM_SEARCH && !sceneState.mushikaHolding}
-                    // idleDelay is measured from phase-mount (when `active`
-                    // first flips true via introGesture), NOT from VO start.
-                    // calmMooshika VO itself only starts 500ms after mount
-                    // (see the playVoice('calmMooshika', ...) timer above),
-                    // and the whole first sentence — "Mooshika's thoughts
-                    // keep jumping around." (6 words + sentence-end pause,
-                    // ~2.6-2.9s at this scene's slow/warm TTS rate) — is
-                    // spoken BEFORE the action word "Press and hold" even
-                    // begins. So total delay from mount needs to be roughly
-                    // 500ms (VO start) + ~2.8s (preamble) ≈ 3300ms, not the
-                    // ~1500ms this was previously set to (which made the
-                    // hand appear right as Mooshika shows up, well before
-                    // "Press and hold" is actually said).
-                    idleDelay={introGesture ? 3300 : 0}
+                    // introGesture is already set ON the word "Press" by the
+                    // voice cue (getLineCue('modak:calmMooshika') in playVoiceRaw),
+                    // so no extra delay here — the old 3300ms guess stacked on
+                    // top of the cue and made the hand land ~3s after "Press".
+                    idleDelay={0}
                     replayKey={idleHintLevel}
                     iterations={1}
                     zIndex={24}
