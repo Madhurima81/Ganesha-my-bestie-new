@@ -2005,21 +2005,22 @@ const SacredAssemblyContent = ({
                   className="soft-celebration-cluster"
                   style={ZONE_SPARKLE_POSITIONS[celebrationZoneId]}
                 >
+                  {/* Subtle on purpose (QA 2026-12-01): one effect per placement, sparkles only, no glow. */}
                   <SparkleAnimation
                     type="star"
-                    count={15}
+                    count={6}
                     color="#ffd700"
-                    size={10}
-                    duration={1500}
+                    size={8}
+                    duration={1200}
                     fadeOut={true}
                     area="full"
                   />
                   <SparkleAnimation
                     type="magic"
-                    count={10}
+                    count={4}
                     color="#fff1b3"
-                    size={8}
-                    duration={1400}
+                    size={6}
+                    duration={1100}
                     fadeOut={true}
                     area="full"
                   />
