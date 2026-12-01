@@ -27,8 +27,13 @@ existed either (the old email functions had nothing to write to).
 The account/sync/consent code stays in place, switched off, for when a project is created. Creating one is a
 deliberate later step, after the privacy decisions (notice, verification method, lawyer review) — then run the
 RLS, 4-profile limit and table SQL from scratch (no `scene_plays`).
-What still leaves the device today: Netlify hosting logs and Sentry crash reports (scrubbed). Google Fonts no longer
-(self-hosted, F8).
+What still leaves the device today: **only Netlify hosting logs.** Google Fonts no longer (self-hosted, F8).
+
+**Netlify environment checked 2026-12-01 (screenshot from Madhurima):** the only variable is `RESEND_API_KEY`
+(Builds, Functions, Runtime; 4 contexts). So on staging/production: **no `VITE_POSTHOG_KEY`** (PostHog never ran
+live — tracker step 4's Netlify item is closed), **no `VITE_SENTRY_DSN`** (Sentry has never sent live crash reports;
+the scrubbed config applies when a DSN is added), no `VITE_ANTHROPIC_API_KEY`, no Supabase variables.
+`RESEND_API_KEY` is unused after F1/F2 — recommended: delete it.
 
 ## Working checklist (v2, India first) — use this day to day
 
