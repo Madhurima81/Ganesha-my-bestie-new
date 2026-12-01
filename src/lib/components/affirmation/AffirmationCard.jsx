@@ -1,4 +1,14 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import lotusIcon from '../navigation/parent-icons/lotus_icon.webp';
+import tryIcon from '../navigation/parent-icons/try_icon.webp';
+import noticeIcon from '../navigation/parent-icons/notice_icon.webp';
+import reflectIcon from '../navigation/parent-icons/reflect_icon.webp';
+
+const DARE_META = {
+  try: { label: 'TRY', icon: tryIcon },
+  notice: { label: 'NOTICE', icon: noticeIcon },
+  reflect: { label: 'REFLECT', icon: reflectIcon },
+};
 import { useGaneshaVoice } from '../../hooks/useGaneshaVoice';
 import { playUiTap } from '../../services/AudioService';
 import './AffirmationCard.css';
@@ -24,20 +34,32 @@ export default function AffirmationCard({
   backLabel,
   onClose,
   onChant,
+  intro,
+  dare,
 }) {
   const { speak, stop } = useGaneshaVoice();
+  // A cancelled / replaced line still fires onEnd; only the latest tap on a
+  // still-open card may chain intro -> dare (KNOWN_PITFALLS 1).
+  const seqRef = useRef(0);
 
-  useEffect(() => () => stop(), [stop]);
+  useEffect(() => () => { seqRef.current += 1; stop(); }, [stop]);
 
   const handleReplay = useCallback(() => {
     playUiTap();
+    if (dare?.text) {
+      const seq = ++seqRef.current;
+      const playDare = () => { if (seqRef.current === seq) speak(dare.text); };
+      if (intro) speak(intro, { onEnd: playDare });
+      else playDare();
+      return;
+    }
     const clean = (affirmation || '').trim().replace(/\s+/g, ' ').replace(/[.!?]+$/, '');
     speak(clean ? `Say with me, ${clean}.` : `Say with me, ${name}.`, {
       age: 6,
       style: 'child',
       moment: 'encouragement',
     });
-  }, [affirmation, name, speak]);
+  }, [affirmation, name, speak, intro, dare]);
 
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose?.(); };
@@ -65,7 +87,27 @@ export default function AffirmationCard({
 
         {image && <img src={image} alt="" className="affCard-icon" />}
         <h2 className="affCard-name">{name}</h2>
-        <p className="affCard-text">{affirmation}</p>
+        {dare?.text ? (
+          <>
+            {intro && <p className="affCard-intro">{intro}</p>}
+            <p className="affCard-affirm">
+              <img src={lotusIcon} alt="" aria-hidden="true" className="affCard-lotus" />
+              <span>{affirmation}</span>
+            </p>
+            <div className="affCard-dare">
+              <h3 className="affCard-dareTitle"><span>Today's Daily Dare</span></h3>
+              <div className="affCard-dareBox">
+                <div className="affCard-dareHead">
+                  <img src={(DARE_META[dare.kind] || DARE_META.try).icon} alt="" aria-hidden="true" />
+                  <span className={`affCard-darePill is-${dare.kind}`}>{(DARE_META[dare.kind] || DARE_META.try).label}</span>
+                </div>
+                <p>{dare.text}</p>
+              </div>
+            </div>
+          </>
+        ) : (
+          <p className="affCard-text">{affirmation}</p>
+        )}
 
         {onChant && (
           <div className="affCard-actions">

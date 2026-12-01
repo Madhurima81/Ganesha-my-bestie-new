@@ -5,6 +5,14 @@ import CloseButton from '../../../components/CloseButton';
 import SanskritVoiceRecorder from '../audio/SanskritVoiceRecorder';
 import AffirmationCard from '../affirmation/AffirmationCard';
 import { getLearningForKey } from '../../config/affirmationLookup';
+
+// Mandala card extras: the symbol's dare intro + the dare picked for this visit.
+const DARE_KINDS = ['try', 'notice', 'reflect'];
+function dareProps(learning, dareIndex) {
+  const text = learning?.dailyTries?.[dareIndex];
+  if (!text) return {};
+  return { intro: learning.dareIntro, dare: { text, kind: DARE_KINDS[dareIndex] || 'try' } };
+}
 import { getVoClipUrl, playVoClip } from '../../audio/voClip';
 import { SYMBOL_MOUNTAIN_GIFS, SYMBOL_MOUNTAIN_STILLS } from '../../../zones/symbol-mountain/shared/symbolGifs';
 import { SHLOKA_SYMBOL_GIFS, SHLOKA_SYMBOL_STILLS } from '../../../zones/shloka-river/shared/shlokaSymbolGifs';
@@ -359,6 +367,21 @@ const ProgressPopup = ({ isOpen, onClose, title, items, completedItems, type, di
 
   const openDetail = (item) => {
     stopVoice();
+    // Each petal visit shows the next of that symbol's 3 dares (TRY -> NOTICE -> REFLECT),
+    // also after the symbol is complete. Kept per profile + learning.
+    const lookupKey = type === 'chants' ? normalizeChantWordId(item)
+      : type === 'symbols' ? normalizeSymbolId(item) : item?.id;
+    const learning = getLearningForKey(lookupKey);
+    let dareIndex = -1;
+    if (learning?.dailyTries?.length) {
+      const key = `gmb_mandala_dare_${localStorage.getItem('activeProfileId') || 'guest'}_${learning.id}`;
+      try {
+        const last = parseInt(localStorage.getItem(key), 10);
+        dareIndex = Number.isNaN(last) ? 0 : (last + 1) % learning.dailyTries.length;
+        localStorage.setItem(key, String(dareIndex));
+      } catch { dareIndex = 0; }
+    }
+    item = { ...item, dareIndex };
     speechEnabledRef.current = true;
     setAudioError('');
     setLockedHint('');
@@ -528,6 +551,7 @@ const ProgressPopup = ({ isOpen, onClose, title, items, completedItems, type, di
         name={getDisplayName(selectedItem.name) || chantContent.label}
         image={chantContent.icon || selectedItem.image}
         affirmation={getLearningForKey(chantWordId)?.affirmation}
+        {...dareProps(getLearningForKey(chantWordId), selectedItem.dareIndex)}
         backLabel="Back to Mandala"
         onChant={() => setShowChantPractice(true)}
         onClose={closeDetail}
@@ -540,6 +564,7 @@ const ProgressPopup = ({ isOpen, onClose, title, items, completedItems, type, di
       name={getDisplayName(selectedItem.name)}
       image={selectedItem.image}
       affirmation={getLearningForKey(selectedItem.id)?.affirmation || selectedItem.affirmation}
+      {...dareProps(getLearningForKey(selectedItem.id), selectedItem.dareIndex)}
       backLabel="Back to Mandala"
       onClose={closeDetail}
     />

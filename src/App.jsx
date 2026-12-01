@@ -13,7 +13,6 @@ import PortraitLockOverlay from './components/PortraitLockOverlay';
 
 // Lazy-loaded views — keep the startup bundle small; only the loading screen
 // needs to be eager.
-const DailyDarePopup     = lazy(() => import('./lib/components/twg/DailyDarePopup'));
 const TimeWithGaneshaHub = lazy(() => import('./lib/components/twg/TimeWithGaneshaHub'));
 const GaneshaEngineTest  = lazy(() => import('./lib/components/twg/GaneshaEngineTest'));
 const MainWelcomeScreen  = lazy(() => import('./lib/components/navigation/MainWelcomeScreen'));
@@ -714,41 +713,9 @@ useEffect(() => {
       localStorage.setItem(firstMapVisitKey, '1');
     }
 
-    // Only offer the Daily Dare popup right after a scene completes —
-    // not on every map landing (app boot, back button, profile switch, etc).
-    const justCompletedScene = sceneJustCompletedRef.current;
+    // 2026-12-01: the Daily Dare no longer pops up on the map. It lives in the
+    // Mandala (tap a petal) and the Parent Dashboard only.
     sceneJustCompletedRef.current = false;
-    if (!justCompletedScene) {
-      return;
-    }
-
-    // A scene can only be completed after at least one prior map visit, so
-    // isFirstMapVisit is only ever true here in edge cases — kept as a safety net.
-    if (isFirstMapVisit) {
-      return;
-    }
-
-    dareOpenTimerRef.current = setTimeout(() => {
-      // Wait if any other VO is playing (zone unlock, intro, completion)
-      if (window.speechSynthesis?.speaking || window.speechSynthesis?.pending) {
-        dareOpenTimerRef.current = setTimeout(() => {
-          setShowDarePopup(true);
-          sessionStorage.setItem('gmb_daily_dare_opened', today);
-          localStorage.setItem('gmb_daily_dare_opened', today);
-        }, 2500);
-        return;
-      }
-      setShowDarePopup(true);
-      sessionStorage.setItem('gmb_daily_dare_opened', today);
-      localStorage.setItem('gmb_daily_dare_opened', today);
-    }, 2500);
-
-    return () => {
-      if (dareOpenTimerRef.current) {
-        clearTimeout(dareOpenTimerRef.current);
-        dareOpenTimerRef.current = null;
-      }
-    };
   }, [currentView]);
 
   // Never allow Daily Dare popup to remain open outside map view.
@@ -1804,30 +1771,6 @@ chants: result?.chants || result?.chantedVerses || {},
           {import.meta.env.DEV && (
           <button
             type="button"
-            onClick={() => setShowDarePopup(true)}
-            style={{
-              position: 'absolute',
-              left: '16px',
-              top: '16px',
-              zIndex: 1200,
-              border: 'none',
-              borderRadius: '999px',
-              padding: '10px 14px',
-              background: 'rgba(255,255,255,0.94)',
-              boxShadow: '0 8px 24px rgba(40,20,80,0.2)',
-              color: '#5e49a8',
-              fontWeight: 700,
-              fontSize: '12px',
-              cursor: 'pointer'
-            }}
-            aria-label="Test Daily Dare"
-          >
-            Test Daily Dare
-          </button>
-          )}
-          {import.meta.env.DEV && (
-          <button
-            type="button"
             onClick={() => {
               setIntroStoryReturnView('map');
               setShowIntroStory(true);
@@ -1875,31 +1818,6 @@ chants: result?.chants || result?.chantedVerses || {},
           >
             🧪 Game Test
           </a>
-          )}
-          {showDareChip && !showDarePopup && (
-            <button
-              type="button"
-              onClick={() => setShowDarePopup(true)}
-              style={{
-                position: 'absolute',
-                left: '50%',
-                bottom: '88px',
-                transform: 'translateX(-50%)',
-                zIndex: 1200,
-                border: 'none',
-                borderRadius: '999px',
-                padding: '10px 16px',
-                background: 'rgba(255,255,255,0.94)',
-                boxShadow: '0 8px 24px rgba(40,20,80,0.2)',
-                color: '#5e49a8',
-                fontWeight: 700,
-                fontSize: '13px',
-                cursor: 'pointer'
-              }}
-              aria-label="Share a happy moment"
-            >
-              ✨ Share a happy moment
-            </button>
           )}
           {kindnessCheckEntry && !showDarePopup && (
             <div
@@ -2093,19 +2011,6 @@ if (tempData.playAgainRequested) {
       </>
 )}
     </Suspense>
-    {/* TWG: Daily Dare Popup — fires once per day; z-index 3000 covers all views */}
-    {showDarePopup && currentView === 'map' && (
-      <Suspense fallback={null}>
-      <DailyDarePopup onClose={() => {
-        if (typeof window !== 'undefined' && window.speechSynthesis) {
-          window.speechSynthesis.cancel();
-        }
-        setShowDarePopup(false);
-        const today = new Date().toISOString().split('T')[0];
-        setShowDareChip(localStorage.getItem('gmb_last_dare_date') === today);
-      }} />
-      </Suspense>
-    )}
     {/* </GameCoachProvider> */}
     </>
   );
