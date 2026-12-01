@@ -18,6 +18,7 @@ import { setSoundPref, subscribeSoundPrefs } from '../../utils/soundPrefs'
 import { isVoiceMuted, setVoiceMuted, subscribeVoiceMute, migrateLegacyVoicePref } from '../../utils/voiceMute'
 import pwaInstallManager, { isStandalone, getInstallGuide } from '../../services/PwaInstallManager'
 import ExplorerManager from './ExplorerManager'
+import { cloudSync } from '../../services/CloudSync'
 
 const SOUND_PREF_KEYS = {
   ambience: 'gmb_parent_sound_ambience',
@@ -160,11 +161,19 @@ export default function ParentDashboard({ onBack, onOpenChildProfile, initialUnl
     }
   }
 
-  const handleDeleteAllData = () => {
+  const handleDeleteAllData = async () => {
     const confirmed = window.confirm(
-      'Delete all saved child profiles, progress, parent consent, and dashboard data from this device?'
+      'Delete all saved child profiles, progress, parent consent, and dashboard data from this device and from your GMB account? This cannot be undone.'
     )
     if (!confirmed) return
+
+    // Cloud first: if the cloud copy stayed, the next app start would pull the
+    // deleted profiles back onto this device.
+    const cloud = await cloudSync.deleteAllForUser()
+    if (!cloud.ok) {
+      window.alert('We could not reach your GMB account to delete the saved copy. Please check your internet connection and try again. Nothing has been deleted.')
+      return
+    }
 
     try {
       const profilesStore = GameStateManager.getProfiles?.()

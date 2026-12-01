@@ -167,6 +167,35 @@ class CloudSync {
     }
   }
 
+  // ── Delete EVERYTHING this user has in the cloud (Parent Dashboard delete) ──
+  // Awaited (not fire-and-forget): the caller reloads right after, and the
+  // next start pulls cloud → localStorage, so rows left behind would bring the
+  // deleted profiles straight back. Pending debounced progress pushes are
+  // cancelled first so they can't re-upload after the delete.
+  // Returns { ok: true } when there was nothing to delete or both deletes
+  // succeeded; { ok: false } if Supabase reported an error.
+
+  async deleteAllForUser() {
+    Object.values(this._saveTimers).forEach(clearTimeout);
+    this._saveTimers = {};
+
+    const ready = await this.whenReady();
+    if (!ready || !this._userId) return { ok: true, skipped: true };
+
+    try {
+      const [profilesRes, progressRes] = await Promise.all([
+        this._supabase.from('profiles').delete().eq('user_id', this._userId),
+        this._supabase.from('progress').delete().eq('user_id', this._userId)
+      ]);
+      const error = profilesRes?.error || progressRes?.error;
+      if (error) throw error;
+      return { ok: true };
+    } catch (err) {
+      console.warn('[CloudSync] deleteAllForUser failed:', err.message);
+      return { ok: false };
+    }
+  }
+
   // ── Read-only accessors for sibling services (e.g. sceneAnalytics) ────────
   // These expose the already-initialised client identity so other best-effort
   // cloud writers can reuse the same anonymous auth session instead of opening
