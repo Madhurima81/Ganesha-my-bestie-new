@@ -469,8 +469,9 @@ function ParentAccountCard({ onSignIn, emailSent }) {
     setBusy(true)
     setNote('')
     try {
-      await fn()
-      if (doneNote) setNote(doneNote)
+      // fn returns false when it failed and already told the parent why.
+      const result = await fn()
+      if (doneNote && result !== false) setNote(doneNote)
     } finally {
       await reload()
       setBusy(false)
@@ -493,7 +494,7 @@ function ParentAccountCard({ onSignIn, emailSent }) {
       const res = await cloudSync.deleteAllForUser()
       if (!res.ok) {
         window.alert('We could not reach your GMB account. Please check your internet connection and try again. Nothing has been deleted.')
-        return
+        return false
       }
       await cloudSync.withdrawConsent() // so signing in again asks first
       await cloudSync.signOut()
@@ -523,6 +524,22 @@ function ParentAccountCard({ onSignIn, emailSent }) {
         </p>
       </div>
     )
+  }
+
+  // Distinct from "Delete account copy": this closes the parent account itself
+  // (sign-in email, Google details, consent record, beta signup) as well as
+  // every child's cloud copy. This device's profiles stay unless the parent
+  // also uses "Delete all data".
+  const handleDeleteParentAccount = () => {
+    const ok = window.confirm(
+      `Delete your parent account${account.email ? ` (${account.email})` : ''}? This deletes your account and every child's saved copy in it. Profiles on this device stay until you delete them here. This cannot be undone.`
+    )
+    if (!ok) return
+    run(async () => {
+      const res = await cloudSync.deleteParentAccount()
+      if (!res.ok) { window.alert(`${res.error} Nothing else has changed.`); return false }
+      return true
+    },'Your parent account has been deleted. Progress on this device is still here.')
   }
 
   const handleWithdrawConsent = () => {
@@ -599,6 +616,12 @@ function ParentAccountCard({ onSignIn, emailSent }) {
           fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: '0.82rem', color: CV.red, cursor: 'pointer',
         }}>
           Delete account copy
+        </button>
+        <button type="button" className="pd-setting-action" onClick={handleDeleteParentAccount} disabled={busy} style={{
+          background: '#FDECEA', border: 'none', borderRadius: 999, padding: '0.4rem 0.9rem',
+          fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: '0.82rem', color: CV.red, cursor: 'pointer',
+        }}>
+          Delete parent account
         </button>
       </div>
       {note && <p style={{ ...text, margin: '0.6rem 0 0' }} role="status">{note}</p>}

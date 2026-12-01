@@ -34,7 +34,6 @@ import { KidsDraggable, KidsDropZone } from '../../../../lib/components/interact
 
 // Analytics
 import { Analytics } from '../../../../lib/services/analytics';
-import { sceneAnalytics } from '../../../../lib/services/sceneAnalytics';
 
 // Voice Guidance
 import useVoiceGuidance from '../../../../lib/hooks/useVoiceGuidance';
@@ -1070,13 +1069,7 @@ const NewModakSceneMVPContent = ({
   // ------------------------------------------------------------------
   // Analytics: mini-game entry
   // ------------------------------------------------------------------
-  const currentMiniGame = PHASE_META[sceneState.phase]?.game || ANALYTICS_GAME_KEY[sceneState.phase] || null;
-  useEffect(() => {
-    if (!currentMiniGame) return;
-    const profileId = localStorage.getItem('activeProfileId');
-    if (!profileId) return;
-    sceneAnalytics.recordEntry(profileId, sceneId, currentMiniGame);
-  }, [currentMiniGame, sceneId]);
+  // Per-child mini-game entry tracking (scene_plays) removed 2026-12-01 (audit F3).
 
   // ------------------------------------------------------------------
   // Opening-modal body class

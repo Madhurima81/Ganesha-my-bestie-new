@@ -34,7 +34,48 @@ export async function initErrorMonitoring() {
 // return markers can also end up in URLs or error messages.
 const PROFILE_ID = /profile_\d+/g;
 const EMAIL = /[^\s@"'<>]+@[^\s@"'<>]+\.[^\s@"'<>]+/g;
-const scrubText = (s) => (typeof s === 'string' ? s.replace(PROFILE_ID, 'profile_[id]').replace(EMAIL, '[email]') : s);
+// Audit F7: child-entered text (nicknames, About Me answers such as a
+// friend's or family member's name, favourite food) must not reach Sentry
+// even if it ends up inside an error message. Collected fresh at send time
+// from this device's storage; matched case-insensitively as whole words.
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function childTextTerms() {
+  const terms = new Set();
+  const add = (v) => {
+    if (typeof v !== 'string') return;
+    const t = v.trim();
+    if (t.length >= 3 && t.length <= 40 && !t.startsWith('data:') && !t.includes('/')) terms.add(t);
+  };
+  const walk = (v, depth = 0) => {
+    if (depth > 6 || v == null) return;
+    if (typeof v === 'string') add(v);
+    else if (Array.isArray(v)) v.forEach((x) => walk(x, depth + 1));
+    else if (typeof v === 'object') Object.values(v).forEach((x) => walk(x, depth + 1));
+  };
+  try {
+    const profiles = JSON.parse(localStorage.getItem('gameProfiles') || '{}')?.profiles || {};
+    Object.values(profiles).forEach((p) => add(p?.name));
+    ['childName', 'gmb_onboarding_name', 'parentEmail'].forEach((k) => add(localStorage.getItem(k)));
+    walk(JSON.parse(localStorage.getItem('childFavorites') || 'null'));
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      // About Me scenes hold the child's own words (names, foods, dreams).
+      if (key && key.includes('about-me-hut')) {
+        try { walk(JSON.parse(localStorage.getItem(key))); } catch { /* not JSON */ }
+      }
+    }
+  } catch { /* storage blocked */ }
+  return [...terms].sort((a, b) => b.length - a.length);
+}
+let CHILD_TERMS = [];
+const scrubChildText = (s) => CHILD_TERMS.reduce(
+  // Unicode-aware word edges, so names in any script (e.g. Devanagari) match.
+  (out, term) => out.replace(new RegExp(`(?<![\\p{L}\\p{N}])${escapeRe(term)}(?![\\p{L}\\p{N}])`, 'giu'), '[child-text]'),
+  s
+);
+const scrubText = (s) => (typeof s === 'string'
+  ? scrubChildText(s.replace(PROFILE_ID, 'profile_[id]').replace(EMAIL, '[email]'))
+  : s);
 const stripUrl = (u) => {
   if (typeof u !== 'string') return u;
   try { const url = new URL(u); return url.origin + url.pathname; } catch { return scrubText(u.split(/[?#]/)[0]); }
@@ -43,6 +84,7 @@ const stripUrl = (u) => {
 // Keep only what is needed to find the bug: error type, message, stack,
 // browser/OS. Drop who, where-from and what-was-typed.
 export function scrubEvent(event) {
+  CHILD_TERMS = childTextTerms();
   delete event.user;
   delete event.extra;
   delete event.breadcrumbs;

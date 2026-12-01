@@ -116,29 +116,11 @@ const DeviceChoiceModal = ({ isOpen, onClose, onContinueHere }) => {
       return;
     }
 
-    setStatus('sending');
-    setMessage('');
-
-    try {
-      const response = await fetch('/.netlify/functions/send-continuation', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ parentEmail: email }),
-      });
-
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok || !result?.success) {
-        throw new Error(result?.error || 'Unable to send continuation email.');
-      }
-
-      setStatus('sent');
-      setMessage("Check your inbox — we've sent your continuation link.");
-      setParentEmail('');
-    } catch (error) {
-      console.error('Continuation email failed:', error);
-      setStatus('error');
-      setMessage('We could not send the link. Please try again.');
-    }
+    // The send-continuation endpoint was deleted 2026-12-01 (audit F2): no
+    // parent email is collected at handoff. This view is unreachable (its
+    // button was removed); nothing is sent if it is ever reached.
+    setStatus('error');
+    setMessage('Email links are no longer available. Please scan the QR code or copy the link.');
   };
 
   const isSending = status === 'sending';

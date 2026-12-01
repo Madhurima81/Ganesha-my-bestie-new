@@ -64,6 +64,7 @@ class CloudSync {
       // Leftover anonymous sessions from older builds are ignored, not synced.
       const { data: { session } } = await this._supabase.auth.getSession();
       if (!session?.user || session.user.is_anonymous) return;
+      await this._clearGoogleProfileExtras(session.user);
       // Parent turned cloud sync off in the Parent Dashboard: stay signed in,
       // but nothing is pulled or pushed.
       if (!isSyncEnabled()) return;
@@ -231,7 +232,9 @@ class CloudSync {
       const rows = Object.entries(store.profiles).filter(([id]) => linked.has(id)).map(([id, data]) => ({
         id,
         user_id: this._userId,
-        data,
+        // age is not collected (audit F5): older profiles may still hold one,
+        // so it is stripped from every upload.
+        data: (({ age, ...rest }) => rest)(data || {}),
         updated_at: new Date().toISOString()
       }));
 
@@ -381,6 +384,22 @@ class CloudSync {
 
   // { signedIn, email, syncOn, updatesOptIn } — signedIn is false for no
   // session and for leftover anonymous sessions from older builds.
+  // Audit F4: Supabase copies the Google profile (name, photo) into the
+  // parent's user_metadata on every Google sign-in. GMB only needs the email,
+  // so clear those fields each time. NOTE: Supabase also keeps them in
+  // auth.identities.identity_data (server side) — removing that needs a
+  // server-side step; see docs/DATA_FLOW_AUDIT.md.
+  async _clearGoogleProfileExtras(user) {
+    const extras = ['avatar_url', 'picture', 'full_name', 'name'];
+    const m = user?.user_metadata || {};
+    if (!extras.some((k) => m[k])) return;
+    try {
+      await this._supabase.auth.updateUser({ data: Object.fromEntries(extras.map((k) => [k, null])) });
+    } catch (err) {
+      console.warn('[CloudSync] could not clear Google profile extras:', err.message);
+    }
+  }
+
   needsConsent() { return !!this._needsConsent; }
 
   // Parent ticked the notice checkbox and agreed: store the consent record on
@@ -470,6 +489,41 @@ class CloudSync {
     } catch (err) {
       console.warn('[CloudSync] signOut failed:', err.message);
     }
+  }
+
+  // Delete the whole PARENT ACCOUNT (audit F9): server function removes the
+  // children's cloud rows, the parent's beta signup and the Auth user. Local
+  // data on this device is NOT touched here (the dashboard says so).
+  async deleteParentAccount() {
+    const supabase = this._supabase || await getSupabaseClient();
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.access_token) return { ok: false, error: 'Not signed in' };
+    Object.values(this._saveTimers).forEach(clearTimeout);
+    this._saveTimers = {};
+    let body = {};
+    try {
+      const res = await fetch('/.netlify/functions/delete-account', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      });
+      body = await res.json().catch(() => ({}));
+      if (!res.ok || !body.ok) return { ok: false, error: body.error || 'Could not delete the account.' };
+    } catch {
+      return { ok: false, error: 'Could not reach GMB. Please check your internet connection.' };
+    }
+    // The account no longer exists: drop the local session and sync state.
+    try { await supabase.auth.signOut({ scope: 'local' }); } catch { /* already gone */ }
+    if (this._userId) {
+      try {
+        localStorage.removeItem(this._linkedKey());
+        localStorage.removeItem(this._keptKey());
+      } catch { /* ignore */ }
+    }
+    this._ready = false;
+    this._userId = null;
+    this._initPromise = null;
+    this._emit();
+    return { ok: true };
   }
 
   // Optional GMB updates (marketing) — a separate choice, never required.

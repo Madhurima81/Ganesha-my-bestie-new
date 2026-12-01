@@ -39,7 +39,6 @@ import SimpleSceneManager from './lib/services/SimpleSceneManager';
 import { getPendingKindnessCheck, resolveKindnessCheck } from './lib/services/KindnessJournal';
 // initializeSounds replaced by initAudioService() in main.jsx (AudioService/Howler)
 import { Analytics } from './lib/services/analytics';
-import { sceneAnalytics } from './lib/services/sceneAnalytics';
 import { preloadImages, avatarImagePaths } from './lib/utils/preloadImages';
 import {
   getActiveScene,
@@ -483,15 +482,8 @@ useEffect(() => {
   }
 }, [currentView, showIntroStory]);
   
-  // Internal-only replay analytics: one whole-scene entry ping per scene load.
-  // Per-mini-game entries are recorded inside each scene file. Fully decoupled
-  // from ProgressManager — best-effort, never blocks render.
-  useEffect(() => {
-    if (!currentZone || !currentScene) return;
-    const profileId = localStorage.getItem('activeProfileId');
-    if (!profileId) return;
-    sceneAnalytics.recordEntry(profileId, currentScene, '_scene');
-  }, [currentZone, currentScene]);
+  // scene_plays replay analytics removed 2026-12-01 (data-flow audit F3): no
+  // per-child play history is recorded or synced. Progress totals remain.
 
   if (import.meta.env.DEV) console.log('🌟 Clean App rendering - current view:', currentView);
   if (import.meta.env.DEV) console.log('🎯 Current zone:', currentZone, 'Current scene:', currentScene);

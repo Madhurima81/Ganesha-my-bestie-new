@@ -384,19 +384,26 @@ scenes: ['family-tree', 'favorite-food', 'dreams-wishes', 'my-indian-story']
     safeSetItem('gameProfiles', JSON.stringify(profiles));
     
     // Delete all game data for this profile
+    // Every key that names this child: `<id>_…` (progress, scene state,
+    // learnings) and `temp_session_<id>_…`, `replay_session_<id>_…`,
+    // `ganeshaStoryShown_<id>` (audit F6). Profile ids are `profile_<timestamp>`,
+    // so a substring match cannot hit a sibling.
     const keysToDelete = [];
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (key && key.startsWith(profileId)) {
+      if (key && key.includes(profileId)) {
         keysToDelete.push(key);
       }
     }
     keysToDelete.forEach(key => localStorage.removeItem(key));
-    
-    // If this was the active profile, clear it
-    if (this.activeProfileId === profileId) {
+
+    // If this was the active profile, clear it — plus the un-keyed legacy
+    // copies of the current child's details (old Name & Birthday game and
+    // Favourite Food answers).
+    const activeId = this.activeProfileId || localStorage.getItem('activeProfileId');
+    if (activeId === profileId) {
       this.activeProfileId = null;
-      localStorage.removeItem('activeProfileId');
+      ['activeProfileId', 'childName', 'childBirthday', 'childFavorites'].forEach((k) => localStorage.removeItem(k));
     }
 
     // Sync deletion to cloud (async, non-blocking)

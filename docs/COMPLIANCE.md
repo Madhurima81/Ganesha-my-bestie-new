@@ -30,7 +30,7 @@ assessments, data transfer/hosting, rights/deadlines). v1 (Appendix B) stays as 
 | ☐ | Parent notice | Draft in app (`ParentConsentPrompt`), wording not approved |
 | ☐ | Verifiable parental consent | Gate built; verification method not chosen (checkbox = attestation only) |
 | ☐ | Separate choices | Sign-in, consent/sync and updates opt-in are separate in code; not tested |
-| ☐ | Data map | **Done per code review → `docs/DATA_FLOW_AUDIT.md`**; network/DB evidence pending |
+| ☐ | Data map | **Done per code review → `docs/DATA_FLOW_AUDIT.md`**; F1–F9 decided, all but F8 (fonts) implemented 2026-12-01; five post-deploy checks + network/DB evidence pending |
 | ☐ | Supabase security (RLS on every table/API/function/bucket) | Not audited |
 | ☐ | Profile limit (server) | SQL written, not run |
 | ☐ | Sync and merge | Code done, not tested |

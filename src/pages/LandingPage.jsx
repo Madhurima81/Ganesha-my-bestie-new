@@ -8,7 +8,7 @@
 // Free" button (hero, sticky bottom bar, final CTA) opens the SAME shared
 // DeviceChoiceModal used by MainWelcomeScreen — "Continue here" calls the
 // onStartFree prop (App's handleStartAdventure); "Send to iPad" hits the
-// existing /.netlify/functions/send-continuation endpoint inside the modal.
+// (former send-continuation email endpoint — deleted 2026-12-01, audit F2).
 //
 // STATUS (per Madhurima, 2026-09-03):
 //   1. Zone names — CONFIRMED as the new marketing names (Modak Mountain /

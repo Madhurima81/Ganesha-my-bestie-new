@@ -4,7 +4,6 @@
   functions = "netlify/functions"
 
 # Scheduled functions — https://docs.netlify.com/functions/scheduled-functions/
-# `schedule` accepts standard cron (UTC) or the shorthands @hourly / @daily / @weekly / @monthly.
-# Runs once per day at 08:00 UTC.
-[functions."send-feedback-emails"]
-  schedule = "0 8 * * *"
+# The daily "send-feedback-emails" schedule (08:00 UTC) was switched OFF on
+# 2026-12-01 (data-flow audit F1). Do not re-add it until optional feedback
+# emails have a parent notice, consent and a working unsubscribe.

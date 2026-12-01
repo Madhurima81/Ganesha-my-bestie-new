@@ -80,7 +80,38 @@ What *does* leave the device before sign-in (not child data, but worth listing):
 
 ---
 
-## Findings to decide on
+## Corrected conclusion (Madhurima's review)
+
+**No child profile or gameplay data is intentionally uploaded before sync, according to the code. Some device and
+diagnostic information still leaves the device** (Netlify hosting logs, Google Fonts, Sentry crash reports).
+Agreeing to the in-app notice is a product control, **not** verified parental consent.
+
+## Decisions and implementation (2026-12-01)
+
+| # | Decision | Implemented | Still open |
+|---|---|---|---|
+| F1 | Switch off the daily feedback email (P0) | ✅ `netlify.toml` schedule removed (note: the function was also aborting because its form URL was still a placeholder, so no feedback emails had been sent) | Verify in Netlify → Functions that no schedule shows after deploy |
+| F2 | Delete `send-continuation` (P0) | ✅ function deleted; the unreachable email view in `DeviceChoiceModal` no longer calls it | Verify `/.netlify/functions/send-continuation` returns 404 on staging |
+| F3 | Remove `scene_plays` completely (P0) | ✅ `sceneAnalytics.js` deleted; App + Modak entry pings removed; progress totals unchanged | **Existing rows**: run `drop function if exists increment_scene_play; drop table if exists scene_plays;` in Supabase (needs access). Deletes still clear any leftover rows until then |
+| F4 | Don't keep Google photo/name (P1) | ✅ after every Google sign-in, `avatar_url`, `picture`, `full_name`, `name` are cleared from the parent's `user_metadata` | Supabase still stores them in `auth.identities.identity_data` (server side) — needs a Supabase auth hook or admin clean-up; Google still asks for the default `email profile` scopes |
+| F5 | Strip `age` before upload (P0) | ✅ removed from every `profiles` upload | Existing cloud rows with `age` are overwritten on the next upload; one-off SQL clean-up optional |
+| F6 | Legacy keys (P1) | ✅ live app never writes `childBirthday` (only the retired Name & Birthday game did); deleting a child now removes every key naming them (`<id>_…`, `temp_session_<id>…`, `replay_session_<id>…`, `ganeshaStoryShown_<id>`) and, for the active child, `childName`, `childBirthday`, `childFavorites` | — |
+| F7 | Scrub child-entered text from Sentry (P0) | ✅ at send time, nicknames, the onboarding name, parent email and every string in About Me scene state / `childFavorites` are replaced with `[child-text]` (Unicode-aware, tested with English + Devanagari names) | **Sentry project settings** (Prevent storing IP, Data Scrubber) + inspect a real staging test event |
+| F8 | Self-host Baloo 2 + Nunito (P1) | ❌ not done — needs the font files downloaded (`@fontsource/baloo-2`, `@fontsource/nunito` from npm); waiting for approval to download | — |
+| F9 | Full parent-account deletion (P0) | ✅ new `netlify/functions/delete-account.js` (verifies the parent's own token, deletes `profiles`, `progress`, `scene_plays`, `beta_signups` for their email, then the Auth user); Parent Dashboard **"Delete parent account"** (separate from "Delete account copy", "Withdraw agreement", per-child delete) | Netlify env `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` must be set (server only); test on staging |
+
+**Do not enable production child cloud sync as part of this work** — the switch stays off.
+
+### Five checks after deploy
+1. No daily feedback emails or `send-continuation` endpoint.
+2. No `scene_plays` writes (network) and, after the SQL, no table.
+3. Old ages and Google name/photo not synced (check `profiles.data` and the parent's `user_metadata`).
+4. Sentry test event contains no child information.
+5. "Delete parent account" removes `profiles`, `progress`, `beta_signups` rows and the Auth user.
+
+Then the network/database evidence steps below.
+
+## Findings to decide on (original list)
 
 | # | Finding | Suggested fix |
 |---|---|---|
