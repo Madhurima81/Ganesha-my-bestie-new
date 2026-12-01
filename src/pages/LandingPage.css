@@ -71,6 +71,9 @@
   background: var(--gmb-cream);
   position: relative;
   padding-top: var(--lp-header-h);
+  /* room for the fixed bottom CTA bar (10 + 44 + 10 px + safe area) so it
+     never sits over the last content on the page */
+  padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
   overflow-x: clip;
 }
 
@@ -171,16 +174,16 @@
 .lp-bottombar__inner {
   width: 100%;
   max-width: var(--lp-shell);
-  padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px));
   background: var(--gmb-white);
   border-top: 1px solid var(--gmb-line);
   box-shadow: 0 -4px 16px rgba(82, 48, 107, 0.1);
 }
 .lp-bottombar .lp-cta {
   width: 100%;
-  height: 48px;
+  height: 44px;
   font-size: 16px;
-  box-shadow: 0 4px 0 var(--gmb-purple-deep);
+  box-shadow: 0 3px 0 var(--gmb-purple-deep);
 }
 
 /* =========================================================================

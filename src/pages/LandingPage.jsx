@@ -181,11 +181,11 @@ function BeyondCarousel() {
    Section 10 — FAQ (native <details>; content from the faq mockup)
    --------------------------------------------------------------------------- */
 const FAQS = [
-  { q: 'Is Ganesha My Bestie free?', a: 'Yes — the beta is completely free for the first families joining us. No credit card, no hidden cost.', open: true },
-  { q: 'What ages is it for?', a: 'GMB is designed for children ages 5–10. Games adjust in tone and complexity as your child grows.' },
+  { q: 'Is Ganesha My Bestie free?', a: "Yes, you can start free. Symbol Mountain, our first zone, is always free. During the beta, the other zones are free too. Later, the full app will be a one-time purchase, with no subscription, and you'll never be charged without choosing to buy.", open: true },
+  { q: 'What ages is it for?', a: 'GMB is designed for children aged 5–10. Younger children may enjoy it with a parent nearby.' },
   { q: 'Do I need to install anything?', a: "No app store needed. GMB runs right in the browser — tap Start Free and you're in." },
   { q: 'Does it work on phone and iPad?', a: "Yes, though GMB is designed to feel best on a bigger screen. We'll always let you continue on iPad if you'd like more room to play." },
-  { q: "Is my child's data safe?", a: "We only ask for a parent email — never a child's. Nothing is shared with third parties, and you're always in control." },
+  { q: "Is my child's data safe?", a: "We keep it simple. A parent signs in, never the child. We save your child's first name and age, plus the little things they share in the games (like a favourite food or a friend's first name) so Ganesha can remember them. There's no chat, no ads, and we never sell data. To run GMB, we use trusted services for sign-in and storage (Supabase), crash reports (Sentry) and anonymous usage stats (PostHog). You can delete your child's data from the Parent Dashboard at any time." },
   { q: 'What if my child gets stuck?', a: 'There are no fail states or timers in GMB. Every game gently guides your child toward trying again, at their own pace.' },
 ];
 
@@ -260,8 +260,8 @@ export default function LandingPage({ onStartFree = () => {} }) {
       <div className="lp-shell">
         {/* ================= 1 — HERO ================= */}
         <section className="lp-hero">
-          <h1>A playful way to<br />grow up with Ganesha.</h1>
-          <p className="lp-hero__subline">Discover Ganesha's symbols and shlokas through play.</p>
+          <h1>Discover the wisdom<br />of Ganesha through play.</h1>
+          <p className="lp-hero__subline">Stories, symbols and shlokas that help children discover little tools for everyday life.</p>
 
           <div className="lp-hero__visual">
             <div className="lp-hero__blob" />
@@ -483,14 +483,14 @@ export default function LandingPage({ onStartFree = () => {} }) {
             <path d="M0,44 C97,4 293,4 390,44 L390,0 L0,0 Z" fill="#fff9f1" />
           </svg>
           <div className="lp-final__eyebrow">✦ Join us early</div>
-          <h2>Be one of our first GMB families.</h2>
-          <p className="lp-final__copy">Try the beta with your child. Tell us what they love, where they get stuck, and what stays with them.</p>
+          <h2>Join the first GMB families.</h2>
+          <p className="lp-final__copy">Ganesha My Bestie is now open for families to explore. Let your child experience the adventures, discover the ideas and tell us what they think.</p>
           <img className="lp-final__ganesha" src={`${IMG}/ganesha-celebrate.webp`} alt="Ganesha celebrating" loading="lazy" />
           <div className="lp-final__cta-wrap" ref={finalCtaRef}>
             <button className="lp-cta" type="button" onClick={openDeviceChoice}>Start Free</button>
           </div>
           <p className="lp-final__trust">Early beta • Ages 5–10 • No ads</p>
-          <div className="lp-final__spot-note">We're starting with a small circle of families</div>
+          <div className="lp-final__spot-note">We're building GMB with families, and your feedback will help shape what comes next.</div>
         </section>
       </div>
 
