@@ -27,6 +27,7 @@ import cowTiredImg from './assets/images-opt/margin35/ears-game-v2/cow_tired_bli
 import cowHungryImg from './assets/images-opt/margin35/ears-game-v2/cow_hungry_blink.webp'; // blinks (2.5 s rest)
 import cowEatingGrassImg from './assets/images-opt/margin35/ears-game-v2/cow_eating_grass.webp';
 import cowHappyChewingImg from './assets/images-opt/margin35/success-gifs/cow_happy_chewing-anim.webp';
+import useFreshAnimSrc from './useFreshAnimSrc';
 import soundWaterDrip from './assets/audio/ear_water_drip.wav';
 import soundGrassRustle from './assets/audio/ear_grass_rustle.wav';
 import soundBirdAmbient from './assets/audio/ear_bird_forest_ambient.wav';
@@ -1072,6 +1073,11 @@ const EarsSoundMatchGame = ({
     handleZoneTap(zoneId, e);
   }, [handleZoneTap]);
 
+  // Happy animations play once: give each showing a fresh copy so it restarts on the iPad.
+  const elephantHappySrc = useFreshAnimSrc(elephantHappyWaterImg, completedIds.has('elephant'));
+  const cowHappySrc = useFreshAnimSrc(cowHappyChewingImg, completedIds.has('cow'));
+  const freshFrame = (img) => (img === elephantHappyWaterImg ? elephantHappySrc : img === cowHappyChewingImg ? cowHappySrc : img);
+
   if (hideElements || !isActive) return null;
 
   const elephantSolved = completedIds.has('elephant');
@@ -1079,12 +1085,12 @@ const EarsSoundMatchGame = ({
   const cowIsFocal = round?.id === 'cow' || cowSolved;
 
   const elephantFrame = elephantSolved
-    ? ROUNDS[0].revealFrames[revealFrameByAnimal.elephant ?? ROUNDS[0].revealFrames.length - 1]
+    ? freshFrame(ROUNDS[0].revealFrames[revealFrameByAnimal.elephant ?? ROUNDS[0].revealFrames.length - 1])
     : ROUNDS[0].idleImg;
   const elephantOpacityClass = elephantSolved && cowIsFocal ? 'ears-sprite-softened' : 'ears-sprite-active';
 
   const cowFrame = cowSolved
-    ? ROUNDS[1].revealFrames[revealFrameByAnimal.cow ?? ROUNDS[1].revealFrames.length - 1]
+    ? freshFrame(ROUNDS[1].revealFrames[revealFrameByAnimal.cow ?? ROUNDS[1].revealFrames.length - 1])
     : cowIsFocal
       ? ROUNDS[1].idleImg
       : cowTiredImg;
