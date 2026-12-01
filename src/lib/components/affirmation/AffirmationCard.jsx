@@ -47,10 +47,18 @@ export default function AffirmationCard({
   const handleReplay = useCallback(() => {
     playUiTap();
     if (dare?.text) {
+      // intro -> affirmation -> dare; each step only if this tap is still the latest
       const seq = ++seqRef.current;
-      const playDare = () => { if (seqRef.current === seq) speak(dare.text); };
-      if (intro) speak(intro, { onEnd: playDare });
-      else playDare();
+      const live = () => seqRef.current === seq;
+      const clean = (affirmation || '').trim().replace(/\s+/g, ' ').replace(/[.!?]+$/, '');
+      const playDare = () => { if (live()) speak(dare.text); };
+      const playAffirm = () => {
+        if (!live()) return;
+        if (clean) speak(`Say with me, ${clean}.`, { age: 6, style: 'child', moment: 'encouragement', onEnd: playDare });
+        else playDare();
+      };
+      if (intro) speak(intro, { onEnd: playAffirm });
+      else playAffirm();
       return;
     }
     const clean = (affirmation || '').trim().replace(/\s+/g, ' ').replace(/[.!?]+$/, '');
