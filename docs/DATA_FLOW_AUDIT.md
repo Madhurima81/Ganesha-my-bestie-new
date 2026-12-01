@@ -80,6 +80,13 @@ What *does* leave the device before sign-in (not child data, but worth listing):
 
 ---
 
+## Update 2026-12-01: no Supabase project exists
+
+Supabase was never set up (Madhurima; `.env` URL is a placeholder). Sections 2 and the account parts of 4 describe
+code that **cannot run today** — nothing has been sent to Supabase, ever. F3's table-drop SQL and F9's Netlify
+variables are not needed until a project is created. F8 done: Baloo 2 + Nunito are self-hosted (`@fontsource`),
+so the app no longer contacts Google Fonts. Remaining outbound: Netlify hosting, Sentry crash reports.
+
 ## Corrected conclusion (Madhurima's review)
 
 **No child profile or gameplay data is intentionally uploaded before sync, according to the code. Some device and
@@ -97,7 +104,7 @@ Agreeing to the in-app notice is a product control, **not** verified parental co
 | F5 | Strip `age` before upload (P0) | ✅ removed from every `profiles` upload | Existing cloud rows with `age` are overwritten on the next upload; one-off SQL clean-up optional |
 | F6 | Legacy keys (P1) | ✅ live app never writes `childBirthday` (only the retired Name & Birthday game did); deleting a child now removes every key naming them (`<id>_…`, `temp_session_<id>…`, `replay_session_<id>…`, `ganeshaStoryShown_<id>`) and, for the active child, `childName`, `childBirthday`, `childFavorites` | — |
 | F7 | Scrub child-entered text from Sentry (P0) | ✅ at send time, nicknames, the onboarding name, parent email and every string in About Me scene state / `childFavorites` are replaced with `[child-text]` (Unicode-aware, tested with English + Devanagari names) | **Sentry project settings** (Prevent storing IP, Data Scrubber) + inspect a real staging test event |
-| F8 | Self-host Baloo 2 + Nunito (P1) | ❌ not done — needs the font files downloaded (`@fontsource/baloo-2`, `@fontsource/nunito` from npm); waiting for approval to download | — |
+| F8 | Self-host Baloo 2 + Nunito (P1) | ✅ `@fontsource/baloo-2` + `@fontsource/nunito` (same weights) imported in `main.jsx`; Google Fonts links removed from `index.html` and `CleanMapZone.css`; build bundles 55 font files, no Google Fonts reference in the built site | Dormant/unused files still reference Google Fonts (PrintableGenerator print window in dormant Time With Ganesha, flipbook, obsolete Cave) |
 | F9 | Full parent-account deletion (P0) | ✅ new `netlify/functions/delete-account.js` (verifies the parent's own token, deletes `profiles`, `progress`, `scene_plays`, `beta_signups` for their email, then the Auth user); Parent Dashboard **"Delete parent account"** (separate from "Delete account copy", "Withdraw agreement", per-child delete) | Netlify env `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` must be set (server only); test on staging |
 
 **Do not enable production child cloud sync as part of this work** — the switch stays off.

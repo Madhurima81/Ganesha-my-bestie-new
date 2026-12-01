@@ -1,6 +1,6 @@
 /* CleanMapZone.css — clean map, invisible zones, CSS labels */
 
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Baloo+2:wght@700;800&display=swap');
+/* Fonts are self-hosted (src/main.jsx); no Google Fonts import. */
 
 /* =========================
    MAP BASE

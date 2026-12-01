@@ -18,6 +18,18 @@ Laws · Documentation still needed · Change log · **Appendix A** — complianc
 not-building list · **Appendix B** — full Official Children's Privacy Compliance Checklist v1.0 (sections A–E, India DPDP dates,
 acceptance test pack, source register, sign-off record)
 
+## ⚠️ Current reality (2026-12-01): Supabase has never been set up
+
+Madhurima confirmed no Supabase project exists, and `.env` holds the placeholder `your_…` URL. So **today GMB is
+entirely local-only**: `isSupabaseEnabled()` is false, sign-in, consent, merge, sync and the delete-account function
+cannot run, and **no child or parent data has ever been stored in a GMB cloud database**. `beta_signups` never
+existed either (the old email functions had nothing to write to).
+The account/sync/consent code stays in place, switched off, for when a project is created. Creating one is a
+deliberate later step, after the privacy decisions (notice, verification method, lawyer review) — then run the
+RLS, 4-profile limit and table SQL from scratch (no `scene_plays`).
+What still leaves the device today: Netlify hosting logs and Sentry crash reports (scrubbed). Google Fonts no longer
+(self-hosted, F8).
+
 ## Working checklist (v2, India first) — use this day to day
 
 `GMB_Simple_Child_Privacy_Compliance_Checklist_v2_India_First.docx` (1 Dec 2026) **replaces v1 as the working checklist**.

@@ -9,6 +9,21 @@ import { recorderWanted } from './lib/offline/assetRecorderCore'
 // versions (and NewModakSceneV7) into the main bundle.
 const GaneshaExpressionTest = React.lazy(() => import('./lib/components/character/GaneshaExpressionTest.jsx'))
 
+// Self-hosted fonts (audit F8, 2026-12-01): no request to Google Fonts, so no
+// IP/user agent goes to Google on load, and fonts work offline from the PWA cache.
+// Same weights the old Google Fonts link loaded.
+import '@fontsource/baloo-2/400.css'
+import '@fontsource/baloo-2/500.css'
+import '@fontsource/baloo-2/600.css'
+import '@fontsource/baloo-2/700.css'
+import '@fontsource/baloo-2/800.css'
+import '@fontsource/nunito/400.css'
+import '@fontsource/nunito/500.css'
+import '@fontsource/nunito/600.css'
+import '@fontsource/nunito/700.css'
+import '@fontsource/nunito/800.css'
+import '@fontsource/nunito/400-italic.css'
+import '@fontsource/nunito/500-italic.css'
 import './index.css'
 import { cloudSync } from './lib/services/CloudSync'
 import { initAnalytics } from './lib/services/analytics'
