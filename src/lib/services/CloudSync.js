@@ -183,11 +183,17 @@ class CloudSync {
     if (!ready || !this._userId) return { ok: true, skipped: true };
 
     try {
-      const [profilesRes, progressRes] = await Promise.all([
+      const [profilesRes, progressRes, playsRes] = await Promise.all([
         this._supabase.from('profiles').delete().eq('user_id', this._userId),
-        this._supabase.from('progress').delete().eq('user_id', this._userId)
+        this._supabase.from('progress').delete().eq('user_id', this._userId),
+        // per-child play counts written by sceneAnalytics.js
+        this._supabase.from('scene_plays').delete().eq('user_id', this._userId)
       ]);
-      const error = profilesRes?.error || progressRes?.error;
+      // scene_plays is created by a manual SQL step (see sceneAnalytics.js); if
+      // it was never created there is nothing to delete, so a missing-table
+      // error must not block the parent's delete.
+      const playsMissing = ['42P01', 'PGRST205'].includes(playsRes?.error?.code);
+      const error = profilesRes?.error || progressRes?.error || (playsMissing ? null : playsRes?.error);
       if (error) throw error;
       return { ok: true };
     } catch (err) {
