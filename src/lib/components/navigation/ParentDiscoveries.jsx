@@ -5,6 +5,10 @@ import SanskritVoiceRecorder from '../audio/SanskritVoiceRecorder';
 import ChantCardModal from '../../../zones/shloka-river/shared/components/ChantCardModal';
 import { chantCardContent } from '../../../zones/shloka-river/shared/components/chantCardContent';
 import './ParentDiscoveries.css';
+import lotusIcon from './parent-icons/lotus_icon.webp';
+import tryIcon from './parent-icons/try_icon.webp';
+import noticeIcon from './parent-icons/notice_icon.webp';
+import reflectIcon from './parent-icons/reflect_icon.webp';
 
 // Catalog id -> chantCardContent key (the two systems spell three words differently).
 const CATALOG_TO_CHANT_ID = { mahakaay: 'mahakaya', kuruMeDeva: 'kurumedeva' };
@@ -80,11 +84,38 @@ export default function ParentDiscoveries({ unlockedIds = [], latestId, images =
           </div>
           <div className="gmb-parent-content-section">
             <h4>Their words</h4>
-            <p className="gmb-parent-affirmation">“{selected.affirmation}”</p>
+            <p className="gmb-parent-affirmation">
+              <img className="gmb-parent-lotus" src={lotusIcon} alt="" aria-hidden="true" />
+              <span>“{selected.affirmation}”</span>
+            </p>
           </div>
+          {selected.dailyTries?.length === 3 && (
+            <div className="gmb-parent-dare">
+              <h4 className="gmb-parent-dare-title"><span>Today's Daily Dare</span></h4>
+              <div className="gmb-parent-dare-grid">
+                {selected.dareIntro && <p className="gmb-parent-dare-intro">{selected.dareIntro}</p>}
+                {[
+                  { key: 'try', label: 'TRY', icon: tryIcon },
+                  { key: 'notice', label: 'NOTICE', icon: noticeIcon },
+                  { key: 'reflect', label: 'REFLECT', icon: reflectIcon },
+                ].map((col, i) => (
+                  <div key={col.key} className={`gmb-parent-dare-col is-${col.key}`}>
+                    <div className="gmb-parent-dare-head">
+                      <img className="gmb-parent-dare-icon" src={col.icon} alt="" aria-hidden="true" />
+                      <span className="gmb-parent-dare-pill">{col.label}</span>
+                    </div>
+                    <p>{selected.dailyTries[i]}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="gmb-parent-ask">
-            <h4>Ask your child</h4>
-            <p>{selected.parent.ask}</p>
+            <span className="gmb-parent-ask-icon" aria-hidden="true">💬</span>
+            <div>
+              <h4>Ask your child</h4>
+              <p>{selected.parent.ask}</p>
+            </div>
           </div>
           {chantContent && (
             <button type="button" className="gmb-parent-chant-btn" onClick={() => setChantStep('card')}>
