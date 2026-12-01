@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import './OpeningModal.css';
+import FreshAnimImg from '../../../lib/components/animation/FreshAnimImg';
 import { getOpeningModal } from '../../../lib/config/content';
 import { getProfilePillBtnStyle } from '../../../lib/config/ZoneThemes';
 import { GANESHA_POSE_ASSETS } from '../../../lib/config/ganeshaUsageSystem';
@@ -379,7 +380,7 @@ const OpeningModal = ({
                 <span>{iconValue}</span>
               ) : typeof iconValue === 'string' &&
                 (iconValue.startsWith('http') || iconValue.startsWith('/')) ? (
-                <img src={iconValue} alt={label} />
+                <FreshAnimImg src={iconValue} alt={label} />
               ) : (
                 <span>{FALLBACK_SPARKLE}</span>
               )}

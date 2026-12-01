@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './SceneCompletionCelebration.css';
+import FreshAnimImg from '../animation/FreshAnimImg';
 import GameStateManager from "../../services/GameStateManager";
 import SanskritVoiceRecorder from '../audio/SanskritVoiceRecorder';
 import { applyCompletionScreenTheme } from "../../theme/CompletionScreenThemeAdapter";
@@ -244,7 +245,7 @@ const SceneCompletionCelebration = ({
             <button className="ganesha-popup-close-btn" onClick={() => setSelectedSymbol(null)}>×</button>
             <div className="ganesha-popup-img-container">
               {symbolImages[selectedSymbol] && (
-                <img src={symbolImages[selectedSymbol]} alt={selectedSymbol} className="ganesha-popup-custom-img" />
+                <FreshAnimImg key={selectedSymbol} src={symbolImages[selectedSymbol]} alt={selectedSymbol} className="ganesha-popup-custom-img" />
               )}
             </div>
             <h2 className="ganesha-popup-title">{symbolData[selectedSymbol].title}</h2>

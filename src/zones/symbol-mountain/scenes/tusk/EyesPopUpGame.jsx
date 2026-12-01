@@ -16,7 +16,7 @@ import monkeyWorriedImg from './assets/images-opt/margin35/eyes-game-v2/monkey_h
 import peacockWorriedImg from './assets/images-opt/margin35/eyes-game-v2/peacock_worried_missing_feather_blink.webp'; // blinks (2.5 s rest)
 import monkeyHappyImg from './assets/images-opt/margin35/success-gifs/monkey_happy_mango-anim.webp';
 import peacockHappyImg from './assets/images-opt/margin35/success-gifs/peacock_happy_feather-anim.webp';
-import useFreshAnimSrc from './useFreshAnimSrc';
+import useFreshAnimSrc from '../../../../lib/hooks/useFreshAnimSrc';
 import newFeatherBushImg from './assets/images-opt/margin35/eyes-game-v2/new_feather_bush.webp';
 import newMangoBushImg from './assets/images-opt/margin35/eyes-game-v2/new_mango_bush.webp';
 import featherFoundImg from './assets/images-opt/margin35/eyes-game-v2/peacock_feather_single.webp';

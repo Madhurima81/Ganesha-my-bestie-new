@@ -3,6 +3,7 @@ import { useGaneshaVoice } from "../../hooks/useGaneshaVoice";
 import { playCardRevealChime } from "../../services/AudioService";
 import { getCollectionTarget } from "../../utils/collectionTarget";
 import { getGifDurationMs } from "../../utils/gifDuration";
+import useFreshAnimSrc from "../../hooks/useFreshAnimSrc";
 import "./SymbolAutoReveal.css";
 
 /**
@@ -27,7 +28,7 @@ import "./SymbolAutoReveal.css";
  */
 export default function SymbolAutoReveal({
   symbolId,
-  symbolImage,
+  symbolImage: symbolImageProp,
   symbolName,
   affirmation,
   sidebarTargetRect,
@@ -37,6 +38,9 @@ export default function SymbolAutoReveal({
   sayWithMeDelayMs = 450,
   onComplete,
 }) {
+  // Fresh copy per reveal so the play-once symbol animation starts from frame 1 on iPad
+  // (a symbol already seen earlier, Continue, Play Again). Duration lookup still uses the file URL.
+  const symbolImage = useFreshAnimSrc(symbolImageProp);
   // 'icon' → 'card' → 'flip' → 'ready' → 'fly'
   const [phase, setPhase] = useState("icon");
   const timers = useRef([]);
@@ -65,7 +69,7 @@ export default function SymbolAutoReveal({
     // A play-once symbol GIF must finish before the card flips (it started playing at t=0).
     // Non-GIF pictures (or a GIF we cannot read) keep the normal timing.
     const baseFlipMs = 380 + 420 + 280;
-    getGifDurationMs(symbolImage).then((gifMs) => {
+    getGifDurationMs(symbolImageProp).then((gifMs) => {
       if (cancelled) return;
       const flipMs = Math.min(Math.max(baseFlipMs, gifMs + 300), 6000);
       after(() => setPhase("flip"), flipMs);

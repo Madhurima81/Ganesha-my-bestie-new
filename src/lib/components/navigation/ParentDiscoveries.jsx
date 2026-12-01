@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import FreshAnimImg from '../animation/FreshAnimImg';
 import { LEARNING_IDS, getLearningById } from '../../config/learningCatalog';
 import { PARENT_DISCOVERY_IMAGES } from './parentDiscoveryImages';
 import SanskritVoiceRecorder from '../audio/SanskritVoiceRecorder';
@@ -63,7 +64,7 @@ export default function ParentDiscoveries({ unlockedIds = [], latestId, images =
           >
             <span className="gmb-parent-thumb-art" aria-hidden="true">
               {images[item.id]
-                ? <img src={images[item.id]} alt="" />
+                ? <FreshAnimImg src={images[item.id]} alt="" />
                 : <span className="gmb-parent-thumb-fallback">{item.title.charAt(0)}</span>}
             </span>
             <span className="gmb-parent-thumb-label">{item.title}</span>
@@ -74,7 +75,7 @@ export default function ParentDiscoveries({ unlockedIds = [], latestId, images =
       {selected && (
         <article className="gmb-parent-detail" aria-live="polite" aria-label={`${selected.title} parent guide`}>
           <header className="gmb-parent-detail-header">
-            {images[selected.id] && <img src={images[selected.id]} alt="" className="gmb-parent-detail-art" />}
+            {images[selected.id] && <FreshAnimImg key={selected.id} src={images[selected.id]} alt="" className="gmb-parent-detail-art" />}
             <h3>{selected.title}</h3>
           </header>
 

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './ProgressPopup.css';
+import FreshAnimImg from '../animation/FreshAnimImg';
 import { symbolCardContent } from '../../../zones/symbol-mountain/shared/components/symbolCardContent';
 import CloseButton from '../../../components/CloseButton';
 import SanskritVoiceRecorder from '../audio/SanskritVoiceRecorder';
@@ -175,7 +176,7 @@ const DetailCard = ({
 
       <div className={`symbol-content ${cardClassName.includes('open') || cardClassName.includes('instant') ? 'open' : ''}`}>
         <div className={`pp-detail-image-wrapper ${isBreathingCueActive ? 'breathe' : ''} ${locked ? 'pp-locked' : ''}`}>
-          <img src={(type === 'meanings' && SHLOKA_SYMBOL_GIFS[item.id]) || item.image} alt={getDisplayName(item.name)} className="pp-detail-image" />
+          <FreshAnimImg src={(type === 'meanings' && SHLOKA_SYMBOL_GIFS[item.id]) || item.image} alt={getDisplayName(item.name)} className="pp-detail-image" />
         </div>
 
         <h2 className="pp-detail-title">{getDisplayName(item.name)}</h2>

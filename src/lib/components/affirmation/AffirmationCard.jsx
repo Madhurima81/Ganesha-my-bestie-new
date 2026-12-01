@@ -3,6 +3,7 @@ import lotusIcon from '../navigation/parent-icons/lotus_icon.webp';
 import tryIcon from '../navigation/parent-icons/try_icon.webp';
 import noticeIcon from '../navigation/parent-icons/notice_icon.webp';
 import reflectIcon from '../navigation/parent-icons/reflect_icon.webp';
+import FreshAnimImg from '../animation/FreshAnimImg';
 
 const DARE_META = {
   try: { label: 'TRY', icon: tryIcon },
@@ -93,7 +94,7 @@ export default function AffirmationCard({
           <span aria-hidden="true">&#128266;</span>
         </button>
 
-        {image && <img src={image} alt="" className="affCard-icon" />}
+        {image && <FreshAnimImg src={image} alt="" className="affCard-icon" />}
         <h2 className="affCard-name">{name}</h2>
         {dare?.text ? (
           <>

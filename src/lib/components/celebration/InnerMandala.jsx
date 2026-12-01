@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import './InnerMandala.css';
+import FreshAnimImg from '../animation/FreshAnimImg';
 import { installTapProbe } from '../../utils/tapProbe';
 
 // Geometry from mandala-latest-plain.svg (Inkscape export, viewBox 0 0 14.816666 14.816667)
@@ -347,7 +348,7 @@ export default function InnerMandala({
             if (!symbol?.image || !position) return null;
             if (waitForVoice && index >= startedCount) return null;
             return (
-              <img
+              <FreshAnimImg
                 key={`${symbol.id || `symbol-${index}`}-${petalId}`}
                 src={symbol.image}
                 alt=""

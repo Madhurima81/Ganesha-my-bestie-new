@@ -27,7 +27,7 @@ import cowTiredImg from './assets/images-opt/margin35/ears-game-v2/cow_tired_bli
 import cowHungryImg from './assets/images-opt/margin35/ears-game-v2/cow_hungry_blink.webp'; // blinks (2.5 s rest)
 import cowEatingGrassImg from './assets/images-opt/margin35/ears-game-v2/cow_eating_grass.webp';
 import cowHappyChewingImg from './assets/images-opt/margin35/success-gifs/cow_happy_chewing-anim.webp';
-import useFreshAnimSrc from './useFreshAnimSrc';
+import useFreshAnimSrc from '../../../../lib/hooks/useFreshAnimSrc';
 import soundWaterDrip from './assets/audio/ear_water_drip.wav';
 import soundGrassRustle from './assets/audio/ear_grass_rustle.wav';
 import soundBirdAmbient from './assets/audio/ear_bird_forest_ambient.wav';
