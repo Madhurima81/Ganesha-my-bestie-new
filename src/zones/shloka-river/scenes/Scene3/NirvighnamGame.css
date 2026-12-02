@@ -499,3 +499,32 @@
 .nirv-game.is-paused *::after {
   animation-play-state: paused !important;
 }
+
+/* Home at last (QA 2026-12-02): the turtle hops happily on reaching the nest and the eggs wobble with it.
+   Individual scale/translate/rotate properties so the existing positioning transforms are untouched. */
+.nirv-turtle.at-nest > .pose-image {
+  transform-origin: 50% 100%;
+  animation: nirvTurtleHome 0.7s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes nirvTurtleHome {
+  0%   { scale: 1;    translate: 0 0; }
+  35%  { scale: 1.1;  translate: 0 -16%; }
+  65%  { scale: 0.96; translate: 0 2%; }
+  100% { scale: 1;    translate: 0 0; }
+}
+.nirv-stage:has(.nirv-turtle.at-nest) .nirv-nest > .pose-image,
+.nirv-stage:has(.nirv-turtle.at-nest) .nirv-nest > img {
+  transform-origin: 50% 100%;
+  animation: nirvNestWobble 0.8s ease-in-out 0.2s backwards;
+}
+@keyframes nirvNestWobble {
+  0%, 100% { rotate: 0deg;  scale: 1; }
+  25%      { rotate: -4deg; scale: 1.05; }
+  55%      { rotate: 3deg;  scale: 1.03; }
+  80%      { rotate: -1.5deg; scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nirv-turtle.at-nest > .pose-image,
+  .nirv-stage:has(.nirv-turtle.at-nest) .nirv-nest > .pose-image,
+  .nirv-stage:has(.nirv-turtle.at-nest) .nirv-nest > img { animation: none; }
+}

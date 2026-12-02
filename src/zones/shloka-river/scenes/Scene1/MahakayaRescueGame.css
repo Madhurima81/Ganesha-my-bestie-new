@@ -485,3 +485,35 @@
 @media (prefers-reduced-motion: reduce) {
   .maha-water-ripples { display: none; }
 }
+
+/* Life on the water (QA 2026-12-02): the raft, its logs and the animals on it bob gently together,
+   and animals still waiting on the bank breathe softly. Individual `translate`/`scale` properties so the
+   layers' left/top/transform positioning is untouched. */
+.maha-raft-art.is-complete {
+  animation: mahaRaftGlow 1.6s ease-in-out infinite, mahaRaftBob 3.2s ease-in-out infinite;
+}
+.maha-raft-log.is-attached {
+  animation: mahaLogSnap 0.38s ease, mahaRaftBob 3.2s ease-in-out 0.38s infinite;
+}
+.maha-animal.is-joined {
+  animation: mahaAnimalJoin 0.42s ease, mahaRaftBob 3.2s ease-in-out 0.42s infinite;
+}
+@keyframes mahaRaftBob {
+  0%, 100% { translate: 0 0;     rotate: -0.6deg; }
+  50%      { translate: 0 -0.9%; rotate: 0.6deg; }
+}
+.maha-animal.is-waiting {
+  transform-origin: 50% 100%;
+  animation: mahaWaitBreathe 2.6s ease-in-out infinite;
+}
+.maha-animal.is-waiting.is-flipped { animation-duration: 3.1s; }
+@keyframes mahaWaitBreathe {
+  0%, 100% { scale: 1; }
+  50%      { scale: 1.025 1.04; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .maha-raft-art.is-complete,
+  .maha-raft-log.is-attached,
+  .maha-animal.is-joined,
+  .maha-animal.is-waiting { animation: none; }
+}
