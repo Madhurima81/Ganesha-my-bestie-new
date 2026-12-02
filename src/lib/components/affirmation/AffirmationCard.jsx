@@ -13,7 +13,7 @@ const DARE_META = {
 import { useGaneshaVoice } from '../../hooks/useGaneshaVoice';
 import { playUiTap } from '../../services/AudioService';
 import { acquireVoiceAudio, getVoClipUrl } from '../../audio/voClip';
-import { READ_ALONG_LINES } from '../../config/content/readAlongTimings';
+import { READ_ALONG_LINES, READ_ALONG_LEAD_S } from '../../config/content/readAlongTimings';
 import './AffirmationCard.css';
 
 /**
@@ -110,7 +110,7 @@ export default function AffirmationCard({
       if (readAlongAudioRef.current !== audio || audio.paused || audio.ended) return;
       let currentIndex = -1;
       readAlongLine.words.forEach((cue, index) => {
-        if (audio.currentTime >= cue.t) currentIndex = index;
+        if (audio.currentTime + READ_ALONG_LEAD_S >= cue.t) currentIndex = index;
       });
       if (currentIndex !== lastWordIndex) {
         lastWordIndex = currentIndex;
