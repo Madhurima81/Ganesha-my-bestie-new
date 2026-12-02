@@ -546,3 +546,24 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+/* ONBOARDING LIFE (2026-12-02): Ganesha glow + slow map drift on the "Let's explore" end card */
+.endGanesha {
+  animation:
+    endGaneshaIn 650ms ease-out both,
+    floaty 3.2s 650ms ease-in-out infinite,
+    gisEndGlow 3.2s 650ms ease-in-out infinite;
+}
+@keyframes gisEndGlow {
+  0%, 100% { filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.35)); }
+  50% { filter: drop-shadow(0 0 26px rgba(255, 215, 0, 0.85)); }
+}
+.endMapBg { animation: gisEndMapDrift 14s ease-in-out infinite alternate; }
+@keyframes gisEndMapDrift {
+  from { scale: 1; translate: -0.8% 0; }
+  to { scale: 1.04; translate: 0.8% -0.6%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .endGanesha { animation: endGaneshaIn 650ms ease-out both; }
+  .endMapBg { animation: none; }
+}

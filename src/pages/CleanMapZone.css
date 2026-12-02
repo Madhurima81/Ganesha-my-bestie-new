@@ -1405,3 +1405,35 @@
     transition: none;
   }
 }
+
+/* ============================================================
+   MAP LIFE (2026-12-02): current-zone label glow, tree sway, locked wobble
+   ============================================================ */
+.label.map-label-current { animation: mapCurrentLabelGlow 2.4s ease-in-out infinite; }
+@keyframes mapCurrentLabelGlow {
+  0%, 100% { box-shadow: 0 5px 13px rgba(80, 50, 150, 0.30); }
+  50% { box-shadow: 0 5px 13px rgba(80, 50, 150, 0.30), 0 0 20px rgba(255, 215, 0, 0.85); }
+}
+.map-decor-prop[data-prop-type^="tree"] {
+  transform-origin: 50% 95%;
+  animation: mapTreeSway 5.5s ease-in-out infinite;
+}
+.map-decor-prop[data-prop-type="tree2"] { animation-duration: 6.7s; animation-delay: -2s; }
+@keyframes mapTreeSway {
+  0%, 100% { rotate: -1.2deg; }
+  50% { rotate: 1.2deg; }
+}
+.zone.zone-state-locked:active,
+.label.label-state-locked:active { animation: mapLockedWobble 380ms ease-in-out; }
+@keyframes mapLockedWobble {
+  0%, 100% { rotate: 0deg; }
+  20% { rotate: -3deg; }
+  50% { rotate: 3deg; }
+  80% { rotate: -2deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .label.map-label-current,
+  .map-decor-prop[data-prop-type^="tree"],
+  .zone.zone-state-locked:active,
+  .label.label-state-locked:active { animation: none; }
+}

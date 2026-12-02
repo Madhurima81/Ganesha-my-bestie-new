@@ -1,5 +1,16 @@
 # CHANGELOG.md
 
+## [2026-12-02 g] - Read-along timing tuner, measured word times, one lead setting; livelier taps; desktop overlay fix
+
+**Touched:** `public/read-along-tuner.html` (new), `docs/READ_ALONG_BRIEF.md` (new), `readAlongTimings.js`, `AffirmationCard.jsx`, `pressFeel.js` (new), `main.jsx`, `PortraitLockOverlay.jsx`, `CleanMapZone.jsx`, `ZoneWelcome.jsx`, `CleanProfileSelector.jsx`, `ModalShell.jsx`, `SceneCompletionCelebration.jsx`, plus drag/hold/swipe markers across the live scenes.
+**Changed (all pushed to staging, last `a31a1ca6`):**
+- Global tap / drag / hold / swipe feel (`pressFeel.js`) with markers in the scenes; iPad has no vibration, so this is visual only.
+- Livelier taps (squish + gold ring) on map zones, avatars, Zone Welcome and opening/closing modals (`6acd6c48`).
+- Desktop touch screens no longer stick on "Turn me sideways" (`5399e8c9`).
+- Read-along tuner page `/read-along-tuner.html`; word times measured with a forced aligner and checked against the waveform; delay now ONE setting `READ_ALONG_LEAD_S = 0.12` that the card subtracts (`a31a1ca6`). The old 80 ms baked into the times is gone.
+**How to tune on iPad:** open `<staging site>/read-along-tuner.html` in Safari, press Play with Loop ticked, move the Shift slider until the gold word changes exactly as you hear it (late = more negative), then Copy result and put the lead number (e.g. 0.16) into `READ_ALONG_LEAD_S`.
+**Open:** nothing tested on a real iPad (version should read `a31a1ca6` or newer in Parent Dashboard → Settings). Mandala petals (SVG) have no tap effect; About Me Hut drag items not fully audited; modal open/close animations unchanged; other cards need their own aligner pass.
+
 ## [2026-12-02 f] - First read-along word highlight pilot
 
 **Changed:** The Mandala petal's Mooshika `AffirmationCard` now highlights the affirmation word by word when its recorded “Say with me” line plays. It uses the exact MP3 path even before the clip manifest is ready, samples the MP3 clock with requestAnimationFrame, groups the quick phrase “at a,” clears when playback ends or the card closes, and uses reduced-motion-safe gold styling. Other symbols and sidebar cards keep their existing behavior.

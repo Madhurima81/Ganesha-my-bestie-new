@@ -758,3 +758,24 @@
     zoom: var(--gmb-short-ipad-modal-scale);
   }
 }
+
+/* LIFE (2026-12-02): wider icon stagger + a small bob once they have landed */
+.game-modal-icon-item:nth-child(1) .game-modal-icon-circle { animation-delay: 1.10s; }
+.game-modal-icon-item:nth-child(2) .game-modal-icon-circle { animation-delay: 1.30s; }
+.game-modal-icon-item:nth-child(3) .game-modal-icon-circle { animation-delay: 1.50s; }
+.game-modal-icon-item .game-modal-icon-circle img,
+.game-modal-icon-item .game-modal-icon-circle span {
+  animation: openIconBob 2.6s 2.2s ease-in-out infinite;
+}
+.game-modal-icon-item:nth-child(2) .game-modal-icon-circle img,
+.game-modal-icon-item:nth-child(2) .game-modal-icon-circle span { animation-delay: 2.5s; }
+.game-modal-icon-item:nth-child(3) .game-modal-icon-circle img,
+.game-modal-icon-item:nth-child(3) .game-modal-icon-circle span { animation-delay: 2.8s; }
+@keyframes openIconBob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-modal-icon-item .game-modal-icon-circle img,
+  .game-modal-icon-item .game-modal-icon-circle span { animation: none; }
+}
