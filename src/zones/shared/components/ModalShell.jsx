@@ -63,7 +63,7 @@ const ModalShell = ({
   const titleRef = useRef(null);
   useFitTitleOnOneLine(titleRef, fitTitle, title);
   const content = (
-    <div className={`game-modal-content ${contentClassName}`.trim()} style={withOverlay ? undefined : style}>
+    <div className={`game-modal-content ${contentClassName}`.trim()} data-gmb-lively="" style={withOverlay ? undefined : style}>
       <div className="game-modal-character">
         <img
           className="game-modal-ganesha"
@@ -89,7 +89,7 @@ const ModalShell = ({
 
   if (!withOverlay) return content;
   return (
-    <div className="game-modal-overlay" style={style}>
+    <div className="game-modal-overlay" data-gmb-lively="" style={style}>
       {content}
     </div>
   );

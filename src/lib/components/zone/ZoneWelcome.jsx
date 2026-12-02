@@ -1137,6 +1137,7 @@ const handleReplayIntroStory = () => {
 
   return (
     <div
+      data-gmb-lively=""
       className={`zone-welcome-container screen ${zoneData.id} ${isHomeExiting ? 'zone-welcome-exiting' : ''} ${isZoneComplete ? 'zone-complete' : ''}`}
       data-zone={zoneData.id}
       style={{
@@ -1394,6 +1395,7 @@ const handleReplayIntroStory = () => {
                   cursor: status.status === 'locked' ? 'not-allowed' : 'pointer',
                   '--zone-color': getCardAccentColor()
                 }}
+                data-gmb-press={status.status === 'locked' ? undefined : ''}
                 onClick={() => {
                   if (usesFocusJourneyLayout) {
                     if (status.status === 'locked') {
@@ -1596,6 +1598,7 @@ const handleReplayIntroStory = () => {
                   cursor: 'pointer',
                   '--zone-color': getCardAccentColor()
                 }}
+                data-gmb-press=""
                 onClick={handleReplayIntroStory}
               >
                 <div className="scene-order-indicator">★</div>

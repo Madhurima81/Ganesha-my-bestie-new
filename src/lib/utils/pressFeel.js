@@ -20,6 +20,8 @@ const PRESS_SELECTOR = 'button, [role="button"], a[href], [data-gmb-press]';
 const DRAG_SELECTOR = '[data-gmb-drag]';
 const HOLD_SELECTOR = '[data-gmb-hold]';
 const SWIPE_SELECTOR = '[data-gmb-swipe]';
+const POP_SELECTOR = '[data-gmb-pop]';
+const LIVELY_SELECTOR = '[data-gmb-lively]';
 const OPT_OUT_SELECTOR = '[data-gmb-no-press], :disabled, [aria-disabled="true"]';
 
 const PRESS_SCALE = 0.93;
@@ -108,6 +110,35 @@ function resolveFx(hitEl) {
 
 // SWIPE: the item leans a little with the finger (no shadow, small grow), then settles. data-gmb-swipe.
 const SWIPE_SCALE = 1.04;
+// POP (livelier taps for the map, avatars, Zone Welcome and modals): a deeper squish, a springy bounce on
+// release and a soft gold ring spreading from the fingertip. data-gmb-pop on an element, or any button /
+// role=button / data-gmb-press inside a data-gmb-lively container.
+const POP_DOWN = 0.9;
+function spawnRing(x, y) {
+  if (typeof document === 'undefined' || typeof document.body.animate !== 'function') return;
+  const ring = document.createElement('div');
+  ring.setAttribute('aria-hidden', 'true');
+  ring.style.cssText =
+    'position:fixed;left:' + (x - 30) + 'px;top:' + (y - 30) + 'px;width:60px;height:60px;border-radius:50%;' +
+    'border:4px solid rgba(255,200,40,0.95);box-shadow:0 0 14px rgba(255,216,107,0.8);pointer-events:none;z-index:2147482000;';
+  document.body.appendChild(ring);
+  const a = safeAnimate(
+    ring,
+    [{ scale: '0.3', opacity: 0.95 }, { scale: '2.3', opacity: 0 }],
+    { duration: 480, easing: 'ease-out', fill: 'forwards' }
+  );
+  const done = () => { if (ring.parentNode) ring.parentNode.removeChild(ring); };
+  if (a) a.onfinish = done; else done();
+}
+function startPop(el, state, e) {
+  state.kind = 'pop';
+  state.base = baseScale(el);
+  state.anim = safeAnimate(el, [{ scale: scaled(state.base, 1) }, { scale: scaled(state.base, POP_DOWN) }], {
+    duration: 80, easing: 'ease-out', fill: 'forwards',
+  });
+  if (e) spawnRing(e.clientX, e.clientY);
+}
+
 function startLift(el, state, e, mode) {
   const swipe = mode === 'swipe';
   state.kind = swipe ? 'swipe' : 'drag';
@@ -157,6 +188,17 @@ function endState(pointerId) {
       ],
       { duration: 260, easing: 'ease-out' }
     );
+  } else if (state.kind === 'pop') {
+    safeAnimate(
+      el,
+      [
+        { scale: scaled(state.base, POP_DOWN), offset: 0 },
+        { scale: scaled(state.base, 1.12), offset: 0.45 },
+        { scale: scaled(state.base, 0.97), offset: 0.75 },
+        { scale: scaled(state.base, 1), offset: 1 },
+      ],
+      { duration: 380, easing: 'ease-out' }
+    );
   } else if (state.kind === 'swipe') {
     el.style.rotate = '';
     safeAnimate(
@@ -205,8 +247,11 @@ function onPointerDown(e) {
   const dragEl = target.closest(DRAG_SELECTOR);
   const holdEl = dragEl ? null : target.closest(HOLD_SELECTOR);
   const swipeEl = dragEl || holdEl ? null : target.closest(SWIPE_SELECTOR);
-  const pressEl = dragEl || holdEl || swipeEl ? null : target.closest(PRESS_SELECTOR);
-  const hitEl = dragEl || holdEl || swipeEl || pressEl;
+  const popEl = dragEl || holdEl || swipeEl ? null : target.closest(POP_SELECTOR);
+  const pressEl = dragEl || holdEl || swipeEl || popEl ? null : target.closest(PRESS_SELECTOR);
+  let isPop = !!popEl;
+  if (pressEl && target.closest(LIVELY_SELECTOR)) isPop = true; // buttons inside a "lively" screen pop
+  const hitEl = dragEl || holdEl || swipeEl || popEl || pressEl;
   if (!hitEl) return;
   if (!dragEl && !swipeEl && isHugeLayer(hitEl)) return;
 
@@ -217,6 +262,7 @@ function onPointerDown(e) {
   if (dragEl) startLift(el, state, e);
   else if (swipeEl) startLift(el, state, e, 'swipe');
   else if (holdEl) startHold(el, state);
+  else if (isPop) startPop(el, state, e);
   else startPress(el, state);
 }
 

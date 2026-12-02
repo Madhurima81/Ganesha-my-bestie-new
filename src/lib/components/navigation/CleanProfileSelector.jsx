@@ -240,7 +240,7 @@ const CleanProfileSelector = ({
         <div className="profile-bg-overlay" />
         <div className="profile-vignette" />
       </div>
-      <div className="clean-profile-container">
+      <div className="clean-profile-container" data-gmb-lively="">
         <div className="clean-modal-overlay scroll-overlay">
           <div className="scroll-card">
             <div className="scroll-card-inner">
@@ -536,7 +536,7 @@ const CleanProfileSelector = ({
           <span />
         </div>
       </div>
-      <div className="clean-profile-container">
+      <div className="clean-profile-container" data-gmb-lively="">
         {showCreateProfile && (
           <div className="clean-modal-overlay scroll-overlay">
             {/* [welcome mute removed 2026-10-09] mute lives on Home map + Parent Dashboard; uncomment to restore.
@@ -678,6 +678,7 @@ const CleanProfileSelector = ({
                   <div
                     key={profile.id}
                     className="clean-profile-card"
+                    data-gmb-press=""
                     onClick={() => {
                       playUiTap(0.24);
                       onProfileSelect(profile.id);
@@ -695,6 +696,7 @@ const CleanProfileSelector = ({
                 <div
                   key={`empty-${index}`}
                   className="clean-profile-card empty"
+                  data-gmb-press=""
                   onClick={() => {
                     playUiTap(0.24);
                     setCreateError('');

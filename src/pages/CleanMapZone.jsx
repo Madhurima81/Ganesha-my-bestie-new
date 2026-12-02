@@ -356,6 +356,16 @@ const PHONE_ZONE_MUSHIKA_POS = {
 };
 
 // Zone layout config: tap area + label position classes
+// The zone pictures on the map ignore taps (pointer-events: none); the invisible tap ovals catch them.
+// So the tap oval points the pop/ring effect (src/lib/utils/pressFeel.js) at its zone picture.
+const ZONE_TAP_ART = {
+  'symbol-mountain': '.map-zone-art-symbol',
+  'shloka-river': '[data-map-art="shloka-river"]',
+  'about-me-hut': '.map-zone-art-hut',
+  'festival-square': '.map-zone-art-festival',
+  'story-treehouse': '.map-zone-art-treehouse',
+};
+
 const ZONE_LAYOUT = {
   'symbol-mountain': {
     wrapperClass: 'zone-wrapper shloka-mountain-wrapper',
@@ -1578,7 +1588,7 @@ const CleanMapZone = ({ onZoneSelect, onBackToWelcome, onGoToProfiles, onTWGOpen
   // const handleStartZone = (zone) => { ... }; // removed — no preview modal
 
   return (
-    <div className="map-container morning">
+    <div className="map-container morning" data-gmb-lively="">
 
 
       {/* [voice mute removed 2026-11-04] voice is always on (use device volume); uncomment to restore.
@@ -1631,6 +1641,7 @@ const CleanMapZone = ({ onZoneSelect, onBackToWelcome, onGoToProfiles, onTWGOpen
         src={zoneArtItems.shlokaRiver.src}
         alt=""
         className="map-zone-art"
+        data-map-art="shloka-river"
         aria-hidden="true"
         style={getZoneArtStyle('shlokaRiver')}
       />
@@ -1779,6 +1790,8 @@ const CleanMapZone = ({ onZoneSelect, onBackToWelcome, onGoToProfiles, onTWGOpen
             {/* Tap area */}
             <div
               className={`${layout.zoneClass} zone-state-${state} ${unlockClass} ${isSymbolMountainZone ? 'symbol-mountain-door' : ''}`.trim()}
+              data-gmb-pop=""
+              data-gmb-feel-target={ZONE_TAP_ART[zone.id]}
               onClick={() => handleZoneClick(zone, state)}
               aria-disabled={isDisabled}
             />

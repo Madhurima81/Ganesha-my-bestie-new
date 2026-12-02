@@ -346,7 +346,7 @@ const SceneCompletionCelebration = ({
     <div className={`celebration-backdrop${isExiting ? ' exiting' : ''}`}>
 
       {/* Main Container added to match OpeningModal layout */}
-      <div className="scene-completion-content">
+      <div className="scene-completion-content" data-gmb-lively="">
         <div className="completion-ganesha-left" aria-hidden="true">
           <img
             className="completion-ganesha"
