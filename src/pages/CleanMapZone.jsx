@@ -964,6 +964,31 @@ const getMainMapGaneshaAsset = (pose, isWalking, isPointingGifPlaying) => {
   return isPointingGifPlaying ? MAP_POINT_LEFT_GIF : MAP_POINT_LEFT_IDLE;
 };
 
+// Gold trail laid over the dashed route baked into mapbg-meadow.webp (1448x1086).
+// Points trace that route; the SVG uses "slice" so it crops exactly like object-fit: cover.
+const TRAIL_VIEW = { w: 1448, h: 1086 };
+const TRAIL_POINTS = [
+  [205, 415], [170, 440], [155, 465], [175, 488], [215, 503], [290, 517], [375, 527],
+  [460, 543], [540, 562], [600, 595], [635, 640], [630, 690], [590, 730], [520, 750],
+  [450, 765], [380, 775], [320, 800], [275, 825], [262, 850], [280, 875], [330, 885],
+  [420, 890], [520, 890],
+];
+// Catmull-Rom to cubic Bezier so the gold dashes follow the baked curve smoothly.
+const buildTrailPath = (pts) => {
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[i + 2] || p2;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0]},${p2[1]}`;
+  }
+  return d;
+};
+const TRAIL_PATH_D = buildTrailPath(TRAIL_POINTS);
+
 // First scene for each zone — used for direct entry on first visit
 const ZONE_FIRST_SCENES = {
   'symbol-mountain':  'modak',
@@ -1463,6 +1488,19 @@ const CleanMapZone = ({ onZoneSelect, onBackToWelcome, onGoToProfiles, onTWGOpen
 
   const mapGaneshaState = getMapGaneshaState(zoneProgress, unlockingZones, responsiveOverlayItems, showJourneyCelebration);
 
+  // Gold trail: share of the 3 live zones' scenes finished, drawn from the start of the route.
+  const trailPathRef = useRef(null);
+  const [trailHead, setTrailHead] = useState(null);
+  const trailDone = PLAYABLE_JOURNEY_ZONE_IDS.reduce((n, id) => n + (zoneProgress[id]?.completedScenes || 0), 0);
+  const trailTotal = PLAYABLE_JOURNEY_ZONE_IDS.reduce((n, id) => n + (zoneProgress[id]?.totalScenes || getTotalScenes(id)), 0);
+  const trailFraction = trailTotal > 0 ? Math.min(1, trailDone / trailTotal) : 0;
+  useEffect(() => {
+    const path = trailPathRef.current;
+    if (!path || trailFraction <= 0) { setTrailHead(null); return; }
+    const pt = path.getPointAtLength(path.getTotalLength() * trailFraction);
+    setTrailHead({ x: pt.x, y: pt.y });
+  }, [trailFraction, progressLoaded]);
+
   const [isPointingGifPlaying, setIsPointingGifPlaying] = useState(false);
   const [pointGifRun, setPointGifRun] = useState(0);
   const pointGifStopRef = useRef(null);
@@ -1601,6 +1639,28 @@ const CleanMapZone = ({ onZoneSelect, onBackToWelcome, onGoToProfiles, onTWGOpen
         alt="Map"
         className="map-bg-img"
       />
+      {progressLoaded && (
+        <svg
+          className="map-gold-trail"
+          viewBox={`0 0 ${TRAIL_VIEW.w} ${TRAIL_VIEW.h}`}
+          preserveAspectRatio="xMidYMid slice"
+          aria-hidden="true"
+        >
+          <defs>
+            <mask id="mapTrailReveal" maskUnits="userSpaceOnUse" x="0" y="0" width={TRAIL_VIEW.w} height={TRAIL_VIEW.h}>
+              <path
+                d={TRAIL_PATH_D}
+                pathLength="1"
+                className="map-gold-trail__reveal"
+                style={{ strokeDashoffset: 1 - trailFraction }}
+              />
+            </mask>
+          </defs>
+          <path ref={trailPathRef} d={TRAIL_PATH_D} fill="none" stroke="none" />
+          <path d={TRAIL_PATH_D} className="map-gold-trail__dashes" mask="url(#mapTrailReveal)" />
+          {trailHead && <circle cx={trailHead.x} cy={trailHead.y} r="13" className="map-gold-trail__head" />}
+        </svg>
+      )}
       {progressLoaded && currentMapZoneId === ZONE_IDS.RIVER && (
         <div className="map-active-zone-focus" style={riverFocusStyle} aria-hidden="true" />
       )}
@@ -1831,6 +1891,17 @@ const CleanMapZone = ({ onZoneSelect, onBackToWelcome, onGoToProfiles, onTWGOpen
                   >✓</span>
                 )}
                 {zone.name.replace(/\n/g, ' ')}
+                {(zoneProgress[zone.id]?.totalScenes || 0) > 0 && state !== 'coming-soon' && (
+                  <span className="zone-stamps" aria-hidden="true">
+                    {Array.from({ length: zoneProgress[zone.id].totalScenes }, (_, i) => (
+                      <span
+                        key={i}
+                        className={`zone-stamp${i < (zoneProgress[zone.id].completedScenes || 0) ? ' zone-stamp--earned' : ''}`}
+                        style={{ '--stamp-delay': `${i * 0.12}s` }}
+                      />
+                    ))}
+                  </span>
+                )}
               </div>
             )}
           </div>
