@@ -23,6 +23,7 @@ import useNoLongPressMenu from '../../../../../lib/hooks/useNoLongPressMenu';
 
 const SYLLABLES = ['Sa', 'ma', 'pra', 'bha'];
 const AUDIO = { syllables: ['sa', 'ma', 'pra', 'bha'] };
+const FAWN_WALK_DELAY_AFTER_SUCCESS_MS = 1500; // happy fawn stays this long after the success line starts, then walks off
 const HOLD_MS = 1150;
 // Same forgiving-release feel as the Pond lotus/rock hold: releasing early shrinks the ring at 2x
 // speed, re-pressing within the grace window resumes from where it was, after that it resets.
@@ -535,7 +536,8 @@ export default function SamaprabhaGame({
         setPhase('resolved');
         setAnimalState('relieved');
       });
-      safeAfter(1250, () => setAnimalState('walking'));
+      // The fawn stays (happy) here; it walks off ~1.5s into the Samaprabha success line (startCompletionVo),
+      // not on a fixed timer that fires before the word and the line are even spoken.
       safeAfter(3000, () => setPhase('done'));
     }
   }, [markInteraction, onBeatComplete, onMicroWin, phase, safeAfter]);
@@ -799,6 +801,9 @@ export default function SamaprabhaGame({
 
       completionFinishedRef.current = true;
 
+      // Muted / very short line: make sure the fawn still walks off (visual only).
+      setAnimalState('walking');
+
       if (voFallbackRef.current) {
         cancelPausable(voFallbackRef.current);
         voFallbackRef.current = null;
@@ -814,6 +819,8 @@ export default function SamaprabhaGame({
     }
 
     const afterWord = () => {
+      // The success line starts now: let the happy fawn stay a moment, then walk off while it plays.
+      pausableAfter(FAWN_WALK_DELAY_AFTER_SUCCESS_MS, () => setAnimalState('walking'));
       playSceneLine('scene11_sama_done', finish, { stripLeadingText: 'Samaprabha' });
     };
 
@@ -854,7 +861,7 @@ export default function SamaprabhaGame({
       };
       if (seedClues >= CLUE_META.length) {
         lastSyllableDoneRef.current = true;
-        safeAfter(750, () => setAnimalState('walking'));
+        // (Walk-off now starts ~1.5s into the success line, see startCompletionVo.)
         safeAfter(2500, () => setPhase('done'));
         playRevealForIndex(last, startCompletionVo);
       } else if (!initialClueVoDone) {
