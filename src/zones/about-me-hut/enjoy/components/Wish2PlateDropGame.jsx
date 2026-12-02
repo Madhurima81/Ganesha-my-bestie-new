@@ -271,6 +271,7 @@ const Wish2PlateDropGame = ({
               <img
                 src={WISH2_FOOD_ASSETS[(sceneState.wish2PlateFoods || [])[index]]}
                 alt="Food on plate"
+                className="wish2-plate-food"
                 style={{
                   position: 'absolute',
                   width: PLATE_FOOD_WIDTH,
@@ -304,6 +305,7 @@ const Wish2PlateDropGame = ({
             key={index}
             src={animal.src}
             alt="animal"
+            className={`wish2-animal${sceneState.bowlStates[index] ? ' wish2-animal--fed' : ''}`}
             style={{
               position: 'absolute',
               left: `calc(${PLATE_POS[index]?.left} + ${animal.xOffset}px)`,

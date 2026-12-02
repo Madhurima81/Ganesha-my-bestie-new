@@ -1472,3 +1472,35 @@
     font-size: 1rem;
   }
 }
+
+/* Child's home: the chosen region pin gives a small happy bounce as the house pops onto it.
+   Uses individual `scale` so the pin's inline translate/scale(1.08) transform is untouched. */
+.mis-child-home-phase .mis-region-pin.is-selected {
+  animation: misRegionPinBounce 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes misRegionPinBounce {
+  0%   { scale: 1; }
+  40%  { scale: 1.1; }
+  70%  { scale: 0.97; }
+  100% { scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mis-child-home-phase .mis-region-pin.is-selected { animation: none; }
+}
+
+/* Picking a language/festival card (child pickers) and a right guess: the card's picture bounces once.
+   The card buttons carry inline styles (incl. animation:none), so the bounce runs on the icon inside. */
+.mis-pick-card.is-picked > img,
+.mis-wrapper .card.selected > img {
+  animation: misPickIconBounce 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes misPickIconBounce {
+  0%   { scale: 1; }
+  40%  { scale: 1.3; translate: 0 -4px; }
+  70%  { scale: 0.94; }
+  100% { scale: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mis-pick-card.is-picked > img,
+  .mis-wrapper .card.selected > img { animation: none; }
+}

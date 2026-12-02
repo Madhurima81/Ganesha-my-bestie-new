@@ -2928,3 +2928,76 @@ font-weight: 700;
 @media (prefers-reduced-motion: reduce) {
   .dreams-wishes-game .wish1-earth:has(> div[style*="z-index: 40"]) { animation: none; }
 }
+
+/* Wish 2: food plops onto the plate, then the animal beside it hops happily (QA 2026-12-02).
+   Both images carry inline transforms, so the animations use individual scale/translate. */
+.dreams-wishes-game .wish2-plate-food {
+  animation: dreamWish2FoodPlop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+@keyframes dreamWish2FoodPlop {
+  0%   { scale: 1.3;  translate: 0 -26px; }
+  55%  { scale: 0.88; translate: 0 3px; }
+  100% { scale: 1;    translate: 0 0; }
+}
+.dreams-wishes-game .wish2-animal--fed {
+  animation: dreamWish2AnimalHop 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) 0.25s backwards;
+}
+@keyframes dreamWish2AnimalHop {
+  0%   { scale: 1;    translate: 0 0; }
+  35%  { scale: 1.1;  translate: 0 -16px; }
+  65%  { scale: 0.97; translate: 0 2px; }
+  100% { scale: 1;    translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dreams-wishes-game .wish2-plate-food,
+  .dreams-wishes-game .wish2-animal--fed { animation: none; }
+}
+
+/* Wish 3: nature grows out of the ground, then the butterfly drifts and the bird hops (QA 2026-12-02).
+   Bush/butterfly carry an inline translateX, so everything uses individual scale/translate/rotate. */
+.dreams-wishes-game .wish3-reveal-art {
+  transform-origin: 50% 100%;
+  animation: dreamWish3Grow 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+@keyframes dreamWish3Grow {
+  0%   { scale: 0.2; }
+  65%  { scale: 1.07; }
+  100% { scale: 1; }
+}
+.dreams-wishes-game .wish3-butterfly {
+  animation: dreamWish3ButterflyIn 0.5s ease-out backwards, dreamWish3ButterflyDrift 4s ease-in-out 0.5s infinite;
+}
+@keyframes dreamWish3ButterflyIn {
+  0%   { scale: 0.3; opacity: 0; }
+  100% { scale: 1; opacity: 1; }
+}
+@keyframes dreamWish3ButterflyDrift {
+  0%, 100% { translate: 0 0;      rotate: -4deg; }
+  25%      { translate: 12px -8px; rotate: 5deg; }
+  50%      { translate: 4px -14px; rotate: -3deg; }
+  75%      { translate: -10px -6px; rotate: 4deg; }
+}
+.dreams-wishes-game .wish3-bird {
+  transform-origin: 50% 100%;
+  animation: dreamWish3BirdHop 0.8s cubic-bezier(0.3, 1.6, 0.5, 1) 0.35s backwards;
+}
+@keyframes dreamWish3BirdHop {
+  0%   { scale: 0.5;  translate: 0 -30px; opacity: 0; }
+  45%  { scale: 1.1;  translate: 0 -6px;  opacity: 1; }
+  70%  { scale: 0.95; translate: 0 2px; }
+  100% { scale: 1;    translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dreams-wishes-game .wish3-reveal-art,
+  .dreams-wishes-game .wish3-butterfly,
+  .dreams-wishes-game .wish3-bird { animation: none; }
+}
+
+/* Dream clearing: each trunk tap makes the child's drawing clearer. The blur/opacity are inline
+   styles that used to snap; ease them so the picture "comes into focus" as the cloud lifts. */
+.dreams-wishes-game .dream-image {
+  transition: filter 0.7s ease, opacity 0.7s ease, box-shadow 0.9s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dreams-wishes-game .dream-image { transition: none; }
+}

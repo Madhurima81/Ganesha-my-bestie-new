@@ -376,6 +376,7 @@ const LANG_HEADING_STYLE = {
 function LangCard({ lang, isSelected, isSwappingOut, onToggle }) {
   return (
     <button
+      className={`mis-pick-card${isSelected ? ' is-picked' : ''}`}
       onClick={(event) => onToggle(lang, event)}
       disabled={false}
       style={{
@@ -427,6 +428,7 @@ const FEST_HEADING_STYLE = {
 function FestCard({ fest, isSelected, isSwappingOut, onToggle }) {
   return (
     <button
+      className={`mis-pick-card${isSelected ? ' is-picked' : ''}`}
       onClick={(event) => onToggle(fest, event)}
       disabled={false}
       style={{
@@ -2578,9 +2580,9 @@ const handleComplete = () => {
 
             <style>{`
               @keyframes housePop {
-                0% { transform: translate(-50%, -120%) scale(0); }
-                70% { transform: translate(-50%, -120%) scale(1.1); }
-                100% { transform: translate(-50%, -120%) scale(1); }
+                0% { transform: translate(-50%, -130%) scale(0); }
+                70% { transform: translate(-50%, -130%) scale(1.1); }
+                100% { transform: translate(-50%, -130%) scale(1); }
               }
             `}</style>
           </div>
