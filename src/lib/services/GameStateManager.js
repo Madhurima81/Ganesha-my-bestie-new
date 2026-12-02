@@ -462,7 +462,10 @@ clearReplaySession(zoneId, sceneId) {
   }
   
   if (import.meta.env.DEV) console.log('💾 SAVING GAME STATE:', { zoneId, sceneId, sceneState });
-  
+
+  // A completed save also leaves the permanent "finished once" mark (replays never clear it).
+  if (sceneState.completed === true) this.markCompletedOnce(zoneId, sceneId, sceneState.stars);
+
   const gameProgress = this.getGameProgress();
   // 🚫 OVERWRITE PROTECTION: Check if we're trying to overwrite a completed scene
 const existingScene = gameProgress.zones?.[zoneId]?.scenes?.[sceneId];
@@ -905,17 +908,66 @@ getCompletionHistory(profileId = null) {
     const saved = localStorage.getItem(`${this.activeProfileId}_gameProgress`);
     if (saved) {
       try {
-        return JSON.parse(saved);
+        return this.healFromCompletedOnce(JSON.parse(saved));
       } catch (e) {
         console.error('Error parsing game progress:', e);
         return this.initializeEmptyProgress();
       }
     }
-    
+
     // Initialize new game progress for this profile
     this.initializeProfileProgress(this.activeProfileId);
     const newProgress = localStorage.getItem(`${this.activeProfileId}_gameProgress`);
     return newProgress ? JSON.parse(newProgress) : this.initializeEmptyProgress();
+  }
+
+  // ---- "Finished once" mark (QA 2026-12-02) --------------------------------------------------
+  // A scene the child has finished stays finished, even while it is being replayed: the zone must stay
+  // Mastered and the next zone stays unlocked. The mark lives in its own key (`<profile>_completedOnce`,
+  // { "zone/scene": stars }) that replays never touch; resetScene / resetGame / deleteProfile clear it.
+  // getGameProgress() restores `completed` from it if a scene's own flag is missing or was cleared.
+  getCompletedOnce() {
+    if (!this.activeProfileId) return {};
+    try {
+      return JSON.parse(localStorage.getItem(`${this.activeProfileId}_completedOnce`) || '{}') || {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  markCompletedOnce(zoneId, sceneId, stars = 0) {
+    if (!this.activeProfileId || !zoneId || !sceneId) return;
+    const marks = this.getCompletedOnce();
+    const key = `${zoneId}/${sceneId}`;
+    marks[key] = Math.max(Number(marks[key]) || 0, Number(stars) || 0);
+    safeSetItem(`${this.activeProfileId}_completedOnce`, JSON.stringify(marks));
+  }
+
+  healFromCompletedOnce(progress) {
+    const marks = this.getCompletedOnce();
+    let changed = false;
+    Object.entries(marks).forEach(([key, stars]) => {
+      const [zoneId, sceneId] = key.split('/');
+      if (!progress?.zones) return;
+      if (!progress.zones[zoneId]) progress.zones[zoneId] = { unlocked: true, stars: 0, completed: false, scenes: {} };
+      if (!progress.zones[zoneId].scenes) progress.zones[zoneId].scenes = {};
+      const scene = progress.zones[zoneId].scenes[sceneId] || { stars: 0, symbols: {}, lastPlayed: null, unlocked: true };
+      if (!scene.completed) {
+        progress.zones[zoneId].scenes[sceneId] = {
+          ...scene,
+          completed: true,
+          stars: scene.stars || Number(stars) || 3,
+          unlocked: true,
+          completedAt: scene.completedAt || Date.now(),
+        };
+        changed = true;
+      }
+    });
+    if (changed) {
+      this.recalculateTotals(progress);
+      safeSetItem(`${this.activeProfileId}_gameProgress`, JSON.stringify(progress));
+    }
+    return progress;
   }
 
   // Check if current profile has saved progress
@@ -959,7 +1011,15 @@ getCompletionHistory(profileId = null) {
     
     const sceneKey = `${this.activeProfileId}_${zoneId}_${sceneId}_state`;
     localStorage.removeItem(sceneKey);
-    
+
+    // An explicit reset (not a replay) really un-finishes the scene: drop its "finished once" mark first,
+    // or getGameProgress() would just restore it.
+    const marks = this.getCompletedOnce();
+    if (marks[`${zoneId}/${sceneId}`] !== undefined) {
+      delete marks[`${zoneId}/${sceneId}`];
+      safeSetItem(`${this.activeProfileId}_completedOnce`, JSON.stringify(marks));
+    }
+
     // Update overall progress
     const progress = this.getGameProgress();
     if (progress.zones && progress.zones[zoneId] && progress.zones[zoneId].scenes && progress.zones[zoneId].scenes[sceneId]) {

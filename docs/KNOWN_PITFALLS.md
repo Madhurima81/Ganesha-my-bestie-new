@@ -644,6 +644,12 @@ Object.keys(localStorage).filter(k => k.includes('final-scene')).map(k => [k, JS
 - **Fix:** before arming, skip if `gameLineRef.current?.game` already matches; `recoverFirstLine` clears `gameLineRef` so the remounted game is checked afresh.
 - **Rules:** any watchdog armed in a parent effect must check whether its "done" signal already arrived from a child; never rely on the child reporting after the parent arms.
 
+## 72. A replay (or a lost save) un-finishes a scene: zone not Mastered, next zone stays locked
+- **Symptom (Modak, iPad QA 2026-12-02):** Modak finished once, replayed (left mid-replay), the other 3 scenes finished. Zone screen showed Modak "In progress" and no MASTERED; the map kept Shloka River locked. Only finishing Modak a second time fixed it.
+- **What was checked:** in the browser the scene's `completed` flag survives Play Again, the ZoneWelcome replay clear, navigation saves and the other scenes' completions (overwrite protection works), and ZoneWelcome counts a replayed finished scene as done (`completedBefore`) when the flag is true. The exact cause on the device was not reproduced: the flag was false there.
+- **Fix:** `GameStateManager` keeps a separate permanent mark `<profile>_completedOnce` ({ "zone/scene": stars }), written by the completion card (`SceneCompletionCelebration`) and by every `saveGameState(..., completed: true)`. `getGameProgress()` restores `completed` from it if the scene's own flag is missing/false (heal). Only `resetScene()` (explicit), `resetGame()` and `deleteProfile()` clear it.
+- **Rules:** anything that decides "scene done / zone done / next zone unlocked" must read through `getGameProgress` / `getSceneProgress`, never from a temp or replay session. A replay must never write `completed: false` to permanent progress.
+
 ## Before you call a scene "done"
 1. `npm run check:css` — no new clashes. 2. `vite build` passes. 3. The scene's checklist
 (`http://localhost:5173/?unlockall=1`) passes, including Replay and "Continue from the completion modal".

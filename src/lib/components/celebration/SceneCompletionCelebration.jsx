@@ -181,6 +181,10 @@ const SceneCompletionCelebration = ({
       }));
     } catch (e) {}
 
+    // The permanent "finished once" mark first, on its own: even if the save below is skipped or later
+    // cleared, a replay can never un-finish this scene (GameStateManager.getGameProgress heals from it).
+    try { GameStateManager.markCompletedOnce(resolvedZoneId, sceneId, completionData?.stars ?? 3); } catch (e) {}
+
     // Persist completion to permanent storage so it survives replay/refresh
     try {
       const saveData = {
