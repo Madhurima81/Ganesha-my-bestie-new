@@ -6114,3 +6114,92 @@
   min-width: clamp(120px, 18vw, 180px) !important;
   min-height: 60px !important;
 }
+
+
+/* ========================================================================================
+   LIFE PASS (QA 2026-12-02): deity arrival, person landing, all-four-placed cheer.
+   CSS only. Animates INNER elements (.deity-circle, .member-name-small) or the member wrapper
+   (which only had a plain pop-in), so the placed-deity flip transform and the press effect
+   (data-gmb-press, individual `scale` property) are untouched. All names prefixed ftree.
+   ======================================================================================== */
+
+/* 1. A deity appears in its circle: pop up past full size, dip, settle. */
+.placed-deity.just-placed-glow .deity-circle {
+  animation: ftreeDeityArrive 650ms cubic-bezier(.3, 1.4, .5, 1) both;
+  transform-origin: 50% 90%;
+}
+@keyframes ftreeDeityArrive {
+  0%   { opacity: .4; transform: scale(.5) translateY(10px); }
+  45%  { opacity: 1;  transform: scale(1.18) translateY(-10px); }
+  70%  {              transform: scale(.95) translateY(2px); }
+  100% { opacity: 1;  transform: scale(1) translateY(0); }
+}
+
+/* 3. All four met: the deities that were already there cheer one after another (a small wave), after the
+   last one has finished arriving. :has() = no empty circle left in the tree. The newest deity (still
+   .just-placed-glow) keeps its arrival instead. */
+.tree-and-circles-wrapper:not(:has(.empty-circle)) .placed-deity:not(.just-placed-glow) .deity-circle {
+  animation: ftreeDeityCheer 700ms cubic-bezier(.3, 1.4, .5, 1) 700ms backwards;
+  transform-origin: 50% 90%;
+}
+.tree-and-circles-wrapper:not(:has(.empty-circle)) .circle-spot-with-label:nth-child(2) .placed-deity:not(.just-placed-glow) .deity-circle { animation-delay: 840ms; }
+.tree-and-circles-wrapper:not(:has(.empty-circle)) .circle-spot-with-label:nth-child(3) .placed-deity:not(.just-placed-glow) .deity-circle { animation-delay: 980ms; }
+.tree-and-circles-wrapper:not(:has(.empty-circle)) .circle-spot-with-label:nth-child(4) .placed-deity:not(.just-placed-glow) .deity-circle { animation-delay: 1120ms; }
+@keyframes ftreeDeityCheer {
+  0%   { transform: scale(1) translateY(0); }
+  35%  { transform: scale(1.14) translateY(-12px); }
+  62%  { transform: scale(.97) translateY(2px); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+/* 2. A person lands in the child's tree: a real bounce (was a plain 80% -> 100% grow), then the name tag pops. */
+.tree-member-small {
+  animation: ftreeMemberLand 560ms cubic-bezier(.3, 1.4, .5, 1) both;
+}
+@keyframes ftreeMemberLand {
+  0%   { opacity: 0; transform: scale(.6) translateY(8px); }
+  40%  { opacity: 1; transform: scale(1.2) translateY(-10px); }
+  68%  {             transform: scale(.95) translateY(2px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+.member-name-small {
+  animation: ftreeNameTagPop 420ms cubic-bezier(.3, 1.4, .5, 1) 280ms backwards;
+}
+@keyframes ftreeNameTagPop {
+  0%   { opacity: 0; transform: translateY(2px) scale(.6); }
+  60%  { opacity: 1; transform: translateY(2px) scale(1.12); }
+  100% { opacity: 1; transform: translateY(2px) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .placed-deity.just-placed-glow .deity-circle,
+  .tree-and-circles-wrapper:not(:has(.empty-circle)) .placed-deity:not(.just-placed-glow) .deity-circle,
+  .tree-member-small,
+  .member-name-small { animation: none; }
+}
+/* Side-by-side comparison: after the two cards slide in, the people pop in one after another, Ganesha's side
+   and the child's tree (the cards had only the slide-in; the people just sat there). Uses the separate `scale`
+   property, so the members' own positioning transforms are untouched. Prefixed ftree. */
+.side-by-side-screen .ganesha-comparison-icon,
+.side-by-side-screen .reveal-member {
+  animation: ftreeCompareMemberPop 520ms cubic-bezier(.3, 1.4, .5, 1) 700ms backwards;
+}
+.side-by-side-screen .ganesha-comparison-icon:nth-child(3) { animation-delay: 820ms; }
+.side-by-side-screen .ganesha-comparison-icon:nth-child(4) { animation-delay: 940ms; }
+.side-by-side-screen .ganesha-comparison-icon:nth-child(5) { animation-delay: 1060ms; }
+.side-by-side-screen .reveal-row-2 .reveal-member { animation-delay: 860ms; }
+.side-by-side-screen .reveal-row-3 .reveal-member { animation-delay: 1020ms; }
+.side-by-side-screen .reveal-row .reveal-member:nth-child(2) { animation-delay: calc(var(--ftree-row-delay, 700ms) + 110ms); }
+.side-by-side-screen .reveal-row .reveal-member:nth-child(3) { animation-delay: calc(var(--ftree-row-delay, 700ms) + 220ms); }
+.side-by-side-screen .reveal-row-1 { --ftree-row-delay: 700ms; }
+.side-by-side-screen .reveal-row-2 { --ftree-row-delay: 860ms; }
+.side-by-side-screen .reveal-row-3 { --ftree-row-delay: 1020ms; }
+@keyframes ftreeCompareMemberPop {
+  0%   { scale: .5; opacity: 0; }
+  55%  { scale: 1.15; opacity: 1; }
+  100% { scale: 1; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .side-by-side-screen .ganesha-comparison-icon,
+  .side-by-side-screen .reveal-member { animation: none; }
+}

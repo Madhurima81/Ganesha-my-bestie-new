@@ -326,8 +326,11 @@ const FavoriteFoodGameContent = ({ sceneState, sceneActions, isReload, onComplet
   const GANESHA_FOOD_CORRECT_ADVANCE_DELAY_MS = 3600 + PHASE_VO_BUFFER_MS;
   const GANESHA_FRIEND_CORRECT_ADVANCE_DELAY_MS = 3800 + PHASE_VO_BUFFER_MS;
   const FRIEND_CELEBRATION_ADVANCE_DELAY_MS = 600;
-  const CHILD_SELECTION_ADVANCE_DELAY_MS = 3800 + PHASE_VO_BUFFER_MS + CHILD_VO_FINISH_BUFFER_MS;
-  const CHILD_FRIEND_ADVANCE_DELAY_MS = 3800 + PHASE_VO_BUFFER_MS + CHILD_VO_FINISH_BUFFER_MS;
+  // Shortened (QA 2026-12-02, was 6000ms for every pick): the child's success lines are 1-2 words
+  // ("Yummy!", "Nice choice!") that start at DISCOVERY_CENTER_REACH_MS, so ~3.6s is enough for the option name
+  // + line to finish. The friend's name line is longer, so it keeps a little more.
+  const CHILD_SELECTION_ADVANCE_DELAY_MS = 2600 + PHASE_VO_BUFFER_MS;
+  const CHILD_FRIEND_ADVANCE_DELAY_MS = 3200 + PHASE_VO_BUFFER_MS;
 
   const { isAudioOn, toggleAudio } = useAudioPreference();
 
