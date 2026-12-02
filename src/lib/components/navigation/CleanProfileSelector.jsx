@@ -304,6 +304,9 @@ const CleanProfileSelector = ({
           <p className="handoff-body">
             Add GMB to your Home Screen so it&rsquo;s easy to come back.
           </p>
+          <p className="handoff-body" style={{ fontSize: '0.85em', opacity: 0.8 }}>
+            Not now? You can add it later in the Parent Dashboard: Settings &rarr; Install GMB.
+          </p>
           <PrimaryBtn
             label="Show me how"
             onClick={async () => {

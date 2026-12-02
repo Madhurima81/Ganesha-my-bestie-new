@@ -4,6 +4,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { ViteImageOptimizer } from 'vite-plugin-image-optimizer'
 import fs from 'fs'
 import path from 'path'
+import { execSync } from 'child_process'
 import annotationsPlugin from './src/dev/viteAnnotationsPlugin.js'
 import liveAssetsPlugin from './src/lib/offline/liveAssetsPlugin.js'
 
@@ -42,8 +43,23 @@ function caseSensitivePlugin() {
   };
 }
 
+// Which build is this? Shown in the Parent Dashboard so a tester can see at a glance what an iPad is really
+// running (a stale stored copy was suspected 2026-12-02). Netlify sets COMMIT_REF; locally we ask git.
+function buildVersion() {
+  let sha = (process.env.COMMIT_REF || '').slice(0, 8);
+  if (!sha) {
+    try { sha = execSync('git rev-parse --short=8 HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { sha = 'local'; }
+  }
+  return { sha, builtAt: new Date().toISOString() };
+}
+const BUILD = buildVersion();
+
 // https://vitejs.dev/config/
 export default defineConfig(({ command }) => ({
+  define: {
+    __GMB_VERSION__: JSON.stringify(BUILD.sha),
+    __GMB_BUILT_AT__: JSON.stringify(BUILD.builtAt),
+  },
   plugins: [
     caseSensitivePlugin(),
     annotationsPlugin(),

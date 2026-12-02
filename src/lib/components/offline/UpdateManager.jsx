@@ -3,6 +3,11 @@ import { useState, useEffect } from 'react';
 import ChunkErrorBoundary, { RefreshCard } from './ChunkErrorBoundary';
 import { VIEW_EVENT, CHUNK_FAILED_EVENT, isSafeView } from './updateGuard';
 
+// First screens only: nothing has started yet, so reloading loses nothing.
+const AUTO_RELOAD_VIEWS = new Set(['loading', 'landing', 'main-welcome', 'profile-welcome']);
+const AUTO_RELOAD_KEY = 'gmb_update_auto_reload_ts';
+const AUTO_RELOAD_GUARD_MS = 10 * 60 * 1000;
+
 const UpdatePrompt = ({ onUpdate }) => (
   <div
     style={{
@@ -109,6 +114,21 @@ export const UpdateManager = ({ children }) => {
       if (registration) registration.removeEventListener('updatefound', onUpdateFound);
     };
   }, []);
+
+  // A device that holds an OLD stored copy (e.g. an iPad that has opened this address for weeks) used to wait for
+  // someone to tap Refresh, and could keep running the old app, including old iPad voice bugs. On the very first
+  // screens (nothing started, nothing to lose) a pending update now refreshes itself ONCE. A stamp in
+  // sessionStorage stops a loop: if the update is still pending after that reload, the normal banner shows.
+  // Anywhere else (map, scenes...) nothing changes: banner on safe views, never mid-scene.
+  useEffect(() => {
+    if (!updatePending || !AUTO_RELOAD_VIEWS.has(view)) return;
+    try {
+      const last = Number(sessionStorage.getItem(AUTO_RELOAD_KEY) || 0);
+      if (last > 0 && Date.now() - last < AUTO_RELOAD_GUARD_MS) return;
+      sessionStorage.setItem(AUTO_RELOAD_KEY, String(Date.now()));
+    } catch { return; /* storage blocked: stay with the banner */ }
+    window.location.reload();
+  }, [updatePending, view]);
 
   return (
     <>

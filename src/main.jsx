@@ -4,6 +4,9 @@ import App from './App.jsx'
 import { UpdateManager } from './lib/components/offline/UpdateManager.jsx'
 import { installChunkErrorHandlers } from './lib/components/offline/updateGuard.js'
 import { recorderWanted } from './lib/offline/assetRecorderCore'
+import { APP_VERSION, APP_BUILT_AT } from './lib/utils/appVersion'
+// Type `__gmbBuild` in a browser console to see which build is running.
+if (typeof window !== 'undefined') window.__gmbBuild = { version: APP_VERSION, builtAt: APP_BUILT_AT }
 
 // AppV1/V2/V3 removed — dead code whose static imports pulled old scene
 // versions (and NewModakSceneV7) into the main bundle.

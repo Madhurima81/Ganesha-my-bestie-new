@@ -21,6 +21,7 @@ import ExplorerManager from './ExplorerManager'
 import { cloudSync } from '../../services/CloudSync'
 import SignInScreen from '../onboarding/SignInScreen'
 import { isCloudSyncAvailable } from '../../services/supabase'
+import { appVersionLabel } from '../../utils/appVersion'
 
 const SOUND_PREF_KEYS = {
   ambience: 'gmb_parent_sound_ambience',
@@ -446,6 +447,13 @@ export default function ParentDashboard({ onBack, onOpenChildProfile, initialUnl
               <button type="button" className="pd-legal-link" onClick={() => setShowPrivacyPolicy(true)}>Privacy policy</button>
               {' and '}
               <button type="button" className="pd-legal-link" onClick={() => setShowLegal('copyright')}>Copyright</button>
+            </p>
+            {/* Which build this device is really running (helps when a device holds an old stored copy). */}
+            <p style={{
+              fontFamily: 'Nunito, sans-serif', fontSize: '0.75rem',
+              color: '#8B8B8B', textAlign: 'center', margin: '0 0 1.2rem',
+            }}>
+              {appVersionLabel()}
             </p>
           </div>
         )}

@@ -56,6 +56,7 @@ Done 2026-12-01 (code, not yet deployed-tested):
 | 4 | `RESEND_API_KEY` in Netlify | Madhurima | ✅ Decided 2026-12-01: **keep** for later email use. Not a privacy issue — it shares no data by itself and no live code uses it (continuation email deleted, feedback email unscheduled and needs Supabase). Any future email feature needs its own notice/opt-in/unsubscribe check first |
 | 5 | Real iPad + phone test (install, QR, voice, 13 scenes, Play Again, delete) | Madhurima | ☐ Open — `docs/LAUNCH_TEST_SHEET.md` |
 | 6 | Lawyer review of the local-only version (privacy policy + India children's-app requirements) | Madhurima | ☐ Open |
+| 1b | **Pick the final public address (buy the GMB domain) BEFORE real families play** | Madhurima | ☐ Open — GMB is local-only: a child's profile and progress live on the device under ONE web address, so families who start on `…netlify.app` and later move to your own domain lose their saved progress. Landing "Start Free", the QR code and the share link all use whichever address the parent opened, so share only the production/final address, never the staging one. Same domain gives the privacy email (item 1) |
 | 7 | Final production check: the tested and reviewed version is what goes live, cloud sync disabled (`VITE_CLOUD_SYNC_ENABLED` not set in production) | Madhurima + dev | ☐ Open — last step, after merging `staging` → `prod` |
 
 Parent accounts and cloud sync are later work (Track 2), not part of these seven.
