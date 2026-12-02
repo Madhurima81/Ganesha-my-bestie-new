@@ -270,7 +270,10 @@ const CleanProfileSelector = ({
   // Skips straight to 'handoff' when there's nothing to install.
   if (transitionStage === 'allset') {
     const guide = getInstallGuide();
-    const wantInstall = allSetPhase === 'install' && pwaInstallManager.shouldShowAnyNudge();
+    // A parent who already chose "Continue here instead" (iPhone/iPad "Add to Home Screen first") is not asked again.
+    let installDeclined = false;
+    try { installDeclined = sessionStorage.getItem('gmb_install_declined') === '1'; } catch { /* ignore */ }
+    const wantInstall = allSetPhase === 'install' && !installDeclined && pwaInstallManager.shouldShowAnyNudge();
 
     if (wantInstall && showInstallSteps) {
       return renderHandoffCard(
@@ -320,7 +323,9 @@ const CleanProfileSelector = ({
             className="back-btn"
             onClick={() => {
               pwaInstallManager.recordDismissal();
-              goToPrepare();
+              // "Maybe later" ends the extra asks: no second "Getting Ganesha ready" screen with its own Skip.
+              // The quiet background download (OfflineReadyManager) still runs on the calm screens after setup.
+              goToHandoff();
             }}
           >
             Maybe later
@@ -331,7 +336,8 @@ const CleanProfileSelector = ({
     }
 
     // Nothing to install (or install step finished): the visible download step, unless already at the hand-off.
-    if (allSetPhase !== 'handoff') {
+    // Not shown to a parent who declined the install (see above) — the background download covers them.
+    if (allSetPhase !== 'handoff' && !installDeclined) {
       return renderHandoffCard(
         <OfflinePrepareStep onFinish={goToHandoff} />,
         'allset-screen'

@@ -26,7 +26,15 @@ const InstallFirstStep = ({ onContinue }) => {
         </li>
       </ul>
 
-      <button type="button" className="onb-link" onClick={onContinue}>
+      <button
+        type="button"
+        className="onb-link"
+        onClick={() => {
+          // A "no" counts once: don't ask again at the end of setup (CleanProfileSelector reads this).
+          try { sessionStorage.setItem('gmb_install_declined', '1'); } catch { /* ignore */ }
+          onContinue();
+        }}
+      >
         Continue here instead
       </button>
     </OnboardingCard>
