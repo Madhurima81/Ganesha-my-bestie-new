@@ -1459,6 +1459,7 @@ export default function FlowerJourneyGame2({
           <button
             type="button"
             className={`fjg2-bush ${bushSpringing ? 'fjg2-bush--springing' : ''} ${bushOpenState ? 'fjg2-bush--open' : ''} ${isBushPhase && bushIntroDone && effectiveHintLevel >= 1 ? 'fjg2-bush--hint-l1' : ''} ${isBushPhase && bushIntroDone && effectiveHintLevel >= 3 ? 'fjg2-bush--hint-l3' : ''}`}
+            data-gmb-swipe=""
             onPointerDown={isBushPhase ? handleBushPointerDown : undefined}
             onPointerUp={isBushPhase ? handleBushPointerUp : undefined}
             onPointerCancel={() => { bushSwipeStartRef.current = null; }}
@@ -1507,6 +1508,7 @@ export default function FlowerJourneyGame2({
             type="button"
             className={`fjg2-branch ${isBranchPhase && branchIntroDone && !branchComplete && effectiveHintLevel >= 1 ? 'fjg2-branch--hint-l1' : ''}`}
             style={{ '--pull': branchComplete ? 1 : branchPull, '--layout-scale': (LAYOUT.branch.s || 100) / 100, left: `${LAYOUT.branch.l}%`, top: `${LAYOUT.branch.t}%` }}
+            data-gmb-drag=""
             onPointerDown={isBranchPhase ? handleBranchPointerDown : undefined}
             onPointerMove={isBranchPhase ? handleBranchPointerMove : undefined}
             onPointerUp={isBranchPhase ? handleBranchPointerEnd : undefined}
@@ -1618,6 +1620,7 @@ export default function FlowerJourneyGame2({
                 className={`fjg2-marsh-mooshika ${marshExiting ? 'fjg2-marsh-mooshika--exiting' : ''} ${marshWobble ? 'fjg2-marsh-mooshika--wobble' : ''} ${marshSlip ? 'fjg2-marsh-mooshika--slip' : ''} ${marshIntroDone && effectiveHintLevel === 1 ? 'fjg2-marsh-mooshika--hint-l1' : ''}`}
                 style={{ left: `${position.x}%`, top: `${position.y}%` }}
                 disabled={false}
+                data-gmb-drag=""
                 onPointerDown={handleMarshPointerDown}
                 onPointerMove={handleMarshPointerMove}
                 onPointerUp={handleMarshPointerEnd}

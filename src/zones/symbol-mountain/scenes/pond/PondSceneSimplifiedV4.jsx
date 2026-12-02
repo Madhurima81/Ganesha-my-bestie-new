@@ -2051,6 +2051,8 @@ const PondSceneContent = ({
                   role="button"
                   aria-label="Press and hold zone for the heavy rock"
                   className="pond-rock-hit-zone"
+                  data-gmb-hold=""
+                  data-gmb-feel-target=".pond-strength-rock-wrap"
                   onPointerDown={layoutOpen ? (e) => startMainDrag('rockHit', e) : handleRockHoldStart}
                   onPointerUp={layoutOpen ? undefined : handleRockHoldEnd}
                   onPointerLeave={layoutOpen ? undefined : handleRockHoldEnd}
@@ -2260,6 +2262,7 @@ const PondSceneContent = ({
                   role="button"
                   aria-label="Gently move the flowers aside"
                   className="pond-trunk-reeds"
+                  data-gmb-swipe=""
                   onPointerDown={layoutOpen ? (e) => startMainDrag('flowers', e) : handleReedsPointerDown}
                   onPointerMove={layoutOpen ? undefined : handleReedsPointerMove}
                   onPointerUp={layoutOpen ? undefined : handleReedsPointerUp}
@@ -2475,6 +2478,8 @@ const PondSceneContent = ({
                   onPointerLeave={layoutOpen ? undefined : handleLotusHoldEnd}
                   onPointerCancel={layoutOpen ? undefined : handleLotusHoldEnd}
                   className="pond-lotus-hold-target"
+                  data-gmb-hold=""
+                  data-gmb-feel-target=".pond-trunk-lotus"
                   style={{ cursor: layoutOpen ? 'move' : (sceneState.phase === PHASES.LOTUS_ACTIVE && !sceneState.lotusBloomed ? 'pointer' : 'default'), pointerEvents: layoutOpen ? 'none' : undefined }}
                 />
               </div>

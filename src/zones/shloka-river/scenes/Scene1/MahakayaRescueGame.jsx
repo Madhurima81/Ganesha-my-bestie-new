@@ -909,6 +909,7 @@ export default function MahakayaRescueGame({
         // top and swallows taps meant for the actual current log underneath.
         pointerEvents: options.hidden ? 'none' : (options.interactive ? 'auto' : 'none'),
       })}
+      data-gmb-drag={!debugMode && options.interactive ? '' : undefined}
       onPointerDown={(e) => {
         if (debugMode) { startDebugDrag(e, key); return; }
         if (options.interactive) onLogPointerDown(e);

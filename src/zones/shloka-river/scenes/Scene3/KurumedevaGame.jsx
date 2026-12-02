@@ -1665,6 +1665,7 @@ export default function KurumedevaGame({
                 top: `${helpTokenPos.t}%`,
               }}
               aria-label={`Ask ${currentFriend.label} for help`}
+              data-gmb-drag=""
               onPointerDown={handleHelpPointerDown}
               onPointerMove={handleHelpPointerMove}
               onPointerUp={handleHelpPointerUp}

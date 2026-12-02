@@ -1752,6 +1752,7 @@ const NewModakSceneMVPContent = ({
                             type="button"
                             className={`modak-game-mushika-search ${sceneState.phase === PHASES.CALM_REVEAL ? 'walking' : 'darting'} ${sceneState.mushikaHolding ? 'holding' : ''} ${idleHintLevel === 1 ? 'modak-game-mushika-search--hint-l1' : ''} ${idleHintLevel === 2 ? 'modak-game-mushika-search--hint-l2' : ''}`}
                             style={sceneState.mooshikaPosition || { top: CALM_DISTRACTIONS[0].top, left: CALM_DISTRACTIONS[0].left }}
+                            data-gmb-hold=""
                             onPointerDown={handleMushikaHoldStart}
                             onPointerMove={handleMushikaHoldMove}
                             onPointerUp={handleMushikaHoldEnd}

@@ -1619,6 +1619,7 @@ sceneActions.updateState({ gamePhase: 'transition' });
  <div
  className={`placed-deity ${sceneState.justPlacedId === member.id? 'just-placed-glow': ''}`}
  style={{ pointerEvents: 'auto', borderRadius: '50%', ...HIT_ZONE_OVERLAY }}
+ data-gmb-press=""
  onClick={() => handleClickCircle(member.id)}
  >
  <div className="deity-front">
@@ -1760,6 +1761,7 @@ sceneActions.updateState({ gamePhase: 'transition' });
  <div key={idx} className="tree-member-small">
  <div
  className={`member-avatar-small ${isSelected? 'selected-mode': ''}`}
+ data-gmb-press=""
  style={{ background: member.color, position: 'relative', cursor: 'pointer', overflow: 'hidden', ...(SHOW_HIT_ZONES ? { outline: '3px dashed #E91E63' } : null) }}
  onClick={(e) => {
  e.stopPropagation();

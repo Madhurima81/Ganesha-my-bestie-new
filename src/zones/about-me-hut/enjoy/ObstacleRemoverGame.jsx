@@ -1907,6 +1907,7 @@ const DreamsWishesGameContent = ({ sceneState, sceneActions, isReload, onComplet
                   }}
                 >
                   <div
+                    data-gmb-press=""
                     onClick={() => handleBubbleTap(bubble)}
                     className="bubble"
                     style={{
@@ -2070,6 +2071,8 @@ const DreamsWishesGameContent = ({ sceneState, sceneActions, isReload, onComplet
                   box as the revealed image, the hotspot is the art's visible bounds inside it. */}
               <div className="wish3-reveal wish3-reveal--flower" style={{ position: 'absolute', left: '8%', bottom: '15%', width: '190px', height: '190px', pointerEvents: 'none', zIndex: 10 }}>
               <div
+                data-gmb-press=""
+                data-gmb-feel-target=".wish3-reveal--flower"
                 onClick={() => handleParkTap(0)}
                 className="wish3-hotspot"
                 style={{
@@ -2099,6 +2102,8 @@ const DreamsWishesGameContent = ({ sceneState, sceneActions, isReload, onComplet
               {/* Hotspot 1: Center - Bush + Butterfly reveal */}
               <div className="wish3-reveal wish3-reveal--bush" style={{ position: 'absolute', left: '48%', transform: 'translateX(-50%)', bottom: '12%', width: '210px', height: '210px', pointerEvents: 'none', zIndex: 10 }}>
               <div
+                data-gmb-press=""
+                data-gmb-feel-target=".wish3-reveal--bush"
                 onClick={() => handleParkTap(1)}
                 className="wish3-hotspot"
                 style={{
@@ -2136,6 +2141,8 @@ const DreamsWishesGameContent = ({ sceneState, sceneActions, isReload, onComplet
               {/* Hotspot 2: Right - Tree + Bird reveal */}
               <div className="wish3-reveal wish3-reveal--tree" style={{ position: 'absolute', right: '5%', bottom: '5%', width: '300px', height: '300px', pointerEvents: 'none', zIndex: 10 }}>
               <div
+                data-gmb-press=""
+                data-gmb-feel-target=".wish3-reveal--tree"
                 onClick={() => handleParkTap(2)}
                 className="wish3-hotspot"
                 style={{
@@ -2287,6 +2294,7 @@ const DreamsWishesGameContent = ({ sceneState, sceneActions, isReload, onComplet
             </div>
             <div
               className={`ganesha-helper ${sceneState.trunkTaps > 0 ? 'ganesha-blowing' : ''} ${childIdleLevel >= 2 ? 'dream-trunk-hint-final' : ''}`}
+              data-gmb-press=""
               onClick={handleTrunkTap}
             >
               <img src={ganeshaReaction === 'happy' ? GANESHA_POSES.happy : GANESHA_POSES.idle} alt="Ganesha" className="ganesha-trunk bounce-gentle" />

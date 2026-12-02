@@ -245,6 +245,7 @@ const FreeDraggableItem = ({
         touchAction: 'none', // This prevents browser default touch behaviors
         ...style,
       }}
+      data-gmb-drag={disabled ? undefined : ''}
       onMouseDown={handleMouseDown}
       onTouchStart={handleTouchStart}
       {...props}

@@ -5,6 +5,7 @@ import { UpdateManager } from './lib/components/offline/UpdateManager.jsx'
 import { installChunkErrorHandlers } from './lib/components/offline/updateGuard.js'
 import { recorderWanted } from './lib/offline/assetRecorderCore'
 import { APP_VERSION, APP_BUILT_AT } from './lib/utils/appVersion'
+import { installPressFeel } from './lib/utils/pressFeel'
 // Type `__gmbBuild` in a browser console to see which build is running.
 if (typeof window !== 'undefined') window.__gmbBuild = { version: APP_VERSION, builtAt: APP_BUILT_AT }
 
@@ -42,6 +43,7 @@ import './lib/services/PwaInstallManager'
 // sound toggle on the very first screen, so it can't be deferred.
 initAudioService();      // Preload Howler SFX instances
 installAudioUnlock() // unlock the shared voice players inside the first tap (iPad/iOS only lets unlocked players start later)
+installPressFeel() // tap squish + drag lift for iPad (no vibration there); see src/lib/utils/pressFeel.js
 primeVoClips() // reads /audio/vo-manifest.json once; no manifest = no recorded clips = nothing changes
 
 // Sentry/PostHog/Supabase (~310KB gzip combined) were previously initialised

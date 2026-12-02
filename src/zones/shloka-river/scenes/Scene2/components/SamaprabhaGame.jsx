@@ -2,6 +2,7 @@ import PoseImage, { preparePose, usePreloadPoses } from '../../../../../lib/comp
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import SyllableHighlight from '../../../shared/SyllableHighlight';
 import GestureDemo from '../../../../../lib/components/feedback/GestureDemo';
+import { holdWhile } from '../../../../../lib/utils/pressFeel';
 import useRepeatedHintCycle from '../../../../../lib/hooks/useRepeatedHintCycle';
 import useWarmSanskritAudio from '../../../../../lib/hooks/useWarmSanskritAudio';
 import usePausableTimers from '../../../../../lib/hooks/usePausableTimers';
@@ -609,6 +610,14 @@ export default function SamaprabhaGame({
       y: Math.max(5, Math.min(95, ((event.clientY - rect.top) / rect.height) * 100)),
     };
   }, []);
+
+  // Pressing feel: while the child holds a clue, the shadow they are pressing sinks in, throbs softly and
+  // glows (the stage gets the touch, so the shared data-gmb-hold marker can't be used). pressFeel.js.
+  useEffect(() => {
+    if (!isHoldingClue) return undefined;
+    const target = stageRef.current?.querySelector('.sama-hold-target.is-current');
+    return holdWhile(target);
+  }, [isHoldingClue, lit]);
 
   const handlePointerDown = useCallback((event) => {
     if (isPaused || phase !== 'play') return;

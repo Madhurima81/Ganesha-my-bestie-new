@@ -776,6 +776,7 @@ export default function GarlandGame3({ isActive = true, isPaused = false, isAudi
               <button
                 type="button"
                 className={`g3g-completed-garland ${effectiveGarlandHintLevel === 1 ? 'g3g-hint-nudge' : ''}`}
+                data-gmb-drag=""
                 onPointerDown={startGarlandDrag}
                 onPointerMove={moveGarland}
                 onPointerUp={endGarlandDrag}

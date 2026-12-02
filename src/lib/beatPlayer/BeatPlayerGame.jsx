@@ -1695,6 +1695,7 @@ const BeatPlayerGame = forwardRef(function BeatPlayerGame({
             // image-save callout) mid-gesture and swallows the pointerup —
             // block it so the hold never gets hijacked.
             onContextMenu={(e) => e.preventDefault()}
+            data-gmb-drag={!layoutDebug && isDragKey && interactive ? '' : undefined}
             onPointerDown={layoutDebug
               ? (e) => startDebugItemDrag(e, debugKey, item)
               : (isDragKey ? (e) => { silenceActiveVo(); onPointerDown(e, item.gameKey); startHold(item.gameKey); } : undefined)}

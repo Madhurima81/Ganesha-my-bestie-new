@@ -2,6 +2,7 @@ import PoseImage, { usePreloadPoses } from '../../../../lib/components/animation
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import SyllableHighlight from '../../shared/SyllableHighlight';
 import GestureDemo from '../../../../lib/components/feedback/GestureDemo';
+import { liftWhile } from '../../../../lib/utils/pressFeel';
 import useRepeatedHintCycle from '../../../../lib/hooks/useRepeatedHintCycle';
 import useWarmSanskritAudio from '../../../../lib/hooks/useWarmSanskritAudio';
 import usePausableTimers from '../../../../lib/hooks/usePausableTimers';
@@ -837,6 +838,14 @@ export default function VakratundaRescueGame({
     obstacles, onMicroWin, playSfx, setFrog, setLit, triggerBlock,
   ]);
 
+  // Pick-up feel for the frog while the child drags it (the stage gets the touch, so the shared
+  // data-gmb-drag marker can't be used here). See src/lib/utils/pressFeel.js.
+  const frogFxRef = useRef(null);
+  useEffect(() => {
+    if (!isDragging) return undefined;
+    return liftWhile(frogFxRef.current);
+  }, [isDragging]);
+
   const beginDrag = useCallback((event) => {
     if (isPaused || showDebugPanel) return;
     if (phase !== 'trace') return;
@@ -1197,7 +1206,8 @@ export default function VakratundaRescueGame({
       ))}
 
       <div
-        className={`vak-layer vak-start-frog ${phase === 'reunion' ? 'is-reunion' : ''} ${phase === 'reunion' && familyBounce ? 'is-bouncing' : ''} ${isPlaying && !isDragging ? 'is-waiting' : ''} ${blockPulse ? 'is-shaking' : ''} ${frogSnapping ? 'is-snapping' : ''} ${startDragHintLevel === 1 ? 'is-start-hint' : ''} ${startDragHintLevel === 2 ? 'is-start-hint-strong' : ''} ${startDragHintLevel >= 3 ? 'is-start-hint-final' : ''} ${showDebugPanel ? 'is-debug-draggable' : ''}`}
+        ref={frogFxRef}
+        className={`vak-layer vak-start-frog${phase === 'reunion' ? 'is-reunion' : ''} ${phase === 'reunion' && familyBounce ? 'is-bouncing' : ''} ${isPlaying && !isDragging ? 'is-waiting' : ''} ${blockPulse ? 'is-shaking' : ''} ${frogSnapping ? 'is-snapping' : ''} ${startDragHintLevel === 1 ? 'is-start-hint' : ''} ${startDragHintLevel === 2 ? 'is-start-hint-strong' : ''} ${startDragHintLevel >= 3 ? 'is-start-hint-final' : ''} ${showDebugPanel ? 'is-debug-draggable' : ''}`}
         style={{ left: `${frogRenderPos.x}%`, top: `${frogRenderPos.y}%`, width: `${frogWidth}%`, zIndex: 14 }}
         onPointerDown={(event) => startDebugDrag(event, { type: 'frogStart' })}
         onPointerMove={continueDebugDrag}

@@ -1180,6 +1180,7 @@ export default function NirvighnamGame({
             scale: stone.flip ? '-1 1' : '1 1',
             '--hold-progress': rockProgress,
           }}
+          data-gmb-hold=""
           onPointerDown={startRockHold}
           onPointerUp={cancelRockHold}
           onPointerCancel={cancelRockHold}
@@ -1246,6 +1247,7 @@ export default function NirvighnamGame({
             zIndex: branchDragActive ? 30 : 12,
             scale: branch.flip ? '-1 1' : '1 1',
           }}
+          data-gmb-drag=""
           onPointerDown={handleBranchPointerDown}
         >
           <img src={branchImg} alt="branch blocking the river" draggable={false} />
@@ -1260,6 +1262,7 @@ export default function NirvighnamGame({
             zIndex: 11,
             scale: reeds.flip ? '-1 1' : '1 1',
           }}
+          data-gmb-swipe=""
           onPointerDown={handleReedPointerDown}
         >
           <PoseImage

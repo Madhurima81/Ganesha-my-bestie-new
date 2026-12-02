@@ -1155,6 +1155,7 @@ const EarsSoundMatchGame = ({
           <div
             key={zone.id}
             className={`ears-source${revealAnim} ${locked ? 'locked' : 'ready'} ${isPlaying ? 'playing' : ''} ${isWrong ? 'wrong' : ''} ${isHinted ? 'hinted' : ''} ${isCorrect ? 'correct' : ''} ${isComplete ? 'ears-source--done' : ''} ${debugMode && selectedDebugKey === zone.layoutKey ? 'is-debug-selected' : ''}`}
+            data-ears-source={zone.id}
             style={{ ...styleFromLayout(layout[zone.layoutKey]), '--source-index': index + 1 }}
             onPointerDown={(e) => debugMode && startDebugDrag(e, zone.layoutKey)}
             aria-hidden="true"
@@ -1179,6 +1180,7 @@ const EarsSoundMatchGame = ({
             type="button"
             className={`ears-source-hitbox ${locked ? 'locked' : 'ready'} ${isPlaying ? 'playing' : ''} ${isWrong ? 'wrong' : ''} ${isHinted ? 'hinted' : ''} ${isCorrect ? 'correct' : ''} ${isComplete ? 'resolving' : ''} ${debugMode && selectedDebugKey === zone.hitLayoutKey ? 'is-debug-selected' : ''}`}
             style={styleFromLayout(layout[zone.hitLayoutKey])}
+            data-gmb-feel-target={`[data-ears-source="${zone.id}"]`}
             onClick={(e) => handleSourceTap(zone.id, e)}
             onPointerDown={(e) => debugMode && startDebugDrag(e, zone.hitLayoutKey)}
             disabled={!debugMode && locked}
