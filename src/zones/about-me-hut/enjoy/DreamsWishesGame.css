@@ -2890,3 +2890,41 @@ font-weight: 700;
   align-items: stretch;
   justify-content: stretch;
 }
+
+/* Wish 1: when the six faces turn happy they hop in a quick wave (QA 2026-12-02).
+   Uses individual scale/translate so the inline orbit transform is untouched.
+   Starts when the happy Earth gets its glow class (same render as the 😊 swap). */
+.dreams-wishes-game .wish-interactive-container:has(.earth-image.happy.complete-glow-pulse) .wish1-face-orbit .face-emoji {
+  animation: dreamWish1FaceHop 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+.dreams-wishes-game .wish1-face-orbit .face-emoji:nth-child(2) { animation-delay: 0.08s; }
+.dreams-wishes-game .wish1-face-orbit .face-emoji:nth-child(3) { animation-delay: 0.16s; }
+.dreams-wishes-game .wish1-face-orbit .face-emoji:nth-child(4) { animation-delay: 0.24s; }
+.dreams-wishes-game .wish1-face-orbit .face-emoji:nth-child(5) { animation-delay: 0.32s; }
+.dreams-wishes-game .wish1-face-orbit .face-emoji:nth-child(6) { animation-delay: 0.40s; }
+
+@keyframes dreamWish1FaceHop {
+  0%   { scale: 1;    translate: 0 0; }
+  35%  { scale: 1.35; translate: 0 -14px; }
+  65%  { scale: 0.92; translate: 0 2px; }
+  100% { scale: 1;    translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dreams-wishes-game .wish-interactive-container:has(.earth-image.happy.complete-glow-pulse) .wish1-face-orbit .face-emoji { animation: none; }
+}
+
+/* Wish 1: picks 1 and 2 give the Earth a small happy bounce. The single-sparkle layer only exists
+   right after a kind pick, so the animation starts with it. Uses `scale`, not `transform`. */
+.dreams-wishes-game .wish1-earth:has(> div[style*="z-index: 40"]) {
+  animation: dreamWish1EarthBounce 0.55s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes dreamWish1EarthBounce {
+  0%   { scale: 1; }
+  40%  { scale: 1.08; }
+  70%  { scale: 0.98; }
+  100% { scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dreams-wishes-game .wish1-earth:has(> div[style*="z-index: 40"]) { animation: none; }
+}
