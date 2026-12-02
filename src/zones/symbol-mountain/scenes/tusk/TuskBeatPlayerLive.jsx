@@ -11,7 +11,8 @@ import monkeyIdle from './assets/images-opt/tusk-margin35/monkey-blink.webp';
 import cowIdle from './assets/images-opt/tusk-margin35/cow-blink.webp';
 import elephantIdle from './assets/images-opt/tusk-margin35/elephant-blink.webp';
 import peacockIdle from './assets/images-opt/tusk-margin35/peacock-blink.webp';
-import bunnyHelping from './assets/images-opt/margin35/success-gifs/bunny_helping-anim.webp';
+import bunnyHelping from './assets/images-opt/margin35/success-gifs/bunny_helping-anim.webp'; // happy: only once the nest is complete
+import bunnyBlink from './assets/images-opt/tusk-margin35/bunny-blink.webp'; // calm blink (2.5 s rest) while the nest is being built
 import bgImg from './assets/images/tusk-giving/symbol_mountain_3_bg.webp';
 
 // Nest-rebuild items — the four imperfect-but-useful things each animal
@@ -34,6 +35,7 @@ const ASSET_MAP = {
   'elephant-idle': elephantIdle,
   'peacock-idle': peacockIdle,
   'bunny-helping': bunnyHelping,
+  'bunny-blink': bunnyBlink,
   'broken-twig': brokenTwig,
   'grass-bundle': grassBundle,
   'leaf': tornLeaf,
