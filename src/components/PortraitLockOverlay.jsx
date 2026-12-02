@@ -42,8 +42,11 @@ export function isPortraitNow() {
       return Math.abs(window.orientation) !== 90; // 0 / 180 = upright
     }
     const type = window.screen?.orientation?.type;
-    const touch = (navigator.maxTouchPoints || 0) > 0;
-    if (touch && typeof type === 'string' && type.startsWith('portrait')) return true;
+    // Phones/tablets only (finger as the main input, no hover). A desktop or laptop with a touch screen
+    // can report its panel as "portrait" while the window is wide; trusting that stranded desktop users
+    // on this screen (seen 2026-12-02), so those fall through to the window-size rule below.
+    const phoneLike = !!window.matchMedia?.('(hover: none) and (pointer: coarse)').matches;
+    if (phoneLike && typeof type === 'string' && type.startsWith('portrait')) return true;
     if (window.matchMedia?.('(orientation: portrait)').matches) return true;
     return window.innerHeight > window.innerWidth;
   } catch {
