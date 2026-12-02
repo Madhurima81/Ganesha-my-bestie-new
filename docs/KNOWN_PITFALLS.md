@@ -650,6 +650,33 @@ Object.keys(localStorage).filter(k => k.includes('final-scene')).map(k => [k, JS
 - **Fix:** `GameStateManager` keeps a separate permanent mark `<profile>_completedOnce` ({ "zone/scene": stars }), written by the completion card (`SceneCompletionCelebration`) and by every `saveGameState(..., completed: true)`. `getGameProgress()` restores `completed` from it if the scene's own flag is missing/false (heal). Only `resetScene()` (explicit), `resetGame()` and `deleteProfile()` clear it.
 - **Rules:** anything that decides "scene done / zone done / next zone unlocked" must read through `getGameProgress` / `getSceneProgress`, never from a temp or replay session. A replay must never write `completed: false` to permanent progress.
 
+## 73. A play-once animated webp stays on its last frame when shown again (iPad / Safari)
+- **Symptom (final scene Belly card after Continue, then every symbol card, happy animals, mandala):** the animation plays the first time; shown again with the same URL it shows only the last frame.
+- **Cause:** WebKit keeps a finished play-once animation finished for the same URL; a `?query` busts it but misses the service-worker cache (offline breaks), and remounting the `<img>` does not help.
+- **Fix:** `lib/hooks/useFreshAnimSrc.js` + `lib/components/animation/FreshAnimImg.jsx` give each showing its own `blob:` URL made from the (service-worker-cached) file; only files named `-anim` are touched. The pond lotus and final-scene card use their own equivalent.
+- **Rules:** any play-once webp that can be shown more than once must go through FreshAnimImg / useFreshAnimSrc. The first showing plays from the plain URL (never played yet); do not swap the source mid-play.
+
+## 74. Two identical pictures cross-fade and the brightness dips (flicker)
+- **Symptom (pond lotus, end of the bloom):** a short fade-out/fade-in when an animation hands over to its identical still.
+- **Cause:** `PoseImage` fades the old image out while the new fades in; two identical semi-transparent layers add up to less than 100% in the middle.
+- **Fix:** where the swap points are identical frames, turn the fade off for that element only in the scene's own CSS (`.pond-lotus-image.pose-image > img.pose-image-entering { animation: none }` and `> img.pose-image-previous { display: none }`). Do not change the shared PoseImage.
+- **Rules:** when a still and an animation end on the same frame, swap instantly. Also remove old effects (the 0.9s scale "pop") when a new animation takes over the same moment, or they stack and feel slow.
+
+## 75. A swipe counts the absolute distance, so it also works in the wrong direction
+- **Symptom (Modak bush, Pond flowers, Nirvighnam reeds):** swiping right-to-left also succeeded while the hint hand showed left-to-right.
+- **Cause:** `Math.abs(dx)` (or an unsigned `distance`) in the swipe check.
+- **Fix:** only `dx >= threshold` counts; a leftward swipe springs back / pulses as "wrong way" and the hint hand is drawn in the same direction.
+- **Rules:** for every swipe or drag game, the accepted direction and the hand-hint direction must be the same, stated in one place. A direction you do not teach must not succeed.
+
+## 76. Play Again leaves a Continue checkpoint flag set (garland starts "ready", "Drag it to Ganesha")
+- **Symptom (Modak):** after Play Again the garland game mounted at READY with the carry line, unbuilt.
+- **Cause:** the scene's own `resetScene` cleared the flowers and garland pieces but not `garlandBuilt` / `flowersSuccessDone`, the flags the game reads on mount for Continue (the shared `SceneResetConfigs` entry had them; the scene's local reset did not use it). Same family as #11d.
+- **Rules:** every Continue checkpoint a scene saves must be cleared in that scene's Play Again path. When adding a checkpoint key, add it to the reset in the same change, and test: finish, Play Again, play to that beat.
+
+## 77. Animating `transform` on an element that is positioned with `transform: translate(-50%, -50%)`
+- **Symptom (risk, Eyes/Ears animals, garland flowers, Tusk bird):** an effect that sets `transform` replaces the centring translate and the thing jumps.
+- **Rules:** animate an inner element (e.g. the `.pose-image` or the `<img>`), or use the separate CSS properties `scale`, `translate` and `rotate`, which stack on top of `transform`. A finished animation with `fill-mode: both/forwards` keeps overriding an inline `transform` (it stopped the pond lotus "grow while you hold"); use `backwards` or no fill when other code sets the same property later.
+
 ## Before you call a scene "done"
 1. `npm run check:css` — no new clashes. 2. `vite build` passes. 3. The scene's checklist
 (`http://localhost:5173/?unlockall=1`) passes, including Replay and "Continue from the completion modal".

@@ -1114,7 +1114,7 @@ const EarsSoundMatchGame = ({
       <img className="ears-game-bg" src={bgImg} alt="" draggable={false} />
 
       <PoseImage
-        className={`ears-story-sprite ${elephantOpacityClass} ${debugMode && selectedDebugKey === 'elephantSprite' ? 'is-debug-selected' : ''}`}
+        className={`ears-story-sprite ${elephantOpacityClass} ${elephantSolved ? 'ears-sprite-cheer' : ''} ${debugMode && selectedDebugKey === 'elephantSprite' ? 'is-debug-selected' : ''}`}
         src={elephantFrame}
         alt=""
         draggable={false}
@@ -1122,7 +1122,7 @@ const EarsSoundMatchGame = ({
         onPointerDown={(e) => startDebugDrag(e, 'elephantSprite')}
       />
       <PoseImage
-        className={`ears-story-sprite ${cowOpacityClass} ${debugMode && selectedDebugKey === 'cowSprite' ? 'is-debug-selected' : ''}`}
+        className={`ears-story-sprite ${cowOpacityClass} ${cowSolved ? 'ears-sprite-cheer' : ''} ${debugMode && selectedDebugKey === 'cowSprite' ? 'is-debug-selected' : ''}`}
         src={cowFrame}
         alt=""
         draggable={false}

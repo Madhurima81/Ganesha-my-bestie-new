@@ -1001,7 +1001,7 @@ const EyesPopUpGame = ({
       <img className="eyes-game-bg" src={bgImg} alt="" draggable={false} />
 
       <PoseImage
-        className={`eyes-story-character ${debugMode && selectedDebugKey === 'monkeyCharacter' ? 'is-debug-selected' : ''}`}
+        className={`eyes-story-character ${deliveredIds.has('mango') ? 'eyes-character-cheer' : ''} ${debugMode && selectedDebugKey === 'monkeyCharacter' ? 'is-debug-selected' : ''}`}
         src={monkeyImg}
         alt=""
         draggable={false}
@@ -1009,7 +1009,7 @@ const EyesPopUpGame = ({
         onPointerDown={(e) => startDebugDrag(e, 'monkeyCharacter')}
       />
       <PoseImage
-        className={`eyes-story-character ${debugMode && selectedDebugKey === 'peacockCharacter' ? 'is-debug-selected' : ''}`}
+        className={`eyes-story-character ${deliveredIds.has('feather') ? 'eyes-character-cheer' : ''} ${debugMode && selectedDebugKey === 'peacockCharacter' ? 'is-debug-selected' : ''}`}
         src={peacockImg}
         alt=""
         draggable={false}

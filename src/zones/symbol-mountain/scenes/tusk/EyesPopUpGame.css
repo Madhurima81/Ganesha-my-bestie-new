@@ -581,3 +581,12 @@
 .eyes-popup-game.is-paused *::after {
   animation-play-state: paused !important;
 }
+
+/* Monkey / Peacock cheer once when they turn happy (QA 2026-12-02). Uses the separate scale/translate properties so the wrapper's own translate(-50%,-50%) position is untouched. */
+.eyes-story-character.eyes-character-cheer { animation: eyesCharacterCheer 700ms cubic-bezier(.3, 1.4, .5, 1) both; transform-origin: 50% 90%; }
+@keyframes eyesCharacterCheer {
+  0%   { scale: .88; translate: 0 6px; }
+  35%  { scale: 1.16; translate: 0 -14px; }
+  62%  { scale: .97; translate: 0 2px; }
+  100% { scale: 1; translate: 0 0; }
+}@media (prefers-reduced-motion: reduce) { .eyes-story-character.eyes-character-cheer { animation: none; } }

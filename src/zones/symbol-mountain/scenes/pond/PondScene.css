@@ -1316,3 +1316,24 @@
    The swap points are identical frames, so an instant swap is invisible. Scoped to the lotus only. */
 .pond-lotus-image.pose-image > img.pose-image-entering { animation: none; }
 .pond-lotus-image.pose-image > img.pose-image-previous { display: none; }
+/* Lotus stands up (water reached it): after the rise animation ends (~1.2s) the whole lotus gives one small
+   settle-bounce, pivoting on the stem base. Delayed to the end of the rise; a / b are identical keyframes so the
+   animation restarts each time. `backwards` fill (not both): it releases the transform when done so the later hold "grow" (inline scale) still works. */
+.pond-lotus-image.pond-lotus-settle-a.pose-image { animation: pondLotusSettleA 520ms cubic-bezier(.3, 1.4, .5, 1) 1150ms backwards; transform-origin: 50% 92%; }
+.pond-lotus-image.pond-lotus-settle-b.pose-image { animation: pondLotusSettleB 520ms cubic-bezier(.3, 1.4, .5, 1) 1150ms backwards; transform-origin: 50% 92%; }
+@keyframes pondLotusSettleA {
+  0%   { transform: scale(1, 1); }
+  35%  { transform: scale(.96, 1.07); }
+  65%  { transform: scale(1.03, .97); }
+  100% { transform: scale(1, 1); }
+}
+@keyframes pondLotusSettleB {
+  0%   { transform: scale(1, 1); }
+  35%  { transform: scale(.96, 1.07); }
+  65%  { transform: scale(1.03, .97); }
+  100% { transform: scale(1, 1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pond-lotus-image.pond-lotus-settle-a.pose-image,
+  .pond-lotus-image.pond-lotus-settle-b.pose-image { animation: none; }
+}

@@ -359,17 +359,25 @@
     opacity: 1;
     transform: translate(-50%, -50%) scale(1);
   }
+  /* Landing bounce on the petal (QA 2026-12-02): the symbol arrives, pops up past its resting size, dips, settles.
+     Same path and timing as before; only the last 16% changed. */
   84% {
     left: var(--target-x);
     top: var(--target-y);
     opacity: 1;
     transform: translate(-50%, -50%) scale(0.72);
   }
-  92% {
+  91% {
     left: var(--target-x);
     top: var(--target-y);
     opacity: 1;
-    transform: translate(-50%, -50%) scale(0.8);
+    transform: translate(-50%, -62%) scale(1);
+  }
+  96% {
+    left: var(--target-x);
+    top: var(--target-y);
+    opacity: 1;
+    transform: translate(-50%, -47%) scale(0.66);
   }
   100% {
     left: var(--target-x);

@@ -680,3 +680,11 @@
 /* Ears finished: the bushes (left bush, spring, grass) stay visible through the success line at full
    strength; they no longer fade out or vanish (replaces the old .resolving fade). */
 .ears-source.ears-source--done.locked:not(.playing) { opacity: 1; }
+/* Elephant / Cow cheer once when they turn happy (QA 2026-12-02). Separate scale/translate properties: the wrapper's translate(-50%,-50%) position stays. */
+.ears-story-sprite.ears-sprite-cheer { animation: earsSpriteCheer 700ms cubic-bezier(.3, 1.4, .5, 1) both; transform-origin: 50% 90%; }
+@keyframes earsSpriteCheer {
+  0%   { scale: .88; translate: 0 6px; }
+  35%  { scale: 1.16; translate: 0 -14px; }
+  62%  { scale: .97; translate: 0 2px; }
+  100% { scale: 1; translate: 0 0; }
+}@media (prefers-reduced-motion: reduce) { .ears-story-sprite.ears-sprite-cheer { animation: none; } }

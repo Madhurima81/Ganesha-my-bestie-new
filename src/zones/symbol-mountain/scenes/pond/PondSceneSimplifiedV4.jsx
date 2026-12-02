@@ -1735,6 +1735,7 @@ const PondSceneContent = ({
   // Each play gets its own blob: URL: Safari/iPad keeps a finished play-once webp finished
   // for the same URL (Play Again would show only the last frame). fetch() uses the SW cache.
   const [lotusAnimSrc, setLotusAnimSrc] = useState('');
+  const [lotusSettle, setLotusSettle] = useState(null); // 'a' | 'b' | null — settle-bounce after the rise
   const lotusPrevRef = useRef({ upright: !!sceneState?.lotusUpright, bloomed: !!sceneState?.lotusBloomed });
   // Fetch both animations once on mount, so the swap is synchronous (no flash of the
   // end-still while a fetch is in flight).
@@ -1754,9 +1755,11 @@ const PondSceneContent = ({
     lotusPrevRef.current = { upright, bloomed };
     const kind = bloomed && !prev.bloomed ? 'bloom' : upright && !prev.upright && !bloomed ? 'rise' : null;
     if (!kind) {
-      if (!upright && !bloomed) setLotusAnimSrc(''); // Play Again reset
+      if (!upright && !bloomed) { setLotusAnimSrc(''); setLotusSettle(null); } // Play Again reset
       return undefined;
     }
+    // The rise ends with a small settle-bounce (CSS, delayed to the end of the rise); a/b restarts it each time.
+    if (kind === 'rise') setLotusSettle((s) => (s === 'a' ? 'b' : 'a'));
     const blob = lotusBlobsRef.current[kind];
     const objectUrl = blob ? URL.createObjectURL(blob) : '';
     setLotusAnimSrc(objectUrl || (kind === 'bloom' ? lotusBloomAnim : lotusRiseAnim));
@@ -2406,7 +2409,7 @@ const PondSceneContent = ({
                   alt="Lotus"
                   // The old scale "pop" is gone: the bloom animation now carries the motion, and the pop
                   // (0.75 -> 1.18 -> 1 over 0.9s) on top of it made the opening feel slow (QA 2026-12-02).
-                  className="pond-lotus-image"
+                  className={`pond-lotus-image${lotusSettle ? ` pond-lotus-settle-${lotusSettle}` : ''}`}
                   style={{
                     transform: sceneState.phase === PHASES.LOTUS_ACTIVE && !sceneState.lotusBloomed && holdProgress > 0
                       ? `scale(${1 + holdProgress * 0.06})`

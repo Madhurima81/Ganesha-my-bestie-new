@@ -1,5 +1,20 @@
 # CHANGELOG.md
 Append one entry per work session. Newest on top.
+## [2026-12-02 e] - iPad QA round 2: swipe direction, finished scenes stay finished, symbol card, "bounce" pass
+**Touched (pushed to staging up to 7db18a53):** Modak FlowerJourneyGame2 (bush swipe), NewModakSceneV7 (Play Again resets garland checkpoints), pond PondSceneSimplifiedV4 + PondScene.css + lotus-bloom webp, NirvighnamGame (reeds), SamaprabhaGame (fawn), EarsSoundMatchGame(.css/.jsx), SymbolAutoReveal + symbolGifs.js + 8 `*-first.webp`, tusk flow JSONs + TuskBeatPlayerLive (bunny blink), GameStateManager + SceneCompletionCelebration (finished-once mark), KNOWN_PITFALLS #70-#72, DECISIONS (Mooshika hand PENDING).
+**Touched (committed locally f63affd3, NOT pushed; waiting for the other session):** TuskNestSettle.css (bird cheer), GarlandGame3.css/.jsx (flower flight + landing bounce + string wobble), docs/IPAD_CHECK_2026-12-02_NEW_CHANGES.md.
+**Touched (uncommitted):** InnerMandala.css (symbol landing bounce), PondSceneSimplifiedV4.jsx + PondScene.css (lotus settle after the rise), EyesPopUpGame/EarsSoundMatchGame .css/.jsx (animal cheer).
+**Changed:**
+- Swipes are one-way (left to right, matching the hint hand): Modak bush, Pond flowers, Nirvighnam reeds (leftward = wrong-way pulse). Modak bush hand now moves left to right.
+- Modak Play Again now clears `garlandBuilt` + `flowersSuccessDone`, so the garland no longer starts "ready" ("Drag it to Ganesha").
+- A finished scene stays finished: `<profile>_completedOnce` mark in GameStateManager (written by the completion card and every completed save; `getGameProgress()` restores `completed` from it). Fixes zone not Mastered / Shloka River stays locked after a replay. KNOWN_PITFALLS #72. Cause on the device not reproduced.
+- Samaprabha: the fawn stays (happy) and walks off 1.5s into the success line instead of 1.25s after the 4th clue.
+- Ears: the three bushes stay through the success line (no fade/removal).
+- Symbol reveal card (all 8 symbols): lone icon + card front start on the animation's first frame, the animation plays ON the card, the flip waits for it.
+- Pond lotus bloom: removed the old 0.9s scale pop, frames 110 -> 75ms (~1.0s), no crossfade between identical lotus pictures (it dipped the brightness).
+- "Bounce" pass (CSS, no pointer code): bird cheers when it turns happy; garland flower lifts/turns in flight, lands with a bounce, string wobbles; mandala symbols bounce onto their petal; pond lotus settles after the rise; Monkey/Peacock/Elephant/Cow cheer when happy. Tusk nest/bunny/bird/final-scene sparkles were PASS on iPad.
+**Open:** Mooshika "Press and hold" hand shows TWICE on the first play only (DECISIONS PENDING, waiting for Madhurima's recording). All "bounce" items after the nest one are untested on iPad. Eyes/Ears animal cheer not yet checked in the browser. "Home" after the 4th scene does not directly open Shloka River (only unlocks it); ask if direct open is wanted. New checklist: docs/IPAD_CHECK_2026-12-02_NEW_CHANGES.md.
+
 ## [2026-12-01 e] - Symbol animations replay everywhere; Forest Friends nest/bush/bird; pond lotus; subtler final sparkles
 **Touched (all pushed on staging: 1d10efae, 81ff7437, 325d8411, de67bef7, a8a54ee8, ce8da2cf):** new `lib/hooks/useFreshAnimSrc.js` + `lib/components/animation/FreshAnimImg.jsx`; SymbolAutoReveal, AffirmationCard, InnerMandala, ProgressPopup, OpeningModal, ParentDiscoveries, SceneCompletionCelebration; tusk/EyesPopUpGame, EarsSoundMatchGame(.css), TuskBeatPlayerLive + new TuskNestSettle.css, tuskNestFlow.json + tuskNestFlowPhone.json; pond/PondSceneSimplifiedV4 + 5 new lotus webps; final scene/SacredAssemblySceneV8.
 **Changed:**
