@@ -2823,3 +2823,78 @@ button[style*="position: fixed"][style*="background: purple"] {
     display: none !important;
   }
 }
+
+/* ============================================================
+   ZONE WELCOME LIFE (2026-12-02)
+   gold path between finished nodes, node stagger, breathing current node,
+   check-stamp pop, lock sway, Continue glow. All prefixed zw*.
+   ============================================================ */
+/* Gold connector: --zw-fill is the share of the bar (first node centre -> last node centre) that is done.
+   Segment i->i+1 turns gold once node i is completed. */
+.zone-welcome-container .zone-journey-strip { --zw-fill: 0%; }
+.zone-welcome-container .zone-journey-strip--4:has(.zone-journey-node:nth-child(1).is-completed) { --zw-fill: 33.4%; }
+.zone-welcome-container .zone-journey-strip--4:has(.zone-journey-node:nth-child(1).is-completed):has(.zone-journey-node:nth-child(2).is-completed) { --zw-fill: 66.7%; }
+.zone-welcome-container .zone-journey-strip--4:has(.zone-journey-node:nth-child(1).is-completed):has(.zone-journey-node:nth-child(2).is-completed):has(.zone-journey-node:nth-child(3).is-completed) { --zw-fill: 100%; }
+.zone-welcome-container .zone-journey-strip--5:has(.zone-journey-node:nth-child(1).is-completed) { --zw-fill: 25%; }
+.zone-welcome-container .zone-journey-strip--5:has(.zone-journey-node:nth-child(1).is-completed):has(.zone-journey-node:nth-child(2).is-completed) { --zw-fill: 50%; }
+.zone-welcome-container .zone-journey-strip--5:has(.zone-journey-node:nth-child(1).is-completed):has(.zone-journey-node:nth-child(2).is-completed):has(.zone-journey-node:nth-child(3).is-completed) { --zw-fill: 75%; }
+.zone-welcome-container .zone-journey-strip--5:has(.zone-journey-node:nth-child(1).is-completed):has(.zone-journey-node:nth-child(2).is-completed):has(.zone-journey-node:nth-child(3).is-completed):has(.zone-journey-node:nth-child(4).is-completed) { --zw-fill: 100%; }
+.zone-welcome-container .zone-journey-strip::before {
+  background: linear-gradient(90deg, #F6C83F var(--zw-fill), rgba(255, 249, 224, 0.78) var(--zw-fill));
+  box-shadow: 0 0 8px rgba(246, 200, 63, 0.55);
+}
+
+/* Nodes land one after another */
+.zone-welcome-container .zone-journey-node { animation: zwNodeIn 480ms cubic-bezier(0.34, 1.4, 0.64, 1) backwards; }
+.zone-welcome-container .zone-journey-node:nth-child(2) { animation-delay: 110ms; }
+.zone-welcome-container .zone-journey-node:nth-child(3) { animation-delay: 220ms; }
+.zone-welcome-container .zone-journey-node:nth-child(4) { animation-delay: 330ms; }
+.zone-welcome-container .zone-journey-node:nth-child(5) { animation-delay: 440ms; }
+@keyframes zwNodeIn {
+  from { opacity: 0; translate: 0 16px; scale: 0.85; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+
+/* Current node breathes with a soft gold halo */
+.zone-welcome-container .zone-journey-node.is-current .zone-journey-icon-wrap {
+  animation: zwCurrentBreathe 2.2s 0.8s ease-in-out infinite;
+}
+@keyframes zwCurrentBreathe {
+  0%, 100% { scale: 1; box-shadow: 0 0 0 5px color-mix(in srgb, var(--zone-color, #9B7BE8) 18%, transparent), 0 7px 16px rgba(70, 48, 105, 0.13); }
+  50% { scale: 1.06; box-shadow: 0 0 0 9px color-mix(in srgb, var(--zone-color, #9B7BE8) 22%, transparent), 0 0 20px rgba(255, 200, 60, 0.7), 0 7px 16px rgba(70, 48, 105, 0.13); }
+}
+
+/* Finished-scene gold check pops in */
+.zone-welcome-container .zone-journey-check { animation: zwCheckPop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) 0.5s backwards; }
+@keyframes zwCheckPop {
+  from { scale: 0; rotate: -120deg; }
+  to { scale: 1; rotate: 0deg; }
+}
+
+/* Locked padlock: a small sway now and then (a disabled button can't react to a press) */
+.zone-welcome-container .zone-journey-lock img {
+  transform-origin: 50% 20%;
+  animation: zwLockSway 4.5s 1.5s ease-in-out infinite;
+}
+@keyframes zwLockSway {
+  0%, 80%, 100% { rotate: 0deg; }
+  86% { rotate: -9deg; }
+  92% { rotate: 8deg; }
+  96% { rotate: -4deg; }
+}
+
+/* Continue button: slow gold glow (drop-shadow so the 3D edge shadow stays) */
+.zone-welcome-container .scene-action-integrated .profile-cta-btn-unified.zone-welcome-cta:not(.zone-welcome-replay-btn) {
+  animation: zwCtaGlow 2.4s 1s ease-in-out infinite;
+}
+@keyframes zwCtaGlow {
+  0%, 100% { filter: drop-shadow(0 0 0 rgba(255, 193, 7, 0)); }
+  50% { filter: drop-shadow(0 0 10px rgba(255, 193, 7, 0.85)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zone-welcome-container .zone-journey-node,
+  .zone-welcome-container .zone-journey-node.is-current .zone-journey-icon-wrap,
+  .zone-welcome-container .zone-journey-check,
+  .zone-welcome-container .zone-journey-lock img,
+  .zone-welcome-container .scene-action-integrated .profile-cta-btn-unified.zone-welcome-cta:not(.zone-welcome-replay-btn) { animation: none; }
+}
