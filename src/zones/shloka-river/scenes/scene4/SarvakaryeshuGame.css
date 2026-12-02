@@ -798,3 +798,35 @@
     width: min(100%, calc(min(52dvh, 185px) * 2.117));
   }
 }
+
+/* Journey complete (QA 2026-12-02): when the last card is gone the riders hop happily, the boat drifts a little
+   way up the river, and its foam ripples outward. Individual scale/translate so boatBob's transform is untouched. */
+.sarva-game:not(:has(.sarva-card)) .sarva-boat {
+  animation: boatBob 3s ease-in-out infinite, sarvaBoatSail 6s ease-in-out 0.7s forwards;
+}
+.sarva-game:not(:has(.sarva-card)) .sarva-boat img {
+  transform-origin: 50% 100%;
+  animation: sarvaBoatCheer 0.7s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.sarva-game:not(:has(.sarva-card)) .sarva-boat::after {
+  animation: sarvaBoatWake 2.4s ease-out infinite;
+}
+@keyframes sarvaBoatSail {
+  from { translate: 0 0; }
+  to   { translate: 0 -5vh; }
+}
+@keyframes sarvaBoatCheer {
+  0%   { scale: 1;    translate: 0 0; }
+  35%  { scale: 1.08; translate: 0 -8%; }
+  65%  { scale: 0.97; translate: 0 1%; }
+  100% { scale: 1;    translate: 0 0; }
+}
+@keyframes sarvaBoatWake {
+  0%   { scale: 1;   opacity: 0.18; }
+  100% { scale: 1.9; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sarva-game:not(:has(.sarva-card)) .sarva-boat { animation: none; }
+  .sarva-game:not(:has(.sarva-card)) .sarva-boat img,
+  .sarva-game:not(:has(.sarva-card)) .sarva-boat::after { animation: none; }
+}
