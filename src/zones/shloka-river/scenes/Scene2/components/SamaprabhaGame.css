@@ -565,3 +565,28 @@
 .sama-game.is-paused *::after {
   animation-play-state: paused !important;
 }
+
+/* Each shadow turns into its real thing with a small pop, then the fawn gives a happy hop when relieved
+   (QA 2026-12-02). Individual scale/translate so the existing positioning transforms are untouched. */
+.sama-truth-layer.is-new {
+  transform-origin: 50% 100%;
+  animation: samaTruthFound 0.48s ease-out, samaTruthPop 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+@keyframes samaTruthPop {
+  0%   { scale: 0.9; }
+  60%  { scale: 1.06; }
+  100% { scale: 1; }
+}
+.sama-animal.is-relieved:not(.is-walking) {
+  animation: samaAnimalReliefHop 0.7s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes samaAnimalReliefHop {
+  0%   { translate: 0 0; }
+  35%  { translate: 0 -12%; }
+  65%  { translate: 0 1%; }
+  100% { translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sama-truth-layer.is-new { animation: samaTruthFound 0.48s ease-out; }
+  .sama-animal.is-relieved:not(.is-walking) { animation: none; }
+}

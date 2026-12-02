@@ -284,3 +284,26 @@
 .surya-game.is-paused *::after {
   animation-play-state: paused !important;
 }
+
+/* Finish (QA 2026-12-02): the bunny bounces happily when it reaches the burrow, and the sun breathes a soft
+   glow once the day is back. Individual scale/translate/filter so existing transforms are untouched. */
+.surya-bunny.at-burrow > .pose-image {
+  animation: surya-breathe 2.9s ease-in-out infinite, suryaBunnyArrive 0.65s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes suryaBunnyArrive {
+  0%   { scale: 1;    translate: 0 0; }
+  35%  { scale: 1.12; translate: 0 -14%; }
+  65%  { scale: 0.96; translate: 0 2%; }
+  100% { scale: 1;    translate: 0 0; }
+}
+.surya-stage:has(.surya-bunny.at-burrow) .surya-sun-img img {
+  animation: suryaSunGlow 3.6s ease-in-out infinite;
+}
+@keyframes suryaSunGlow {
+  0%, 100% { scale: 1;    filter: drop-shadow(0 0 6px rgba(255, 200, 60, 0.45)); }
+  50%      { scale: 1.06; filter: drop-shadow(0 0 20px rgba(255, 210, 80, 0.8)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .surya-bunny.at-burrow > .pose-image { animation: surya-breathe 2.9s ease-in-out infinite; }
+  .surya-stage:has(.surya-bunny.at-burrow) .surya-sun-img img { animation: none; }
+}
