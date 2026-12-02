@@ -9,7 +9,8 @@ Append one entry per work session. Newest on top.
 - Ears: spring / grass bush reveal crossfades over 0.5s with a leaf-parting wiggle and soft glow (live reveal only; replays after Play Again).
 - Final scene: placement sparkles toned down (gold 15 -> 6, magic 10 -> 4, smaller, shorter); no glow added (Madhurima: one effect, subtle).
 - Scene-wise animation lists done for Modak, Pond, Forest Friends, final scene (in chat).
-**Open:** all of this untested on a real iPad (nest settle could not be triggered by a scripted drag; check it first). Bunny shows the happy "helping" loop from the start - waiting for a bunny blink file from Madhurima. Old pond lotus pictures (trunk-lotus-*-aligned / bloomed-new) now unused but still in the folder. Baby bird sad -> happy is still an instant face swap.
+- Tusk bunny (8caa95f4): new `bunny-blink.webp` (from Madhurima's blink, resized to the old bunny's size/position, 2.5s rest loop) in beats 1-3 before the last item; the happy `bunny-helping` loop now only from the "You did it!" beat on. iPad + phone flows. Docs: `docs/SYMBOL_MTN_IPAD_CHECK_2026-12-01.md` (db8f80b4).
+**Open:** all of this untested on a real iPad (nest settle could not be triggered by a scripted drag; check it first). New bunny blink has an open smiling mouth in every frame - ask if a neutral-mouth version is wanted. Old pond lotus pictures (trunk-lotus-*-aligned / bloomed-new) now unused but still in the folder. Baby bird sad -> happy is still an instant face swap.
 
 ## [2026-12-01 d] - Parent Dashboard + Mandala Daily Dare card; Symbol Mountain iPad QA fixes
 **Touched (committed on staging: 538fd31e, 74e0b42a, b0925cb1, e251cb28):** ParentDiscoveries.jsx/.css, navigation/parent-icons/ (lotus, try, notice, reflect webp), ProgressPopup.jsx, affirmation/AffirmationCard.jsx/.css, App.jsx.
