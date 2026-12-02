@@ -58,3 +58,20 @@
   .tusk-giving-game.tusk-nest-settle-b [data-beat-key="nestSprite"] > .pose-image { animation: none; }
   .tusk-nest-sparkle { animation-duration: 1ms; }
 }
+
+/* Baby bird cheers once when it turns happy (the nest is done): a pop up and settle. The happy bird is a NEW element
+   (different path = different key), so this runs once when it appears. Animates the inner picture wrapper because
+   the item itself carries the position transform; the engine's own gentle hop loop (img) continues afterwards. */
+.tusk-giving-game .beat-player-item.is-jumping > .pose-image {
+  animation: tuskBirdCheer 750ms cubic-bezier(.3, 1.4, .5, 1) both;
+  transform-origin: 50% 90%;
+}
+@keyframes tuskBirdCheer {
+  0%   { transform: translateY(6px) scale(.7) rotate(-4deg); }
+  35%  { transform: translateY(-14px) scale(1.2) rotate(3deg); }
+  60%  { transform: translateY(2px) scale(.96) rotate(-1deg); }
+  100% { transform: translateY(0) scale(1) rotate(0deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tusk-giving-game .beat-player-item.is-jumping > .pose-image { animation: none; }
+}

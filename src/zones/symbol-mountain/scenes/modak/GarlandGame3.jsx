@@ -738,7 +738,7 @@ export default function GarlandGame3({ isActive = true, isPaused = false, isAudi
         <div ref={workspaceRef} className="g3g-workspace" style={{ left: `${LAYOUT.workspace.l}%`, top: `${LAYOUT.workspace.t}%` }}>
           {isBuild && (
             <>
-              <img src={garlandString} alt="" className="g3g-string" />
+              <img src={garlandString} alt="" className={`g3g-string${placedFlowers.length > 0 ?` g3g-string--wiggle-${placedFlowers.length % 2 ? 'a' : 'b'}` : ''}`} />
 
               {placedFlowers.map((flower, index) => (
                 <img
