@@ -936,7 +936,10 @@ export default function FlowerJourneyGame2({
     // tap), which left the child with zero feedback for a real-but-wrong
     // attempt.
     const meaningfulSwipe = totalDistance >= 15;
-    const successfulSwipe = horizontalEnough && Math.abs(dx) >= 55;
+    // Only a LEFT-TO-RIGHT swipe opens the bush (QA 2026-12-02): the hand hint shows left -> right,
+    // so a right-to-left swipe must not work. A long leftward swipe springs back (wrongWay).
+    const successfulSwipe = horizontalEnough && dx >= 55;
+    const wrongWay = horizontalEnough && dx <= -55;
 
     // Tiny tap / accidental movement: do nothing, don't reset the clock.
     if (!meaningfulSwipe) return;
@@ -953,6 +956,10 @@ export default function FlowerJourneyGame2({
       setBushSpringing(true);
       safeTimeout(() => setBushSpringing(false), 650);
       registerFailedAttempt();
+
+      // Wrong way (right to left): the bush resists and springs back, no spoken correction
+      // (there is no recorded line for it; the left-to-right hand hint ladder does the teaching).
+      if (wrongWay) return;
 
       const countRef = horizontalEnough ? bushTooShortCountRef : bushWrongDirCountRef;
       countRef.current += 1;
@@ -1691,8 +1698,8 @@ export default function FlowerJourneyGame2({
           sweeping halfway across the screen. */}
       <GestureDemo
         type="drag"
-        from={{ x: LAYOUT.bush.l + 6, y: LAYOUT.bush.t }}
-        to={{ x: LAYOUT.bush.l - 6, y: LAYOUT.bush.t }}
+        from={{ x: LAYOUT.bush.l - 6, y: LAYOUT.bush.t }}
+        to={{ x: LAYOUT.bush.l + 6, y: LAYOUT.bush.t }}
         active={!isPaused && isBushPhase && !bushOpenState && bushTeachingReady}
         idleDelay={0}
         replayKey={effectiveHintLevel}

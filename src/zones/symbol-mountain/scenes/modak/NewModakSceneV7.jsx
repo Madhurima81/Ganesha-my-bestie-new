@@ -1457,6 +1457,10 @@ const NewModakSceneMVPContent = ({
       branchDone: false,
       placedGarlandFlowers: [],
       garlandComplete: false,
+      // Continue checkpoints: Play Again must clear them too, or the garland game mounts at READY
+      // ("Drag it to Ganesha") without being built (KNOWN_PITFALLS 11d; QA 2026-12-02).
+      garlandBuilt: false,
+      flowersSuccessDone: 0,
       carryComplete: false,
       discoveredSymbols: {},
       currentPopup: null,
