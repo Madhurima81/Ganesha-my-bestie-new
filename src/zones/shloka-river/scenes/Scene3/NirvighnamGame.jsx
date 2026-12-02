@@ -757,17 +757,24 @@ export default function NirvighnamGame({
     const handleMove = (event) => {
       const dx = event.clientX - reedSwipeStart.x;
       const dy = event.clientY - reedSwipeStart.y;
-      if (Math.abs(dx) < Math.abs(dy)) {
-        if (Math.abs(dy) >= 12 && !reedWrongThisGestureRef.current) {
+      // Only a LEFT-TO-RIGHT swipe clears the reeds (QA 2026-12-02): the hint hand is 'swipe-right'.
+      // A vertical drag, or a leftward swipe (dx <= -12), is the "wrong direction" gesture (pulse; the
+      // hint line after 3 tries). Leftward movement never adds progress.
+      const wrongVertical = Math.abs(dx) < Math.abs(dy);
+      const wrongLeft = !wrongVertical && dx <= -12;
+      if (wrongVertical || wrongLeft) {
+        const wrongSize = wrongVertical ? Math.abs(dy) : Math.abs(dx);
+        if (wrongSize >= 12 && !reedWrongThisGestureRef.current) {
           reedWrongThisGestureRef.current = true;
           reedWrongCountRef.current += 1;
           setReedWrongPulse(true);
           window.setTimeout(() => setReedWrongPulse(false), 360);
         }
+        if (wrongLeft) setReedSwipeAmount(0);
         return;
       }
 
-      const amount = Math.min(Math.abs(dx), REED_SWIPE_REQUIRED);
+      const amount = Math.min(Math.max(0, dx), REED_SWIPE_REQUIRED);
       setReedSwipeAmount(amount);
 
       if (amount >= 12) {

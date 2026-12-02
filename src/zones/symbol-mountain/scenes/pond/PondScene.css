@@ -1310,3 +1310,9 @@
   z-index:11; pointer-events:none;
   object-fit:contain;
 }
+
+/* Lotus: no crossfade between the lotus stills / animations (PoseImage fades one picture out while the
+   next fades in; with two identical pictures that dips the brightness = a flicker at the end of the bloom).
+   The swap points are identical frames, so an instant swap is invisible. Scoped to the lotus only. */
+.pond-lotus-image.pose-image > img.pose-image-entering { animation: none; }
+.pond-lotus-image.pose-image > img.pose-image-previous { display: none; }

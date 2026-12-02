@@ -74,8 +74,8 @@ import lotusDormant from './assets/images/lotus-droop-still.webp';
 import lotusUpright from './assets/images/lotus-upright-still.webp';
 import lotusBloomedImg from './assets/images/lotus-bloomed-still.webp';
 import lotusRiseAnim from './assets/images/lotus-rise-once-anim.webp';   // 10 frames x 120ms
-import lotusBloomAnim from './assets/images/lotus-bloom-once-anim.webp'; // 13 frames x 110ms
-const LOTUS_ANIM_MS = { rise: 1250, bloom: 1500 };
+import lotusBloomAnim from './assets/images/lotus-bloom-once-anim.webp'; // 13 frames x 75ms
+const LOTUS_ANIM_MS = { rise: 1250, bloom: 1050 }; // bloom: 13 frames x 75ms
 import pondBigRock from './assets/images/pond-big-rock.webp';
 import pondPebble from './assets/images/pond-pebble.webp';
 import pondFlower from './assets/images/pond-flower.webp';
@@ -1539,7 +1539,9 @@ const PondSceneContent = ({
   const handleReedsPointerMove = useCallback((e) => {
     if (!reedsDragActive) return;
     if (reedsStartXRef.current == null) return;
-    const distance = Math.abs(e.clientX - reedsStartXRef.current);
+    // Only LEFT-TO-RIGHT movement counts (QA 2026-12-02): the hint hand moves left -> right, so
+    // dragging right-to-left must not part the flowers (it used to: Math.abs).
+    const distance = Math.max(0, e.clientX - reedsStartXRef.current);
     const progress = Math.min(distance / REEDS_DRAG_DISTANCE, 1);
     setReedsProgress(progress);
 
@@ -2402,7 +2404,9 @@ const PondSceneContent = ({
                   imageStyle={{ height: '100%' }}
                   src={getLotusImage()}
                   alt="Lotus"
-                  className={`pond-lotus-image ${sceneState.lotusBloomed && showSparkle === 'lotus-bloom' ? 'pond-lotus-bloom-pop' : ''}`}
+                  // The old scale "pop" is gone: the bloom animation now carries the motion, and the pop
+                  // (0.75 -> 1.18 -> 1 over 0.9s) on top of it made the opening feel slow (QA 2026-12-02).
+                  className="pond-lotus-image"
                   style={{
                     transform: sceneState.phase === PHASES.LOTUS_ACTIVE && !sceneState.lotusBloomed && holdProgress > 0
                       ? `scale(${1 + holdProgress * 0.06})`
