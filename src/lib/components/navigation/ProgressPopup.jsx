@@ -565,6 +565,7 @@ const ProgressPopup = ({ isOpen, onClose, title, items, completedItems, type, di
       name={getDisplayName(selectedItem.name)}
       image={selectedItem.image}
       affirmation={getLearningForKey(selectedItem.id)?.affirmation || selectedItem.affirmation}
+      readAlongEnabled={type === 'symbols' && selectedItem.id === 'mooshika'}
       {...dareProps(getLearningForKey(selectedItem.id), selectedItem.dareIndex)}
       backLabel="Back to Mandala"
       onClose={closeDetail}

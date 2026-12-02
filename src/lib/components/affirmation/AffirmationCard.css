@@ -164,6 +164,24 @@
   text-align: center;
 }
 
+.affCard-read-along-word {
+  border-radius: 0.22em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-color 100ms ease, box-shadow 100ms ease;
+}
+
+.affCard-read-along-word--current {
+  background-color: rgba(246, 203, 84, 0.48);
+  box-shadow: 0 0 0 0.08em rgba(246, 203, 84, 0.48);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .affCard-read-along-word {
+    transition: none;
+  }
+}
+
 .affCard-lotus {
   position: absolute;
   left: 20px;

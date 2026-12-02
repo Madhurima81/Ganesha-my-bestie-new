@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import lotusIcon from '../navigation/parent-icons/lotus_icon.webp';
 import tryIcon from '../navigation/parent-icons/try_icon.webp';
 import noticeIcon from '../navigation/parent-icons/notice_icon.webp';
@@ -12,6 +12,8 @@ const DARE_META = {
 };
 import { useGaneshaVoice } from '../../hooks/useGaneshaVoice';
 import { playUiTap } from '../../services/AudioService';
+import { acquireVoiceAudio, getVoClipUrl } from '../../audio/voClip';
+import { READ_ALONG_LINES } from '../../config/content/readAlongTimings';
 import './AffirmationCard.css';
 
 /**
@@ -37,16 +39,96 @@ export default function AffirmationCard({
   onChant,
   intro,
   dare,
+  readAlongEnabled = false,
 }) {
   const { speak, stop } = useGaneshaVoice();
+  const [readAlongWordIndex, setReadAlongWordIndex] = useState(-1);
+  const readAlongAudioRef = useRef(null);
+  const readAlongFrameRef = useRef(null);
   // A cancelled / replaced line still fires onEnd; only the latest tap on a
   // still-open card may chain intro -> dare (KNOWN_PITFALLS 1).
   const seqRef = useRef(0);
 
-  useEffect(() => () => { seqRef.current += 1; stop(); }, [stop]);
+  const stopReadAlong = useCallback((clearHighlight = true) => {
+    const audio = readAlongAudioRef.current;
+    readAlongAudioRef.current = null;
+    if (readAlongFrameRef.current !== null) {
+      cancelAnimationFrame(readAlongFrameRef.current);
+      readAlongFrameRef.current = null;
+    }
+    if (audio) {
+      audio.pause();
+      audio.onended = null;
+      audio.onerror = null;
+      audio.onplaying = null;
+      try { audio.currentTime = 0; } catch { /* player may already be released */ }
+    }
+    if (clearHighlight) setReadAlongWordIndex(-1);
+  }, []);
+
+  useEffect(() => () => {
+    seqRef.current += 1;
+    stop();
+    stopReadAlong(false);
+  }, [stop, stopReadAlong]);
+
+  const speakAffirmation = useCallback((line, options = {}) => {
+    const readAlongLine = READ_ALONG_LINES.mooshika;
+    const clipUrl = readAlongEnabled && line === readAlongLine.spokenText
+      ? (getVoClipUrl(line) || readAlongLine.audioUrl)
+      : null;
+    let audioIsOff = false;
+    try { audioIsOff = localStorage.getItem('ganesha_audio_enabled') === 'false'; } catch { /* use voice hook fallback */ }
+    if (!clipUrl || audioIsOff) {
+      speak(line, options);
+      return;
+    }
+
+    stop();
+    stopReadAlong();
+    const audio = acquireVoiceAudio(clipUrl);
+    if (!audio) {
+      speak(line, options);
+      return;
+    }
+    readAlongAudioRef.current = audio;
+    const finish = (completed) => {
+      if (readAlongAudioRef.current !== audio) return;
+      readAlongAudioRef.current = null;
+      audio.onended = null;
+      audio.onerror = null;
+      audio.onplaying = null;
+      if (readAlongFrameRef.current !== null) {
+        cancelAnimationFrame(readAlongFrameRef.current);
+        readAlongFrameRef.current = null;
+      }
+      setReadAlongWordIndex(-1);
+      if (completed) options.onEnd?.();
+    };
+    let lastWordIndex = -2;
+    const updateHighlight = () => {
+      if (readAlongAudioRef.current !== audio || audio.paused || audio.ended) return;
+      let currentIndex = -1;
+      readAlongLine.words.forEach((cue, index) => {
+        if (audio.currentTime >= cue.t) currentIndex = index;
+      });
+      if (currentIndex !== lastWordIndex) {
+        lastWordIndex = currentIndex;
+        setReadAlongWordIndex(currentIndex);
+      }
+      readAlongFrameRef.current = requestAnimationFrame(updateHighlight);
+    };
+    audio.onplaying = updateHighlight;
+    audio.onended = () => finish(true);
+    audio.onerror = () => finish(false);
+    audio.play().catch((error) => {
+      if (error?.name !== 'AbortError') finish(false);
+    });
+  }, [readAlongEnabled, speak, stop, stopReadAlong]);
 
   const handleReplay = useCallback(() => {
     playUiTap();
+    stopReadAlong();
     if (dare?.text) {
       // intro -> affirmation -> dare; each step only if this tap is still the latest
       const seq = ++seqRef.current;
@@ -55,7 +137,7 @@ export default function AffirmationCard({
       const playDare = () => { if (live()) speak(dare.text); };
       const playAffirm = () => {
         if (!live()) return;
-        if (clean) speak(`Say with me, ${clean}.`, { age: 6, style: 'child', moment: 'encouragement', onEnd: playDare });
+        if (clean) speakAffirmation(`Say with me, ${clean}.`, { age: 6, style: 'child', moment: 'encouragement', onEnd: playDare });
         else playDare();
       };
       if (intro) speak(intro, { onEnd: playAffirm });
@@ -63,27 +145,56 @@ export default function AffirmationCard({
       return;
     }
     const clean = (affirmation || '').trim().replace(/\s+/g, ' ').replace(/[.!?]+$/, '');
-    speak(clean ? `Say with me, ${clean}.` : `Say with me, ${name}.`, {
+    stopReadAlong();
+    speakAffirmation(clean ? `Say with me, ${clean}.` : `Say with me, ${name}.`, {
       age: 6,
       style: 'child',
       moment: 'encouragement',
     });
-  }, [affirmation, name, speak, intro, dare]);
+  }, [affirmation, name, speak, speakAffirmation, stopReadAlong, intro, dare]);
+
+  const handleClose = useCallback(() => {
+    seqRef.current += 1;
+    stopReadAlong();
+    stop();
+    onClose?.();
+  }, [onClose, stop, stopReadAlong]);
 
   useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') onClose?.(); };
+    const onKey = (e) => { if (e.key === 'Escape') handleClose(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, [handleClose]);
+
+  const pilotLine = READ_ALONG_LINES.mooshika;
+  const showReadAlong = readAlongEnabled && affirmation === pilotLine.affirmation;
+  const currentCue = pilotLine.words[readAlongWordIndex];
+  let visibleWordIndex = -1;
+  const affirmationContent = showReadAlong
+    ? affirmation.split(/(\s+)/).map((token, index) => {
+        if (/^\s+$/.test(token)) return token;
+        visibleWordIndex += 1;
+        const cue = pilotLine.words[visibleWordIndex];
+        const inCurrentGroup = currentCue?.group && cue?.group === currentCue.group;
+        return (
+          <span
+            key={`${index}-${token}`}
+            className={`affCard-read-along-word${visibleWordIndex === readAlongWordIndex || inCurrentGroup ? ' affCard-read-along-word--current' : ''}`}
+          >
+            {token}
+          </span>
+        );
+      })
+    : affirmation;
 
   return (
-    <div className="affCard-backdrop" onClick={onClose}>
+    <div className="affCard-backdrop" onClick={handleClose}>
       <div
         className={`affCard${dare?.text ? ' affCard--dare' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label={`${name} affirmation`}
-        onClick={onClose}
+        onClick={handleClose}
       >
         <button
           type="button"
@@ -101,7 +212,7 @@ export default function AffirmationCard({
             {intro && <p className="affCard-intro">{intro}</p>}
             <p className="affCard-affirm">
               <img src={lotusIcon} alt="" aria-hidden="true" className="affCard-lotus" />
-              <span>{affirmation}</span>
+              <span>{affirmationContent}</span>
             </p>
             <div className="affCard-dare">
               <h3 className="affCard-dareTitle"><span>Today's Daily Dare</span></h3>
@@ -115,7 +226,7 @@ export default function AffirmationCard({
             </div>
           </>
         ) : (
-          <p className="affCard-text">{affirmation}</p>
+          <p className="affCard-text">{affirmationContent}</p>
         )}
 
         {onChant && (

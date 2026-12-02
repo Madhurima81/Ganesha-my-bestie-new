@@ -1,4 +1,12 @@
 # CHANGELOG.md
+
+## [2026-12-02 f] - First read-along word highlight pilot
+
+**Changed:** The Mandala petal's Mooshika `AffirmationCard` now highlights the affirmation word by word when its recorded “Say with me” line plays. It uses the exact MP3 path even before the clip manifest is ready, samples the MP3 clock with requestAnimationFrame, groups the quick phrase “at a,” clears when playback ends or the card closes, and uses reduced-motion-safe gold styling. Other symbols and sidebar cards keep their existing behavior.
+
+**Timing adjustment:** After Madhurima reported that the highlight lagged, moved all Mooshika cues 80 ms earlier; the grouped “at a” cue remains together.
+
+**Validation:** `npm run check:css` passed. The timing tokens and order were checked; `npm run build` transformed the app and emitted existing duplicate-key and missing-asset warnings, then stalled in chunk rendering and was interrupted. The iPad playback/close check and by-ear timing review are still pending.
 Append one entry per work session. Newest on top.
 ## [2026-12-02 e] - iPad QA round 2: swipe direction, finished scenes stay finished, symbol card, "bounce" pass
 **Touched (pushed to staging up to 7db18a53):** Modak FlowerJourneyGame2 (bush swipe), NewModakSceneV7 (Play Again resets garland checkpoints), pond PondSceneSimplifiedV4 + PondScene.css + lotus-bloom webp, NirvighnamGame (reeds), SamaprabhaGame (fawn), EarsSoundMatchGame(.css/.jsx), SymbolAutoReveal + symbolGifs.js + 8 `*-first.webp`, tusk flow JSONs + TuskBeatPlayerLive (bunny blink), GameStateManager + SceneCompletionCelebration (finished-once mark), KNOWN_PITFALLS #70-#72, DECISIONS (Mooshika hand PENDING).
