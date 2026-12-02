@@ -20,6 +20,17 @@ import tuskStill from './images/symbol-gifs/tusk-still.webp';
 import lotusStill from './images/symbol-gifs/lotus-still.webp';
 import modakStill from './images/symbol-gifs/modak-still.webp';
 
+// The FIRST frame of each GIF as a still: the reveal card's lone icon shows it, and the card front starts on it,
+// so the animation visibly begins on the card (not before it). QA 2026-12-02.
+import mooshikaFirst from './images/symbol-gifs/mooshika-first.webp';
+import trunkFirst from './images/symbol-gifs/trunk-first.webp';
+import bellyFirst from './images/symbol-gifs/belly-first.webp';
+import eyesFirst from './images/symbol-gifs/eyes-first.webp';
+import earsFirst from './images/symbol-gifs/ears-first.webp';
+import tuskFirst from './images/symbol-gifs/tusk-first.webp';
+import lotusFirst from './images/symbol-gifs/lotus-first.webp';
+import modakFirst from './images/symbol-gifs/modak-first.webp';
+
 // Same names the scenes already use for their coloured symbol pictures, so a scene only changes its import line.
 export const symbolMooshikaColored = mooshika;
 export const symbolTrunkColored = trunk;
@@ -39,3 +50,15 @@ export const SYMBOL_MOUNTAIN_STILLS = {
   mooshika: mooshikaStill, trunk: trunkStill, belly: bellyStill, bigbelly: bellyStill, bigBelly: bellyStill,
   eyes: eyesStill, eye: eyesStill, ears: earsStill, ear: earsStill, tusk: tuskStill, lotus: lotusStill, modak: modakStill,
 };
+
+// Reverse lookups by GIF url (what the scenes pass around): first frame / last frame of that same symbol.
+const FIRST_BY_GIF = new Map([
+  [mooshika, mooshikaFirst], [trunk, trunkFirst], [belly, bellyFirst], [eyes, eyesFirst],
+  [ears, earsFirst], [tusk, tuskFirst], [lotus, lotusFirst], [modak, modakFirst],
+]);
+const STILL_BY_GIF = new Map([
+  [mooshika, mooshikaStill], [trunk, trunkStill], [belly, bellyStill], [eyes, eyesStill],
+  [ears, earsStill], [tusk, tuskStill], [lotus, lotusStill], [modak, modakStill],
+]);
+export const getSymbolFirstFrame = (gifUrl) => FIRST_BY_GIF.get(gifUrl) || null;
+export const getSymbolLastFrame = (gifUrl) => STILL_BY_GIF.get(gifUrl) || null;

@@ -677,3 +677,6 @@
 @media (prefers-reduced-motion: reduce) {
   .ears-source.ears-source--revealing > .pose-image { animation: earsRevealGlow 1400ms ease-out both; }
 }
+/* Ears finished: the bushes (left bush, spring, grass) stay visible through the success line at full
+   strength; they no longer fade out or vanish (replaces the old .resolving fade). */
+.ears-source.ears-source--done.locked:not(.playing) { opacity: 1; }

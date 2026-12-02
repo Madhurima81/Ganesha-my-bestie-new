@@ -1002,9 +1002,9 @@ const EarsSoundMatchGame = ({
       const nextIndex = roundIndex + 1;
       if (nextIndex >= ROUNDS.length) {
         setPhase(PHASE.COMPLETE);
-        // Let the listening zones fade, then remove them so the payoff is
-        // just the two resolved, happy animals — no leftover clutter.
-        schedule(() => setZonesHidden(true), 700);
+        // The three bushes (and the revealed spring / grass) now STAY through the success line
+        // (QA 2026-12-02): they used to fade out ("resolving") and be removed 700ms later, so the
+        // scene emptied before the completion line was spoken.
 
         const positions = {
           elephant: ANIMAL_POSITIONS.elephant,
@@ -1154,7 +1154,7 @@ const EarsSoundMatchGame = ({
         return (
           <div
             key={zone.id}
-            className={`ears-source${revealAnim} ${locked ? 'locked' : 'ready'} ${isPlaying ? 'playing' : ''} ${isWrong ? 'wrong' : ''} ${isHinted ? 'hinted' : ''} ${isCorrect ? 'correct' : ''} ${isComplete ? 'resolving' : ''} ${debugMode && selectedDebugKey === zone.layoutKey ? 'is-debug-selected' : ''}`}
+            className={`ears-source${revealAnim} ${locked ? 'locked' : 'ready'} ${isPlaying ? 'playing' : ''} ${isWrong ? 'wrong' : ''} ${isHinted ? 'hinted' : ''} ${isCorrect ? 'correct' : ''} ${isComplete ? 'ears-source--done' : ''} ${debugMode && selectedDebugKey === zone.layoutKey ? 'is-debug-selected' : ''}`}
             style={{ ...styleFromLayout(layout[zone.layoutKey]), '--source-index': index + 1 }}
             onPointerDown={(e) => debugMode && startDebugDrag(e, zone.layoutKey)}
             aria-hidden="true"

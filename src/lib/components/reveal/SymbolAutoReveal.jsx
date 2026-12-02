@@ -4,6 +4,7 @@ import { playCardRevealChime } from "../../services/AudioService";
 import { getCollectionTarget } from "../../utils/collectionTarget";
 import { getGifDurationMs } from "../../utils/gifDuration";
 import useFreshAnimSrc from "../../hooks/useFreshAnimSrc";
+import { getSymbolFirstFrame, getSymbolLastFrame } from "../../../zones/symbol-mountain/shared/symbolGifs";
 import "./SymbolAutoReveal.css";
 
 /**
@@ -43,6 +44,18 @@ export default function SymbolAutoReveal({
   const symbolImage = useFreshAnimSrc(symbolImageProp);
   // 'icon' → 'card' → 'flip' → 'ready' → 'fly'
   const [phase, setPhase] = useState("icon");
+
+  // The symbol animation plays ON THE CARD, after the card has appeared (QA 2026-12-02, same for every
+  // symbol incl. Tusk): the lone icon and the card front start on the animation's FIRST frame; the card
+  // front switches to the (fresh) animation when the card appears; the flip waits for it to finish; the
+  // back / fly-away icons use the finished last frame. Pictures with no first-frame still keep the old
+  // behaviour (animation plays on the lone icon).
+  const firstFrame = getSymbolFirstFrame(symbolImageProp);
+  const lastFrame = getSymbolLastFrame(symbolImageProp);
+  const animOnCard = Boolean(firstFrame);
+  const soloSrc = animOnCard ? firstFrame : symbolImage;
+  const frontSrc = animOnCard && phase === "icon" ? firstFrame : symbolImage;
+  const backSrc = animOnCard ? (lastFrame || symbolImage) : symbolImage;
   const timers = useRef([]);
   const { speak, stop: stopSpokenVoice } = useGaneshaVoice();
   const voPlayedRef = useRef(false);
@@ -71,7 +84,10 @@ export default function SymbolAutoReveal({
     const baseFlipMs = 380 + 420 + 280;
     getGifDurationMs(symbolImageProp).then((gifMs) => {
       if (cancelled) return;
-      const flipMs = Math.min(Math.max(baseFlipMs, gifMs + 300), 6000);
+      // On-card animation starts when the card has appeared (380 icon + 420 fade-in), so wait for it too.
+      const flipMs = animOnCard
+        ? Math.min(Math.max(baseFlipMs, 380 + 420 + gifMs + 300), 6800)
+        : Math.min(Math.max(baseFlipMs, gifMs + 300), 6000);
       after(() => setPhase("flip"), flipMs);
       after(() => setPhase("ready"), flipMs + 580);
     });
@@ -202,7 +218,7 @@ export default function SymbolAutoReveal({
       )}
 
       <img
-        src={symbolImage}
+        src={soloSrc}
         alt=""
         className={`sar-solo sar-solo--${phase === "icon" ? "in" : "out"}`}
       />
@@ -235,19 +251,19 @@ export default function SymbolAutoReveal({
             .join(" ")}
         >
           <div className="sar-face sar-front">
-            <img src={symbolImage} alt={symbolName} className="sar-icon" />
+            <img src={frontSrc} alt={symbolName} className="sar-icon" />
           </div>
 
           <div className="sar-face sar-back">
             <img
-              src={symbolImage}
+              src={backSrc}
               alt=""
               className={`sar-fly-icon${flying ? " sar-fly-icon--show" : ""}`}
             />
 
             <div className={`sar-back-body${flying ? " sar-back-body--gone" : ""}`}>
               {/* Phone landscape only (hidden by CSS elsewhere): symbol beside the text. */}
-              <img src={symbolImage} alt="" aria-hidden="true" className="sar-back-icon" />
+              <img src={backSrc} alt="" aria-hidden="true" className="sar-back-icon" />
               <div className="sar-back-text">
                 <h3 className="sar-name">{symbolName}</h3>
                 <p className="sar-affirmation">{affirmation}</p>
