@@ -693,7 +693,7 @@ export default function SarvadaGame({
     };
   })();
   return (
-    <div className={`sarvada-game${hideElements ? ' is-hidden' : ''}${flash ? ' flash' : ''}${isPaused ? ' is-paused' : ''}`} onContextMenu={(e) => e.preventDefault()}>
+    <div data-phase={cfg.id} className={`sarvada-game${hideElements ? ' is-hidden' : ''}${flash ? ' flash' : ''}${isPaused ? ' is-paused' : ''}`} onContextMenu={(e) => e.preventDefault()}>
       <PoseImage
         className="sarvada-bg"
         src={cfg.bg}

@@ -832,3 +832,45 @@
   user-select: none;
   -webkit-user-drag: none;
 }
+
+/* Sky life (QA 2026-12-02): by day a soft warm sunlight wash breathes across the top of the sky; at night
+   tiny stars twinkle in the upper sky. Both are broad, position-independent overlays on one pseudo-element,
+   under the cards and boat (z-index 1), so they line up on every screen shape. */
+.sarvada-game::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+}
+.sarvada-game[data-phase='morning']::before,
+.sarvada-game[data-phase='afternoon']::before {
+  background: radial-gradient(ellipse 55% 38% at 50% 8%, rgba(255, 226, 140, 0.55), rgba(255, 226, 140, 0) 70%);
+  animation: sarvadaSunWash 4.5s ease-in-out infinite;
+}
+.sarvada-game[data-phase='night']::before {
+  background-image:
+    radial-gradient(circle 4px at 12% 10%, #fff 30%, rgba(255,255,255,0) 100%),
+    radial-gradient(circle 4px at 27% 22%, #fff 30%, rgba(255,255,255,0) 100%),
+    radial-gradient(circle 3px at 38% 7%, #fff 30%, rgba(255,255,255,0) 100%),
+    radial-gradient(circle 4px at 64% 14%, #fff 30%, rgba(255,255,255,0) 100%),
+    radial-gradient(circle 3px at 78% 25%, #fff 30%, rgba(255,255,255,0) 100%),
+    radial-gradient(circle 4px at 90% 9%, #fff 30%, rgba(255,255,255,0) 100%),
+    radial-gradient(circle 3px at 8% 32%, #fff 30%, rgba(255,255,255,0) 100%),
+    radial-gradient(circle 4px at 55% 30%, #fff 30%, rgba(255,255,255,0) 100%);
+  animation: sarvadaStarTwinkle 3.2s ease-in-out infinite;
+}
+@keyframes sarvadaSunWash {
+  0%, 100% { opacity: 0.35; }
+  50%      { opacity: 0.85; }
+}
+@keyframes sarvadaStarTwinkle {
+  0%, 100% { opacity: 0.25; }
+  50%      { opacity: 0.95; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sarvada-game[data-phase='morning']::before,
+  .sarvada-game[data-phase='afternoon']::before { animation: none; opacity: 0.5; }
+  .sarvada-game[data-phase='night']::before { animation: none; opacity: 0.7; }
+}
