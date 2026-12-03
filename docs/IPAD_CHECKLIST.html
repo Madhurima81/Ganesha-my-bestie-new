@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GMB iPad checklist</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;padding:16px 16px 90px;color:#222}
+h1{font-size:20px}h2{font-size:17px;margin-top:26px}
+.item{border-bottom:1px solid #ddd;padding:8px 0}
+label{display:flex;gap:10px;align-items:center;min-height:36px}
+input[type=checkbox]{width:24px;height:24px;flex:none}
+input[type=text],textarea{width:100%;box-sizing:border-box;padding:6px;font-size:15px;border:1px solid #ccc;border-radius:6px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #ccc;padding:10px 16px;display:flex;gap:12px;align-items:center}
+button{font-size:16px;padding:8px 14px}
+h3{font-size:15px;margin:14px 0 2px;color:#555}
+.tabs{position:sticky;top:0;background:#fff;display:flex;flex-wrap:wrap;gap:6px;padding:8px 0;border-bottom:2px solid #ccc}
+.tabs button{border:1px solid #999;background:#f4f4f4;border-radius:8px}
+.tabs button.on{background:#5b3fa8;color:#fff;border-color:#5b3fa8}
+</style></head><body>
+<div class="tabs"><button type="button" data-tab="base" class="on">Orientation &amp; effects</button><button type="button" data-tab="sm">Symbol Mountain</button><button type="button" data-tab="sr">Shloka River</button><button type="button" data-tab="hut">About Me Hut</button><button type="button" data-tab="other">Map, setup, voice</button></div>
+<section class="panel" id="tab-base">
+<h1>9. iPad: orientation, tap/drag effects, read-along (added 2026-12-03)</h1>
+<p>Setup:</p>
+<div class="item" data-k="c1"><label><input type="checkbox"> <span>Parent Dashboard → Settings shows version f50b6cb3 or newer</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c2"><label><input type="checkbox"> <span>iPad Rotation Lock is OFF</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c3"><label><input type="checkbox"> <span>Tested in Safari</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c4"><label><input type="checkbox"> <span>Tested in Chrome</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c5"><label><input type="checkbox"> <span>Tested in the Home Screen app</span></label><input type="text" placeholder="note / what failed"></div>
+<h2>9.1 Rotation</h2>
+<div class="item" data-k="c6"><label><input type="checkbox"> <span>Opening upright shows &quot;Turn me sideways to play!&quot; straight away, no flash of the app</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c7"><label><input type="checkbox"> <span>Rotate to landscape: screen goes, page fills the width, no white strip on the right</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c8"><label><input type="checkbox"> <span>Both landscape directions work</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c9"><label><input type="checkbox"> <span>Rotating back and forth quickly never leaves it stuck</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c10"><label><input type="checkbox"> <span>Taps don&#x27;t reach the app under the rotate screen</span></label><input type="text" placeholder="note / what failed"></div>
+<h2>9.2 Rotate screen on every part of the app</h2>
+<div class="item" data-k="c11"><label><input type="checkbox"> <span>Setup screens (splash, parent gate, name, avatar, install prompt)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c12"><label><input type="checkbox"> <span>Map, Zone Welcome, Parent Dashboard</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c13"><label><input type="checkbox"> <span>A Symbol Mountain scene</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c14"><label><input type="checkbox"> <span>A Shloka River scene</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c15"><label><input type="checkbox"> <span>An About Me Hut scene</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c16"><label><input type="checkbox"> <span>Opening modal, completion modal, symbol card</span></label><input type="text" placeholder="note / what failed"></div>
+<h2>9.3 Leave in landscape, return holding upright (then rotate: correct layout)</h2>
+<div class="item" data-k="c17"><label><input type="checkbox"> <span>Switch browser tab</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c18"><label><input type="checkbox"> <span>Switch to another app</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c19"><label><input type="checkbox"> <span>Home button / swipe home</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c20"><label><input type="checkbox"> <span>Lock screen, wait a minute, unlock</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c21"><label><input type="checkbox"> <span>Reverse: leave upright, return in landscape; rotate screen does not stay up</span></label><input type="text" placeholder="note / what failed"></div>
+<h2>9.4 3-2-1 countdown on return (shows on top; voice, hints, timers wait)</h2>
+<div class="item" data-k="c22"><label><input type="checkbox"> <span>Opening modal</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c23"><label><input type="checkbox"> <span>Discovery card</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c24"><label><input type="checkbox"> <span>Completion modal</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c25"><label><input type="checkbox"> <span>Tusk rhythm game</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c26"><label><input type="checkbox"> <span>Pond</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c27"><label><input type="checkbox"> <span>A Shloka River game</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c28"><label><input type="checkbox"> <span>Return upright, then rotate: game not frozen (note whether the countdown was seen)</span></label><input type="text" placeholder="note / what failed"></div>
+<h2>9.5 Rotating mid-action</h2>
+<div class="item" data-k="c29"><label><input type="checkbox"> <span>Rotate while dragging: nothing stays stuck or lifted</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c30"><label><input type="checkbox"> <span>Rotate while voice plays (note whether voice carries on behind the rotate screen)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c31"><label><input type="checkbox"> <span>After rotating back, drop targets and tap spots line up with pictures</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c32"><p>Split View / Slide Over (known limit, just note what happens):</p><input type="text"></div>
+<h2>9.6 Livelier taps (squish, bounce, gold ring)</h2>
+<div class="item" data-k="c33"><label><input type="checkbox"> <span>Map zone pictures (ring starts at the finger)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c34"><label><input type="checkbox"> <span>Avatars, including Add Friend</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c35"><label><input type="checkbox"> <span>Zone Welcome buttons, scene cards, replay card</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c36"><label><input type="checkbox"> <span>Opening and completion modal buttons</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c37"><label><input type="checkbox"> <span>Locked zones show NO effect</span></label><input type="text" placeholder="note / what failed"></div>
+<h2>9.7 Ordinary tap press</h2>
+<div class="item" data-k="c38"><label><input type="checkbox"> <span>Symbol Mountain tap objects</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c39"><label><input type="checkbox"> <span>Shloka River tap objects</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c40"><label><input type="checkbox"> <span>About Me Hut tap objects</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c41"><label><input type="checkbox"> <span>Big background areas don&#x27;t squish</span></label><input type="text" placeholder="note / what failed"></div>
+<h2>9.8 Drag (lift, grow, tilt, shadow)</h2>
+<div class="item" data-k="c42"><label><input type="checkbox"> <span>Modak: Mooshika</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c43"><label><input type="checkbox"> <span>Modak: garland flowers</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c44"><label><input type="checkbox"> <span>Tusk rhythm game</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c45"><label><input type="checkbox"> <span>Vakratunda</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c46"><label><input type="checkbox"> <span>Mahakaya</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c47"><label><input type="checkbox"> <span>Nirvighnam</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c48"><label><input type="checkbox"> <span>Kurumedeva</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c49"><label><input type="checkbox"> <span>Family Tree</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c50"><label><input type="checkbox"> <span>Other About Me Hut drag items (not fully checked; note any with no lift)</span></label><input type="text" placeholder="note / what failed"></div>
+<h2>9.9 Press and hold (sink, throb, gold glow)</h2>
+<div class="item" data-k="c51"><label><input type="checkbox"> <span>Samaprabha: effect is on the thing you&#x27;re meant to press</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c52"><label><input type="checkbox"> <span>Pond lotus</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c53"><label><input type="checkbox"> <span>Pond rock</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c54"><label><input type="checkbox"> <span>Modak: Mooshika</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c55"><label><input type="checkbox"> <span>Nirvighnam hold step</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c56"><label><input type="checkbox"> <span>Sliding the finger off ends the glow</span></label><input type="text" placeholder="note / what failed"></div>
+<h2>9.10 Swipe (lean, slight grow)</h2>
+<div class="item" data-k="c57"><label><input type="checkbox"> <span>Modak flower journey bushes</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c58"><label><input type="checkbox"> <span>Pond reeds</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c59"><label><input type="checkbox"> <span>Nirvighnam swipe</span></label><input type="text" placeholder="note / what failed"></div>
+<h2>9.11 Nothing breaks</h2>
+<div class="item" data-k="c60"><label><input type="checkbox"> <span>Nothing stays lifted, shrunk or glowing after letting go</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c61"><label><input type="checkbox"> <span>Mirrored pictures don&#x27;t flip when touched (especially Nirvighnam)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c62"><label><input type="checkbox"> <span>Objects don&#x27;t jump; drops still land</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c63"><label><input type="checkbox"> <span>Second finger / resting palm leaves nothing stuck</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c64"><label><input type="checkbox"> <span>Leave the app mid-drag and return: nothing stuck</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c65"><label><input type="checkbox"> <span>Dragging is smooth, no lag</span></label><input type="text" placeholder="note / what failed"></div>
+<p>No tap effect expected yet: mandala petals, Suryakoti rubbing area.</p>
+<h2>9.12 Read-along (Mooshika card from a Mandala petal, tap the speaker)</h2>
+<div class="item" data-k="c66"><label><input type="checkbox"> <span>Gold word changes as you hear it (not before or after)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c67"><label><input type="checkbox"> <span>&quot;at a&quot; lights up together</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c68"><label><input type="checkbox"> <span>Highlight clears when the line ends</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c69"><label><input type="checkbox"> <span>Tapping speaker again restarts cleanly, no overlapping voices</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c70"><label><input type="checkbox"> <span>Closing the card mid-line stops voice and highlight</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c71"><label><input type="checkbox"> <span>Switching apps mid-line and returning leaves no word stuck lit</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c72"><label><input type="checkbox"> <span>First play after opening the app is as well timed as the second</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="c73"><p>Read-along lead value from /read-along-tuner.html (now 0.12):</p><input type="text"></div>
+</section>
+<section class="panel" id="tab-sm" hidden>
+<h2>Symbol Mountain 1 - Modak</h2>
+<h3>This scene</h3>
+<div class="item" data-k="s-sm1-n1"><label><input type="checkbox"> <span>Drag Mooshika: lifts, grows, tilts, shadow</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm1-n2"><label><input type="checkbox"> <span>Drag garland flowers: lift; drop lands</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm1-n3"><label><input type="checkbox"> <span>Press and hold Mooshika: sink, throb, gold glow</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm1-n4"><label><input type="checkbox"> <span>Bushes: only a left-to-right swipe opens; right-to-left springs back</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm1-n5"><label><input type="checkbox"> <span>Flower makes a full turn to its slot and lands with a bounce</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm1-n6"><label><input type="checkbox"> <span>String sags and wobbles on every placement</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm1-n7"><label><input type="checkbox"> <span>Play Again: garland starts unbuilt, no &quot;Drag it to Ganesha&quot; early</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm1-n8"><label><input type="checkbox"> <span>Known open bug: does the &quot;Press and hold&quot; hand show twice on first play? (note)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm1-n9"><label><input type="checkbox"> <span>Symbol cards: animation plays on the card, then card flips</span></label><input type="text" placeholder="note / what failed"></div>
+<h3>Every-scene checks</h3>
+<div class="item" data-k="s-sm1-e1"><label><input type="checkbox"> <span>Voice: opening line is the recorded voice (no robot/device voice)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm1-e2"><label><input type="checkbox"> <span>Voice: instructions and success lines all recorded (note any line that falls back)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm1-e3"><label><input type="checkbox"> <span>Voice: wait for the idle hint, it is recorded too</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm1-e4"><label><input type="checkbox"> <span>Voice: no silent line, no two voices at once, replay button works</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm1-e5"><label><input type="checkbox"> <span>Voice: still recorded after leaving and returning, and after Play Again</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm1-e6"><label><input type="checkbox"> <span>Animations (GIF/WebP) play, none stuck on a still picture</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm1-e7"><label><input type="checkbox"> <span>Animations play again after Continue and after Play Again</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm1-e8"><label><input type="checkbox"> <span>Taps squish; big background areas don&#x27;t</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm1-e9"><label><input type="checkbox"> <span>3-2-1 countdown on return mid-scene: on top; voice, hints and timers wait</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm1-e10"><label><input type="checkbox"> <span>Opening modal: icons land one by one, then bob</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm1-e11"><label><input type="checkbox"> <span>Closing modal: &quot;You earned&quot;, gold rings, sparkle burst, symbol tap pulse, button glow, sparkles</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm1-e12"><label><input type="checkbox"> <span>Play Again starts clean</span></label><input type="text" placeholder="note / what failed"></div>
+<h2>Symbol Mountain 2 - Pond</h2>
+<h3>This scene</h3>
+<div class="item" data-k="s-sm2-n1"><label><input type="checkbox"> <span>Hold the rock: press-and-hold effect</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm2-n2"><label><input type="checkbox"> <span>Reeds and flowers: left-to-right only</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm2-n3"><label><input type="checkbox"> <span>Hold the lotus: effect shows</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm2-n4"><label><input type="checkbox"> <span>Lotus bloom about 1s, no flicker or shrink-grow pop</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm2-n5"><label><input type="checkbox"> <span>Water reaches lotus: bud rises, no flicker, one settle bounce</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm2-n6"><label><input type="checkbox"> <span>Symbol cards: animation plays on the card, then card flips</span></label><input type="text" placeholder="note / what failed"></div>
+<h3>Every-scene checks</h3>
+<div class="item" data-k="s-sm2-e1"><label><input type="checkbox"> <span>Voice: opening line is the recorded voice (no robot/device voice)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm2-e2"><label><input type="checkbox"> <span>Voice: instructions and success lines all recorded (note any line that falls back)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm2-e3"><label><input type="checkbox"> <span>Voice: wait for the idle hint, it is recorded too</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm2-e4"><label><input type="checkbox"> <span>Voice: no silent line, no two voices at once, replay button works</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm2-e5"><label><input type="checkbox"> <span>Voice: still recorded after leaving and returning, and after Play Again</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm2-e6"><label><input type="checkbox"> <span>Animations (GIF/WebP) play, none stuck on a still picture</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm2-e7"><label><input type="checkbox"> <span>Animations play again after Continue and after Play Again</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm2-e8"><label><input type="checkbox"> <span>Taps squish; big background areas don&#x27;t</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm2-e9"><label><input type="checkbox"> <span>3-2-1 countdown on return mid-scene: on top; voice, hints and timers wait</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm2-e10"><label><input type="checkbox"> <span>Opening modal: icons land one by one, then bob</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm2-e11"><label><input type="checkbox"> <span>Closing modal: &quot;You earned&quot;, gold rings, sparkle burst, symbol tap pulse, button glow, sparkles</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm2-e12"><label><input type="checkbox"> <span>Play Again starts clean</span></label><input type="text" placeholder="note / what failed"></div>
+<h2>Symbol Mountain 3 - Forest Friends (eyes, ears, tusk)</h2>
+<h3>This scene</h3>
+<div class="item" data-k="s-sm3-n1"><label><input type="checkbox"> <span>Eyes: animals cheer once when happy</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm3-n2"><label><input type="checkbox"> <span>Ears: animals cheer once when happy</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm3-n3"><label><input type="checkbox"> <span>Ears: after spring and grass, the three bushes stay during the success line</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm3-n4"><label><input type="checkbox"> <span>Tusk: drag lift on items; rhythm game works</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm3-n5"><label><input type="checkbox"> <span>Tusk: bunny, bird and nest still as passed on 2 Dec</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm3-n6"><label><input type="checkbox"> <span>Symbol cards: animation plays on the card, then card flips</span></label><input type="text" placeholder="note / what failed"></div>
+<h3>Every-scene checks</h3>
+<div class="item" data-k="s-sm3-e1"><label><input type="checkbox"> <span>Voice: opening line is the recorded voice (no robot/device voice)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm3-e2"><label><input type="checkbox"> <span>Voice: instructions and success lines all recorded (note any line that falls back)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm3-e3"><label><input type="checkbox"> <span>Voice: wait for the idle hint, it is recorded too</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm3-e4"><label><input type="checkbox"> <span>Voice: no silent line, no two voices at once, replay button works</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm3-e5"><label><input type="checkbox"> <span>Voice: still recorded after leaving and returning, and after Play Again</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm3-e6"><label><input type="checkbox"> <span>Animations (GIF/WebP) play, none stuck on a still picture</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm3-e7"><label><input type="checkbox"> <span>Animations play again after Continue and after Play Again</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm3-e8"><label><input type="checkbox"> <span>Taps squish; big background areas don&#x27;t</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm3-e9"><label><input type="checkbox"> <span>3-2-1 countdown on return mid-scene: on top; voice, hints and timers wait</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm3-e10"><label><input type="checkbox"> <span>Opening modal: icons land one by one, then bob</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm3-e11"><label><input type="checkbox"> <span>Closing modal: &quot;You earned&quot;, gold rings, sparkle burst, symbol tap pulse, button glow, sparkles</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm3-e12"><label><input type="checkbox"> <span>Play Again starts clean</span></label><input type="text" placeholder="note / what failed"></div>
+<h2>Symbol Mountain 4 - Final scene</h2>
+<h3>This scene</h3>
+<div class="item" data-k="s-sm4-n1"><label><input type="checkbox"> <span>Placing a symbol: small sparkle burst, no glow</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm4-n2"><label><input type="checkbox"> <span>Mandala: each symbol pops, dips and settles on its petal</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm4-n3"><label><input type="checkbox"> <span>Petal tap opens the card; voice plays</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm4-n4"><label><input type="checkbox"> <span>Home after the 4th scene: map shows Shloka River open</span></label><input type="text" placeholder="note / what failed"></div>
+<h3>Every-scene checks</h3>
+<div class="item" data-k="s-sm4-e1"><label><input type="checkbox"> <span>Voice: opening line is the recorded voice (no robot/device voice)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm4-e2"><label><input type="checkbox"> <span>Voice: instructions and success lines all recorded (note any line that falls back)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm4-e3"><label><input type="checkbox"> <span>Voice: wait for the idle hint, it is recorded too</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm4-e4"><label><input type="checkbox"> <span>Voice: no silent line, no two voices at once, replay button works</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm4-e5"><label><input type="checkbox"> <span>Voice: still recorded after leaving and returning, and after Play Again</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm4-e6"><label><input type="checkbox"> <span>Animations (GIF/WebP) play, none stuck on a still picture</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm4-e7"><label><input type="checkbox"> <span>Animations play again after Continue and after Play Again</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm4-e8"><label><input type="checkbox"> <span>Taps squish; big background areas don&#x27;t</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm4-e9"><label><input type="checkbox"> <span>3-2-1 countdown on return mid-scene: on top; voice, hints and timers wait</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm4-e10"><label><input type="checkbox"> <span>Opening modal: icons land one by one, then bob</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm4-e11"><label><input type="checkbox"> <span>Closing modal: sparkles and button glow (badge screen has no &quot;You earned&quot;)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sm4-e12"><label><input type="checkbox"> <span>Play Again starts clean</span></label><input type="text" placeholder="note / what failed"></div>
+</section>
+<section class="panel" id="tab-sr" hidden>
+<h2>Shloka River 1 - Vakratunda / Mahakaya</h2>
+<h3>This scene</h3>
+<div class="item" data-k="s-sr1-n1"><label><input type="checkbox"> <span>Vakratunda drag: lift effect</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr1-n2"><label><input type="checkbox"> <span>Mahakaya drag: lift effect; drop lands</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr1-n3"><label><input type="checkbox"> <span>Raft bobs</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr1-n4"><label><input type="checkbox"> <span>Waiting animals breathe</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr1-n5"><label><input type="checkbox"> <span>Sanskrit words are heard as recordings</span></label><input type="text" placeholder="note / what failed"></div>
+<h3>Every-scene checks</h3>
+<div class="item" data-k="s-sr1-e1"><label><input type="checkbox"> <span>Voice: opening line is the recorded voice (no robot/device voice)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr1-e2"><label><input type="checkbox"> <span>Voice: instructions and success lines all recorded (note any line that falls back)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr1-e3"><label><input type="checkbox"> <span>Voice: wait for the idle hint, it is recorded too</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr1-e4"><label><input type="checkbox"> <span>Voice: no silent line, no two voices at once, replay button works</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr1-e5"><label><input type="checkbox"> <span>Voice: still recorded after leaving and returning, and after Play Again</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr1-e6"><label><input type="checkbox"> <span>Animations (GIF/WebP) play, none stuck on a still picture</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr1-e7"><label><input type="checkbox"> <span>Animations play again after Continue and after Play Again</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr1-e8"><label><input type="checkbox"> <span>Taps squish; big background areas don&#x27;t</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr1-e9"><label><input type="checkbox"> <span>3-2-1 countdown on return mid-scene: on top; voice, hints and timers wait</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr1-e10"><label><input type="checkbox"> <span>Opening modal: icons land one by one, then bob</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr1-e11"><label><input type="checkbox"> <span>Closing modal: &quot;You earned&quot;, gold rings, sparkle burst, symbol tap pulse, button glow, sparkles</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr1-e12"><label><input type="checkbox"> <span>Play Again starts clean</span></label><input type="text" placeholder="note / what failed"></div>
+<h2>Shloka River 2 - Suryakoti / Samaprabha</h2>
+<h3>This scene</h3>
+<div class="item" data-k="s-sr2-n1"><label><input type="checkbox"> <span>Suryakoti: bunny arrives with a bounce</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr2-n2"><label><input type="checkbox"> <span>Suryakoti: sun glows</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr2-n3"><label><input type="checkbox"> <span>Samaprabha: hold effect is on the thing to press</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr2-n4"><label><input type="checkbox"> <span>Samaprabha: shadow-to-real pop on reveal</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr2-n5"><label><input type="checkbox"> <span>Fawn hops, stays, then walks off during the success line</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr2-n6"><label><input type="checkbox"> <span>Sanskrit words are heard as recordings</span></label><input type="text" placeholder="note / what failed"></div>
+<h3>Every-scene checks</h3>
+<div class="item" data-k="s-sr2-e1"><label><input type="checkbox"> <span>Voice: opening line is the recorded voice (no robot/device voice)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr2-e2"><label><input type="checkbox"> <span>Voice: instructions and success lines all recorded (note any line that falls back)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr2-e3"><label><input type="checkbox"> <span>Voice: wait for the idle hint, it is recorded too</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr2-e4"><label><input type="checkbox"> <span>Voice: no silent line, no two voices at once, replay button works</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr2-e5"><label><input type="checkbox"> <span>Voice: still recorded after leaving and returning, and after Play Again</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr2-e6"><label><input type="checkbox"> <span>Animations (GIF/WebP) play, none stuck on a still picture</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr2-e7"><label><input type="checkbox"> <span>Animations play again after Continue and after Play Again</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr2-e8"><label><input type="checkbox"> <span>Taps squish; big background areas don&#x27;t</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr2-e9"><label><input type="checkbox"> <span>3-2-1 countdown on return mid-scene: on top; voice, hints and timers wait</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr2-e10"><label><input type="checkbox"> <span>Opening modal: icons land one by one, then bob</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr2-e11"><label><input type="checkbox"> <span>Closing modal: &quot;You earned&quot;, gold rings, sparkle burst, symbol tap pulse, button glow, sparkles</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr2-e12"><label><input type="checkbox"> <span>Play Again starts clean</span></label><input type="text" placeholder="note / what failed"></div>
+<h2>Shloka River 3 - Nirvighnam / Kurumedeva</h2>
+<h3>This scene</h3>
+<div class="item" data-k="s-sr3-n1"><label><input type="checkbox"> <span>Drag lift (both games)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr3-n2"><label><input type="checkbox"> <span>Hold step: sink, throb, glow</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr3-n3"><label><input type="checkbox"> <span>Reeds: left-to-right only; right-to-left small pulse, hint after 3 tries</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr3-n4"><label><input type="checkbox"> <span>Mirrored pictures do not flip when touched</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr3-n5"><label><input type="checkbox"> <span>Turtle hops home; egg wobbles</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr3-n6"><label><input type="checkbox"> <span>Kurumedeva friend glow shows</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr3-n7"><label><input type="checkbox"> <span>Sanskrit words are heard as recordings</span></label><input type="text" placeholder="note / what failed"></div>
+<h3>Every-scene checks</h3>
+<div class="item" data-k="s-sr3-e1"><label><input type="checkbox"> <span>Voice: opening line is the recorded voice (no robot/device voice)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr3-e2"><label><input type="checkbox"> <span>Voice: instructions and success lines all recorded (note any line that falls back)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr3-e3"><label><input type="checkbox"> <span>Voice: wait for the idle hint, it is recorded too</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr3-e4"><label><input type="checkbox"> <span>Voice: no silent line, no two voices at once, replay button works</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr3-e5"><label><input type="checkbox"> <span>Voice: still recorded after leaving and returning, and after Play Again</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr3-e6"><label><input type="checkbox"> <span>Animations (GIF/WebP) play, none stuck on a still picture</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr3-e7"><label><input type="checkbox"> <span>Animations play again after Continue and after Play Again</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr3-e8"><label><input type="checkbox"> <span>Taps squish; big background areas don&#x27;t</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr3-e9"><label><input type="checkbox"> <span>3-2-1 countdown on return mid-scene: on top; voice, hints and timers wait</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr3-e10"><label><input type="checkbox"> <span>Opening modal: icons land one by one, then bob</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr3-e11"><label><input type="checkbox"> <span>Closing modal: &quot;You earned&quot;, gold rings, sparkle burst, symbol tap pulse, button glow, sparkles</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr3-e12"><label><input type="checkbox"> <span>Play Again starts clean</span></label><input type="text" placeholder="note / what failed"></div>
+<h2>Shloka River 4 - Sarvakaryeshu / Sarvada</h2>
+<h3>This scene</h3>
+<div class="item" data-k="s-sr4-n1"><label><input type="checkbox"> <span>Boat cheers, drifts and leaves a wake</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr4-n2"><label><input type="checkbox"> <span>Sarvada day phases: sunlight wash</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr4-n3"><label><input type="checkbox"> <span>Sarvada night: stars twinkle</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr4-n4"><label><input type="checkbox"> <span>Sanskrit words are heard as recordings</span></label><input type="text" placeholder="note / what failed"></div>
+<h3>Every-scene checks</h3>
+<div class="item" data-k="s-sr4-e1"><label><input type="checkbox"> <span>Voice: opening line is the recorded voice (no robot/device voice)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr4-e2"><label><input type="checkbox"> <span>Voice: instructions and success lines all recorded (note any line that falls back)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr4-e3"><label><input type="checkbox"> <span>Voice: wait for the idle hint, it is recorded too</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr4-e4"><label><input type="checkbox"> <span>Voice: no silent line, no two voices at once, replay button works</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr4-e5"><label><input type="checkbox"> <span>Voice: still recorded after leaving and returning, and after Play Again</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr4-e6"><label><input type="checkbox"> <span>Animations (GIF/WebP) play, none stuck on a still picture</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr4-e7"><label><input type="checkbox"> <span>Animations play again after Continue and after Play Again</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr4-e8"><label><input type="checkbox"> <span>Taps squish; big background areas don&#x27;t</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr4-e9"><label><input type="checkbox"> <span>3-2-1 countdown on return mid-scene: on top; voice, hints and timers wait</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr4-e10"><label><input type="checkbox"> <span>Opening modal: icons land one by one, then bob</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr4-e11"><label><input type="checkbox"> <span>Closing modal: &quot;You earned&quot;, gold rings, sparkle burst, symbol tap pulse, button glow, sparkles</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr4-e12"><label><input type="checkbox"> <span>Play Again starts clean</span></label><input type="text" placeholder="note / what failed"></div>
+<h2>Shloka River 5 - Finale</h2>
+<h3>This scene</h3>
+<div class="item" data-k="s-sr5-n1"><label><input type="checkbox"> <span>No new effects: finale plays through to the end</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr5-n2"><label><input type="checkbox"> <span>Full shloka and each word are heard as recordings</span></label><input type="text" placeholder="note / what failed"></div>
+<h3>Every-scene checks</h3>
+<div class="item" data-k="s-sr5-e1"><label><input type="checkbox"> <span>Voice: opening line is the recorded voice (no robot/device voice)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr5-e2"><label><input type="checkbox"> <span>Voice: instructions and success lines all recorded (note any line that falls back)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr5-e3"><label><input type="checkbox"> <span>Voice: wait for the idle hint, it is recorded too</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr5-e4"><label><input type="checkbox"> <span>Voice: no silent line, no two voices at once, replay button works</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr5-e5"><label><input type="checkbox"> <span>Voice: still recorded after leaving and returning, and after Play Again</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr5-e6"><label><input type="checkbox"> <span>Animations (GIF/WebP) play, none stuck on a still picture</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr5-e7"><label><input type="checkbox"> <span>Animations play again after Continue and after Play Again</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr5-e8"><label><input type="checkbox"> <span>Taps squish; big background areas don&#x27;t</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr5-e9"><label><input type="checkbox"> <span>3-2-1 countdown on return mid-scene: on top; voice, hints and timers wait</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr5-e10"><label><input type="checkbox"> <span>Opening modal: icons land one by one, then bob</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr5-e11"><label><input type="checkbox"> <span>Closing modal: sparkles and button glow (badge screen has no &quot;You earned&quot;)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-sr5-e12"><label><input type="checkbox"> <span>Play Again starts clean</span></label><input type="text" placeholder="note / what failed"></div>
+</section>
+<section class="panel" id="tab-hut" hidden>
+<h2>About Me Hut 1 - Family Tree</h2>
+<h3>This scene</h3>
+<div class="item" data-k="s-h1-n1"><label><input type="checkbox"> <span>Drag lift; drop lands</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h1-n2"><label><input type="checkbox"> <span>Deities pop and settle in circles; small wave when all four met</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h1-n3"><label><input type="checkbox"> <span>Each person bounces into the tree; name tag pops</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h1-n4"><label><input type="checkbox"> <span>Side-by-side card: people pop in one after another</span></label><input type="text" placeholder="note / what failed"></div>
+<h3>Every-scene checks</h3>
+<div class="item" data-k="s-h1-e1"><label><input type="checkbox"> <span>Voice: opening line is the recorded voice (no robot/device voice)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h1-e2"><label><input type="checkbox"> <span>Voice: instructions and success lines all recorded (note any line that falls back)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h1-e3"><label><input type="checkbox"> <span>Voice: wait for the idle hint, it is recorded too</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h1-e4"><label><input type="checkbox"> <span>Voice: no silent line, no two voices at once, replay button works</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h1-e5"><label><input type="checkbox"> <span>Voice: still recorded after leaving and returning, and after Play Again</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h1-e6"><label><input type="checkbox"> <span>Animations (GIF/WebP) play, none stuck on a still picture</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h1-e7"><label><input type="checkbox"> <span>Animations play again after Continue and after Play Again</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h1-e8"><label><input type="checkbox"> <span>Taps squish; big background areas don&#x27;t</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h1-e9"><label><input type="checkbox"> <span>3-2-1 countdown on return mid-scene: on top; voice, hints and timers wait</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h1-e10"><label><input type="checkbox"> <span>Opening modal: icons land one by one, then bob</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h1-e11"><label><input type="checkbox"> <span>Closing modal: &quot;You earned&quot;, gold rings, sparkle burst, symbol tap pulse, button glow, sparkles</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h1-e12"><label><input type="checkbox"> <span>Play Again starts clean</span></label><input type="text" placeholder="note / what failed"></div>
+<h2>About Me Hut 2 - Favourite Food</h2>
+<h3>This scene</h3>
+<div class="item" data-k="s-h2-n1"><label><input type="checkbox"> <span>Shorter wait after picks does not cut off the voice</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h2-n2"><label><input type="checkbox"> <span>Comparison card: columns rise, items pop in</span></label><input type="text" placeholder="note / what failed"></div>
+<h3>Every-scene checks</h3>
+<div class="item" data-k="s-h2-e1"><label><input type="checkbox"> <span>Voice: opening line is the recorded voice (no robot/device voice)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h2-e2"><label><input type="checkbox"> <span>Voice: instructions and success lines all recorded (note any line that falls back)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h2-e3"><label><input type="checkbox"> <span>Voice: wait for the idle hint, it is recorded too</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h2-e4"><label><input type="checkbox"> <span>Voice: no silent line, no two voices at once, replay button works</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h2-e5"><label><input type="checkbox"> <span>Voice: still recorded after leaving and returning, and after Play Again</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h2-e6"><label><input type="checkbox"> <span>Animations (GIF/WebP) play, none stuck on a still picture</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h2-e7"><label><input type="checkbox"> <span>Animations play again after Continue and after Play Again</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h2-e8"><label><input type="checkbox"> <span>Taps squish; big background areas don&#x27;t</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h2-e9"><label><input type="checkbox"> <span>3-2-1 countdown on return mid-scene: on top; voice, hints and timers wait</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h2-e10"><label><input type="checkbox"> <span>Opening modal: icons land one by one, then bob</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h2-e11"><label><input type="checkbox"> <span>Closing modal: &quot;You earned&quot;, gold rings, sparkle burst, symbol tap pulse, button glow, sparkles</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h2-e12"><label><input type="checkbox"> <span>Play Again starts clean</span></label><input type="text" placeholder="note / what failed"></div>
+<h2>About Me Hut 3 - Dreams and Wishes</h2>
+<h3>This scene</h3>
+<div class="item" data-k="s-h3-n1"><label><input type="checkbox"> <span>Drag / tap effects work</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h3-n2"><label><input type="checkbox"> <span>Wish 1: faces hop when happy; Earth bounces on kind picks</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h3-n3"><label><input type="checkbox"> <span>Wish 2: food plops on plate; fed animals hop</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h3-n4"><label><input type="checkbox"> <span>Wish 3: reveal grows; butterflies and bird move</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h3-n5"><label><input type="checkbox"> <span>Dream: dream picture clears smoothly</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h3-n6"><label><input type="checkbox"> <span>Comparison card: items pop in</span></label><input type="text" placeholder="note / what failed"></div>
+<h3>Every-scene checks</h3>
+<div class="item" data-k="s-h3-e1"><label><input type="checkbox"> <span>Voice: opening line is the recorded voice (no robot/device voice)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h3-e2"><label><input type="checkbox"> <span>Voice: instructions and success lines all recorded (note any line that falls back)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h3-e3"><label><input type="checkbox"> <span>Voice: wait for the idle hint, it is recorded too</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h3-e4"><label><input type="checkbox"> <span>Voice: no silent line, no two voices at once, replay button works</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h3-e5"><label><input type="checkbox"> <span>Voice: still recorded after leaving and returning, and after Play Again</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h3-e6"><label><input type="checkbox"> <span>Animations (GIF/WebP) play, none stuck on a still picture</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h3-e7"><label><input type="checkbox"> <span>Animations play again after Continue and after Play Again</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h3-e8"><label><input type="checkbox"> <span>Taps squish; big background areas don&#x27;t</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h3-e9"><label><input type="checkbox"> <span>3-2-1 countdown on return mid-scene: on top; voice, hints and timers wait</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h3-e10"><label><input type="checkbox"> <span>Opening modal: icons land one by one, then bob</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h3-e11"><label><input type="checkbox"> <span>Closing modal: &quot;You earned&quot;, gold rings, sparkle burst, symbol tap pulse, button glow, sparkles</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h3-e12"><label><input type="checkbox"> <span>Play Again starts clean</span></label><input type="text" placeholder="note / what failed"></div>
+<h2>About Me Hut 4 - My Indian Story</h2>
+<h3>This scene</h3>
+<div class="item" data-k="s-h4-n1"><label><input type="checkbox"> <span>Region pin bounces on pick</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h4-n2"><label><input type="checkbox"> <span>Language and festival picks: icon bounces</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h4-n3"><label><input type="checkbox"> <span>House pop looks right</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h4-n4"><label><input type="checkbox"> <span>Comparison card: items pop in</span></label><input type="text" placeholder="note / what failed"></div>
+<h3>Every-scene checks</h3>
+<div class="item" data-k="s-h4-e1"><label><input type="checkbox"> <span>Voice: opening line is the recorded voice (no robot/device voice)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h4-e2"><label><input type="checkbox"> <span>Voice: instructions and success lines all recorded (note any line that falls back)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h4-e3"><label><input type="checkbox"> <span>Voice: wait for the idle hint, it is recorded too</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h4-e4"><label><input type="checkbox"> <span>Voice: no silent line, no two voices at once, replay button works</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h4-e5"><label><input type="checkbox"> <span>Voice: still recorded after leaving and returning, and after Play Again</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h4-e6"><label><input type="checkbox"> <span>Animations (GIF/WebP) play, none stuck on a still picture</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h4-e7"><label><input type="checkbox"> <span>Animations play again after Continue and after Play Again</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h4-e8"><label><input type="checkbox"> <span>Taps squish; big background areas don&#x27;t</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h4-e9"><label><input type="checkbox"> <span>3-2-1 countdown on return mid-scene: on top; voice, hints and timers wait</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h4-e10"><label><input type="checkbox"> <span>Opening modal: icons land one by one, then bob</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h4-e11"><label><input type="checkbox"> <span>Closing modal: sparkles and button glow (badge screen has no &quot;You earned&quot;)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-h4-e12"><label><input type="checkbox"> <span>Play Again starts clean</span></label><input type="text" placeholder="note / what failed"></div>
+</section>
+<section class="panel" id="tab-other" hidden>
+<h2>Onboarding (needs a fresh profile)</h2>
+<div class="item" data-k="s-o1-1"><label><input type="checkbox"> <span>Name field: icon swings, glows and hops once typed</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-o1-2"><label><input type="checkbox"> <span>Avatar: chosen friend sways</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-o1-3"><label><input type="checkbox"> <span>&quot;All set!&quot;: sparkles rise, button glows</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-o1-4"><label><input type="checkbox"> <span>Ganesha intro: gold glow, map drifts behind</span></label><input type="text" placeholder="note / what failed"></div>
+<h2>Main map</h2>
+<div class="item" data-k="s-o2-1"><label><input type="checkbox"> <span>Gold trail follows the dotted path and fills as scenes finish</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-o2-2"><label><input type="checkbox"> <span>Stamps under zone labels: one per scene, gold when done</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-o2-3"><label><input type="checkbox"> <span>Trees sway; current zone label glows</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-o2-4"><label><input type="checkbox"> <span>Locked zone wobbles while pressed</span></label><input type="text" placeholder="note / what failed"></div>
+<h2>Zone welcome</h2>
+<div class="item" data-k="s-o3-1"><label><input type="checkbox"> <span>Gold line between finished scene nodes</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-o3-2"><label><input type="checkbox"> <span>Nodes land one after another</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-o3-3"><label><input type="checkbox"> <span>Current node breathes; finished tick pops</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-o3-4"><label><input type="checkbox"> <span>Lock sways; Continue button glows</span></label><input type="text" placeholder="note / what failed"></div>
+<h2>Voice fallback hunt (robot / device voice instead of recording)</h2>
+<div class="item" data-k="s-o4-1"><label><input type="checkbox"> <span>Map and zone welcome lines</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-o4-2"><label><input type="checkbox"> <span>Onboarding lines</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-o4-3"><label><input type="checkbox"> <span>Symbol cards and affirmations</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-o4-4"><label><input type="checkbox"> <span>Idle hints in each zone (leave it untouched)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-o4-5"><label><input type="checkbox"> <span>Quick repeated taps during a voice line</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-o4-6"><label><input type="checkbox"> <span>First line right after opening the app</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-o4-7"><label><input type="checkbox"> <span>Offline (aeroplane mode) after download</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-o4-8"><label><input type="checkbox"> <span>Home Screen app: same as Safari</span></label><input type="text" placeholder="note / what failed"></div>
+<p>For every fallback, note: scene, what you had just done, and the words spoken. (Read-along is in the first tab, 9.12.)</p>
+</section>
+<h2>Other notes</h2>
+<div class="item" data-k="notes"><textarea rows="5"></textarea></div>
+<div class="bar"><span id="count"></span><button id="copy">Copy results</button><span id="msg"></span></div>
+<textarea id="out" rows="8" hidden readonly></textarea>
+<script>
+var KEY='gmb-ipad-checklist', data={};
+try{data=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){}
+var items=[].slice.call(document.querySelectorAll('.item'));
+function count(){var b=document.querySelectorAll('input[type=checkbox]');
+  document.getElementById('count').textContent=document.querySelectorAll('input[type=checkbox]:checked').length+' / '+b.length+' ticked';}
+items.forEach(function(it){
+  var k=it.getAttribute('data-k'), c=it.querySelector('input[type=checkbox]'), t=it.querySelector('input[type=text],textarea');
+  var v=data[k]||{}; if(c)c.checked=!!v.c; if(t)t.value=v.t||'';
+  it.addEventListener('input',save); it.addEventListener('change',save);
+  function save(){data[k]={c:c?c.checked:false,t:t?t.value:''};
+    try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){document.getElementById('msg').textContent='Not saving in this browser';}
+    count();}
+});
+document.getElementById('copy').onclick=function(){
+  var lines=[].slice.call(document.querySelectorAll('h2,.item')).map(function(el){
+    if(el.tagName==='H2')return '\n### '+el.textContent;
+    var c=el.querySelector('input[type=checkbox]'), t=el.querySelector('input[type=text],textarea');
+    var label=el.querySelector('span,p');
+    return (c?(c.checked?'[x] ':'[ ] '):'')+(label?label.textContent:'')+(t&&t.value?' -- '+t.value:'');
+  });
+  var out=document.getElementById('out'); out.value=lines.join('\n'); out.hidden=false; out.select();
+  var done=function(){document.getElementById('msg').textContent='Copied';};
+  if(navigator.clipboard){navigator.clipboard.writeText(out.value).then(done,function(){document.execCommand('copy');done();});}
+  else{document.execCommand('copy');done();}
+};
+count();
+var tabButtons=[].slice.call(document.querySelectorAll('.tabs button'));
+function showTab(id){
+  if(!document.getElementById('tab-'+id))id='base';
+  tabButtons.forEach(function(b){b.classList.toggle('on',b.dataset.tab===id);});
+  [].forEach.call(document.querySelectorAll('.panel'),function(p){p.hidden=p.id!=='tab-'+id;});
+  try{localStorage.setItem(KEY+'-tab',id);}catch(e){}
+}
+tabButtons.forEach(function(b){b.onclick=function(){showTab(b.dataset.tab);window.scrollTo(0,0);};});
+try{showTab(localStorage.getItem(KEY+'-tab')||'base');}catch(e){showTab('base');}
+</script></body></html>
