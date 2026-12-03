@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## [2026-12-03] - Hint pilot: two reminders in Modak and Pond (behind ?hints=two)
+**Touched:** lib/utils/hintPilot.js (new), NewModakSceneV7.jsx, FlowerJourneyGame2.jsx, GarlandGame3.jsx, PondSceneSimplifiedV4.jsx, their CSS, docs/HINT_PILOT_PLAN.md
+**Changed:** with the switch, a waiting child gets a spoken reminder 7s after the instruction and once more 7s later, then quiet. Default behaviour unchanged. Pre-pilot Flower Journey/Garland work committed as b7395518.
+**Open:** pilot not committed. Untested: branch, marsh, garland carry, Pond flowers/lotus, wrong tries, sidebar, tab away, Continue, Play Again, iPad. DECISIONS records a Garland "Tap this flower." line that is not in the code.
+
+## [2026-12-03] - Silent voice on iPad: stored "voice off" is switched back on at startup
+**Touched:** src/main.jsx, src/lib/utils/voiceMute.test.js (new)
+**Changed:** the iPad voice log showed `voice setting: OFF` in the installed app (506 recordings listed, 4/4 players unlocked). No on-screen control can turn voice back on since the mute removal, and `resetVoiceMuteOnce()` was never called; it now runs once before render. Voice log itself was added in 22124a57.
+**Open:** confirm on the iPad that voice plays and the log says ON. Missing ambient sound in the installed app is not explained by this flag: check Settings > Sound > Ambience.
+
 ## [2026-12-02 g] - Read-along timing tuner, measured word times, one lead setting; livelier taps; desktop overlay fix
 
 **Touched:** `public/read-along-tuner.html` (new), `docs/READ_ALONG_BRIEF.md` (new), `readAlongTimings.js`, `AffirmationCard.jsx`, `pressFeel.js` (new), `main.jsx`, `PortraitLockOverlay.jsx`, `CleanMapZone.jsx`, `ZoneWelcome.jsx`, `CleanProfileSelector.jsx`, `ModalShell.jsx`, `SceneCompletionCelebration.jsx`, plus drag/hold/swipe markers across the live scenes.

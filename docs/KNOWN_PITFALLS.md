@@ -677,6 +677,9 @@ Object.keys(localStorage).filter(k => k.includes('final-scene')).map(k => [k, JS
 - **Symptom (risk, Eyes/Ears animals, garland flowers, Tusk bird):** an effect that sets `transform` replaces the centring translate and the thing jumps.
 - **Rules:** animate an inner element (e.g. the `.pose-image` or the `<img>`), or use the separate CSS properties `scale`, `translate` and `rotate`, which stack on top of `transform`. A finished animation with `fill-mode: both/forwards` keeps overriding an inline `transform` (it stopped the pond lotus "grow while you hold"); use `backwards` or no fill when other code sets the same property later.
 
+## 78. Removing a setting's controls leaves its stored value stuck on devices
+The voice mute buttons were removed but a saved `ganesha_audio_enabled='false'` stayed, so that install was silent with no way back; the one-time reset was written but never called. When you remove a control, reset its stored value at startup and check the reset is actually called.
+
 ## Before you call a scene "done"
 1. `npm run check:css` — no new clashes. 2. `vite build` passes. 3. The scene's checklist
 (`http://localhost:5173/?unlockall=1`) passes, including Replay and "Continue from the completion modal".
