@@ -259,7 +259,7 @@ Key: `sm-tusk-live-v2` · also opened by harness keys: `sm-tusk-beatplayer`, `sm
 
 1. [ ] Twig (first item): hear the opening line.
    - Should happen: The teaching hand appears ONCE on the word "Drag" and travels toward the nest.
-2. [ ] Grass, leaf, feather openings ("What about the short grass?" etc.).
+2. [ ] Grass, leaf, feather openings ("Now the baby bird needs a soft bed. Drag the grass to the nest." etc.).
    - Should happen: No teaching hand on any of them.
 3. [ ] Do nothing on an item, wait ~12s.
    - Should happen: "Add the <item> to the nest." plays once and the item gives a small nudge. No hand, no glow yet.

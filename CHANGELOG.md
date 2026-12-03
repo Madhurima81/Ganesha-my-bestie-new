@@ -5,6 +5,21 @@
 **Changed:** the pointing animation repeats every 3.5s (about 2.5s still between), not just once; a fresh copy each time so iPad replays it.
 **Open:** iPad check.
 
+## [2026-12-03] - Map gold trail reaches Shloka River when it opens
+**Touched:** CleanMapZone.jsx
+**Changed:** the trail was sized by scenes out of 13, so it stopped short after Modak Mountain; it now reaches the route point beside the river once the river opens.
+**Open:** iPad check.
+
+## [2026-12-03] - Zone Mastered reward on the Symbol Mountain ending
+**Touched:** SceneCompletionCelebration.jsx/.css
+**Changed:** the final badge fades in with a gold glow and twinkling stars, with a "Zone Mastered" ribbon (Madhurima). Shloka finale unchanged.
+**Open:** iPad check.
+
+## [2026-12-03] - Nest game: new grass, leaf and feather intro lines
+**Touched:** tuskNestFlow.json, tuskNestFlowPhone.json, public/audio/mountain-symbols-39..41.mp3, vo-manifest.json, voClipMap.generated.js, script.csv
+**Changed:** the three short questions became Madhurima's recorded lines that say why and what to drag. Twig intro, success and hints unchanged.
+**Open:** iPad listen.
+
 ## [2026-12-03] - New marsh reminder voice
 **Touched:** public/audio/mountain-modak-49.mp3, vo-manifest.json, script.csv, voClipMap.generated.js, FlowerJourneyGame2.jsx, docs/HINT_PILOT_PLAN.md
 **Changed:** pilot marsh reminders say "Drag to the next safe spot." (new recording).
@@ -13,7 +28,7 @@
 ## [2026-12-03] - Gold tap ring removed
 **Touched:** src/lib/utils/pressFeel.js
 **Changed:** the ring drawn on livelier taps stayed visible over screen transitions (Madhurima, iPad); removed. Squish and bounce stay.
-**Open:** iPad check.
+**Open:** none; Madhurima checked on the iPad, the ring is gone.
 
 ## [2026-12-03] - Softer map and home ambience
 **Touched:** ambience.js, public/audio/ambient/map-ambient-soft.mp3 (new)

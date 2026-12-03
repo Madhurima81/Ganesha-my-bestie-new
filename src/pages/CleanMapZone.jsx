@@ -991,6 +991,12 @@ const buildTrailPath = (pts) => {
 };
 const TRAIL_PATH_D = buildTrailPath(TRAIL_POINTS);
 
+// The point of the route that passes beside Shloka River. The gold trail reaches it as soon as
+// Modak Mountain is finished (River opens), whatever the scene counts say.
+const TRAIL_RIVER_INDEX = 11; // [630, 690]
+const trailLength = (pts) => pts.slice(1).reduce((n, p, i) => n + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0);
+const TRAIL_RIVER_FRACTION = trailLength(TRAIL_POINTS.slice(0, TRAIL_RIVER_INDEX + 1)) / trailLength(TRAIL_POINTS);
+
 // First scene for each zone — used for direct entry on first visit
 const ZONE_FIRST_SCENES = {
   'symbol-mountain':  'modak',
@@ -1490,12 +1496,17 @@ const CleanMapZone = ({ onZoneSelect, onBackToWelcome, onGoToProfiles, onTWGOpen
 
   const mapGaneshaState = getMapGaneshaState(zoneProgress, unlockingZones, responsiveOverlayItems, showJourneyCelebration);
 
-  // Gold trail: share of the 3 live zones' scenes finished, drawn from the start of the route.
+  // Gold trail: Modak Mountain scenes lead up to the river; the other live zones' scenes fill the rest.
   const trailPathRef = useRef(null);
   const [trailHead, setTrailHead] = useState(null);
   const trailDone = PLAYABLE_JOURNEY_ZONE_IDS.reduce((n, id) => n + (zoneProgress[id]?.completedScenes || 0), 0);
   const trailTotal = PLAYABLE_JOURNEY_ZONE_IDS.reduce((n, id) => n + (zoneProgress[id]?.totalScenes || getTotalScenes(id)), 0);
-  const trailFraction = trailTotal > 0 ? Math.min(1, trailDone / trailTotal) : 0;
+  const symbolDone = zoneProgress[ZONE_IDS.SYMBOL]?.completedScenes || 0;
+  const symbolTotal = zoneProgress[ZONE_IDS.SYMBOL]?.totalScenes || getTotalScenes(ZONE_IDS.SYMBOL);
+  const laterTotal = trailTotal - symbolTotal;
+  const trailFraction = symbolTotal > 0 && symbolDone >= symbolTotal
+    ? TRAIL_RIVER_FRACTION + (1 - TRAIL_RIVER_FRACTION) * (laterTotal > 0 ? Math.min(1, (trailDone - symbolDone) / laterTotal) : 0)
+    : symbolTotal > 0 ? TRAIL_RIVER_FRACTION * (symbolDone / symbolTotal) : 0;
   useEffect(() => {
     const path = trailPathRef.current;
     if (!path || trailFraction <= 0) { setTrailHead(null); return; }

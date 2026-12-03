@@ -267,13 +267,16 @@ const SceneCompletionCelebration = ({
   const useSharedShell =
     sharedShell && !badgeImage && !primaryAction && (sharedHasTrophies || sharedHasZoneBadge);
 
+  // Symbol Mountain's ending is presented as the zone reward (glow, sparkles, "Zone Mastered").
+  const isMasteryReward = sharedHasZoneBadge && resolvedZoneId === 'symbol-mountain';
+
   if (useSharedShell) {
     return (
       <div className={`celebration-backdrop${isExiting ? ' exiting' : ''}`}>
         <ModalShell
           withOverlay={false}
           style={getModalThemeVars(resolvedZoneId)}
-          cardClassName={`game-modal-card--closing${isExiting ? ' exiting' : ''}`}
+          cardClassName={`game-modal-card--closing${isMasteryReward ? ' game-modal-card--mastery' : ''}${isExiting ? ' exiting' : ''}`}
           fitTitle
           character={{ src: GANESHA_POSE_ASSETS.sitModakBlink, alt: 'Ganesha' }}
           title={completionTitle || '\u{1F31F} You Did It!'}
@@ -295,7 +298,11 @@ const SceneCompletionCelebration = ({
                   alt={finalBadgeConfig[resolvedZoneId]?.alt || 'Symbol'}
                   className="symbol-complete-badge symbol-final-icon"
                 />
+                {isMasteryReward && [1, 2, 3, 4, 5, 6].map((n) => (
+                  <span key={n} className={`mastery-star mastery-star-${n}`} aria-hidden="true">{'✦'}</span>
+                ))}
               </div>
+              {isMasteryReward && <p className="mastery-ribbon">Zone Mastered</p>}
             </div>
           ) : (
           symbolsInContainer.map((symbol, index) => {

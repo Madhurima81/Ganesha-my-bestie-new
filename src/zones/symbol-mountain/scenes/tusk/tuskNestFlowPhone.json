@@ -578,7 +578,7 @@
           }
         ],
         "audio": {
-          "voText": "What about the short grass?",
+          "voText": "Now the baby bird needs a soft bed. Drag the grass to the nest.",
           "trigger": "state-enter"
         }
       },
@@ -966,7 +966,7 @@
           }
         ],
         "audio": {
-          "voText": "Can the torn leaf help?",
+          "voText": "There is a gap in the nest. The leaf can keep out the wind. Drag it to the nest.",
           "trigger": "state-enter"
         }
       },
@@ -1315,7 +1315,7 @@
           }
         ],
         "audio": {
-          "voText": "And the bent feather?",
+          "voText": "The baby bird needs to stay warm. Drag the feather to the nest.",
           "trigger": "state-enter"
         }
       },

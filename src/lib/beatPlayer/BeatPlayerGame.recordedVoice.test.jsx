@@ -26,7 +26,7 @@ jest.mock('../audio/voClip', () => ({
   },
 }));
 
-const BEFORE = 'Can the torn leaf help?';
+const BEFORE = 'There is a gap in the nest. The leaf can keep out the wind. Drag it to the nest.';
 const AFTER = 'You did it! All those little things helped rebuild the nest.';
 
 // A story beat with no interaction: before (spoken) -> movement (silent) -> after (spoken) -> done.

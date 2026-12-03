@@ -162,11 +162,11 @@ mountain-symbols-19.mp3,symbol-mountain,symbol,feedback,You listened for what he
 mountain-symbols-20.mp3,symbol-mountain,symbol,feedback,You used what you had to finish what you started.,P2 | source: symbol-mountain/scenes/tusk/SymbolMountainSceneV3.jsx:1374
 mountain-symbols-21.mp3,symbol-mountain,symbol,instruction,"Oh no, the little bird's nest is broken. Bunny wants to rebuild it. Can the broken twig help? Drag it to the nest.",P2 | TOO LONG: 23 words (>20) - split into 2 clips for ages 5-7 | source: symbol-mountain/scenes/tusk/tuskNestFlow.json/beats/0/before/audio/voText
 mountain-symbols-22.mp3,symbol-mountain,symbol,instruction,Add the twig to the nest.,P2 | source: symbol-mountain/scenes/tusk/tuskNestFlow.json/beats/0/hints/l2VoText
-mountain-symbols-23.mp3,symbol-mountain,symbol,story,What about the short grass?,P2 | source: symbol-mountain/scenes/tusk/tuskNestFlow.json/beats/1/before/audio/voText
+mountain-symbols-39.mp3,symbol-mountain,symbol,story,Now the baby bird needs a soft bed. Drag the grass to the nest.,added by hand 2026-12-03 | nest intro | source: symbol-mountain/scenes/tusk/tuskNestFlow.json/beats/1/before/audio/voText
 mountain-symbols-24.mp3,symbol-mountain,symbol,instruction,Add the grass to the nest.,P2 | source: symbol-mountain/scenes/tusk/tuskNestFlow.json/beats/1/hints/l2VoText
-mountain-symbols-25.mp3,symbol-mountain,symbol,story,Can the torn leaf help?,P2 | source: symbol-mountain/scenes/tusk/tuskNestFlow.json/beats/2/before/audio/voText
+mountain-symbols-40.mp3,symbol-mountain,symbol,story,There is a gap in the nest. The leaf can keep out the wind. Drag it to the nest.,added by hand 2026-12-03 | nest intro | source: symbol-mountain/scenes/tusk/tuskNestFlow.json/beats/2/before/audio/voText
 mountain-symbols-26.mp3,symbol-mountain,symbol,instruction,Add the leaf to the nest.,P2 | source: symbol-mountain/scenes/tusk/tuskNestFlow.json/beats/2/hints/l2VoText
-mountain-symbols-27.mp3,symbol-mountain,symbol,story,And the bent feather?,P2 | source: symbol-mountain/scenes/tusk/tuskNestFlow.json/beats/3/before/audio/voText
+mountain-symbols-41.mp3,symbol-mountain,symbol,story,The baby bird needs to stay warm. Drag the feather to the nest.,added by hand 2026-12-03 | nest intro | source: symbol-mountain/scenes/tusk/tuskNestFlow.json/beats/3/before/audio/voText
 mountain-symbols-28.mp3,symbol-mountain,symbol,feedback,You did it! All those little things helped rebuild the nest.,P2 | source: symbol-mountain/scenes/tusk/tuskNestFlow.json/beats/3/after/audio/voText
 mountain-symbols-29.mp3,symbol-mountain,symbol,instruction,Add the feather to the nest.,P2 | source: symbol-mountain/scenes/tusk/tuskNestFlow.json/beats/3/hints/l2VoText
 mountain-symbols-30.mp3,symbol-mountain,symbol,instruction,Elephant is thirsty. Listen for water.,P2 | added by hand 2026-11-16 (generator inputs gone) | source: EarsSoundMatchGame.jsx ROUNDS[elephant].prompt
