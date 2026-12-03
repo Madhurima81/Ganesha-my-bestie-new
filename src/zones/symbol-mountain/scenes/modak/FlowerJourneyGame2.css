@@ -561,3 +561,14 @@
     filter: saturate(0.35);
   }
 }
+
+/* Hint pilot (?hints=two): looping hint pulses stop after 3, a quiet static glow stays. */
+:root[data-hint-pilot] .fjg2-bush--hint-l3,
+:root[data-hint-pilot] .fjg2-marsh-clump--hint-target {
+  animation-iteration-count: 3;
+}
+:root[data-hint-pilot] .fjg2-bush--hint-l1,
+:root[data-hint-pilot] .fjg2-branch--hint-l1 > .fjg2-branch-art,
+:root[data-hint-pilot] .fjg2-marsh-clump--hint-target {
+  filter: drop-shadow(0 0 12px rgba(255, 205, 65, 0.95));
+}

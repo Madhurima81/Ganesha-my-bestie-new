@@ -62,6 +62,12 @@ const LAYOUT = {
   mooshika: { l: 13, t: 72 },
   workspace: { l: 50, t: 72 },
 };
+import { HINT_PILOT, PILOT_REMINDER_MS } from '../../../../lib/utils/hintPilot';
+
+// Waiting-hint clock: level 2 at HINT_L2_MS, level 3 HINT_GAP_MS after the level 2 line ends.
+const HINT_L1_MS = HINT_PILOT ? PILOT_REMINDER_MS : 10000;
+const HINT_L2_MS = HINT_PILOT ? PILOT_REMINDER_MS : 18000;
+const HINT_GAP_MS = HINT_PILOT ? PILOT_REMINDER_MS : 8000;
 
 const VO = {
   open: 'You found all six flowers. Tap them to make a garland for Ganesha.',
@@ -345,10 +351,10 @@ export default function GarlandGame3({ isActive = true, isPaused = false, isAudi
       if (!startedAt) return;
       const idleMs = Date.now() - startedAt;
       let nextLevel = 0;
-      if (idleMs >= 18000) nextLevel = 2;
-      else if (idleMs >= 10000) nextLevel = 1;
+      if (idleMs >= HINT_L2_MS) nextLevel = 2;
+      else if (idleMs >= HINT_L1_MS) nextLevel = 1;
       if (nextLevel === 2 && buildL2VoiceEndedAtRef.current) {
-        if (Date.now() - buildL2VoiceEndedAtRef.current >= 8000) nextLevel = 3;
+        if (Date.now() - buildL2VoiceEndedAtRef.current >= HINT_GAP_MS) nextLevel = 3;
       }
       setBuildHintLevel((prev) => (prev === nextLevel ? prev : nextLevel));
     }, 250);
@@ -360,6 +366,10 @@ export default function GarlandGame3({ isActive = true, isPaused = false, isAudi
     if (buildHintLevel >= 2 && !buildHintVoPlayedRef.current.l2) {
       buildHintVoPlayedRef.current.l2 = true;
       speakAsync(VO.tapIdle).then(() => { buildL2VoiceEndedAtRef.current = Date.now(); });
+    }
+    if (HINT_PILOT && buildHintLevel >= 3 && !buildHintVoPlayedRef.current.l3) {
+      buildHintVoPlayedRef.current.l3 = true;
+      speak(VO.tapIdle);
     }
   }, [buildHintLevel, isBuild, speak, speakAsync]);
 
@@ -404,10 +414,10 @@ export default function GarlandGame3({ isActive = true, isPaused = false, isAudi
       if (!startedAt) return;
       const idleMs = Date.now() - startedAt;
       let nextLevel = 0;
-      if (idleMs >= 18000) nextLevel = 2;
-      else if (idleMs >= 10000) nextLevel = 1;
+      if (idleMs >= HINT_L2_MS) nextLevel = 2;
+      else if (idleMs >= HINT_L1_MS) nextLevel = 1;
       if (nextLevel === 2 && garlandL2VoiceEndedAtRef.current) {
-        if (Date.now() - garlandL2VoiceEndedAtRef.current >= 8000) nextLevel = 3;
+        if (Date.now() - garlandL2VoiceEndedAtRef.current >= HINT_GAP_MS) nextLevel = 3;
       }
       setGarlandHintLevel((prev) => (prev === nextLevel ? prev : nextLevel));
     }, 250);
@@ -416,6 +426,10 @@ export default function GarlandGame3({ isActive = true, isPaused = false, isAudi
 
   useEffect(() => {
     if (!isReady) return;
+    if (HINT_PILOT && garlandHintLevel >= 3 && !garlandHintVoPlayedRef.current.l3) {
+      garlandHintVoPlayedRef.current.l3 = true;
+      speak(VO.carry);
+    }
     if (effectiveGarlandHintLevel >= 2 && !garlandHintVoPlayedRef.current.l2) {
       garlandHintVoPlayedRef.current.l2 = true;
       garlandL2SpeakingRef.current = true;
@@ -432,7 +446,7 @@ export default function GarlandGame3({ isActive = true, isPaused = false, isAudi
       speakAsync(VO.carry).then(stampEnded);
       after(Math.max(4000, VO.carry.length * 90 + 2500), stampEnded);
     }
-  }, [effectiveGarlandHintLevel, isReady, speak, speakAsync, after, garlandL2EndTick]);
+  }, [effectiveGarlandHintLevel, garlandHintLevel, isReady, speak, speakAsync, after, garlandL2EndTick]);
 
   // Sidebar open = true pause: interrupt the line WITHOUT resolving it and disarm both
   // hint clocks. On close, replay it from the start, then start fresh 10/18/26 clocks —
@@ -722,14 +736,16 @@ export default function GarlandGame3({ isActive = true, isPaused = false, isAudi
             active={!isPaused && showCarryGesture}
             idleDelay={150}
             replayKey={effectiveGarlandHintLevel}
-            iterations={carryHintHand ? 99 : 2}
+            iterations={carryHintHand
+              ? (HINT_PILOT && forcedGarlandHintLevel === 0 && garlandFailedDropsRef.current === 0 ? 2 : 99)
+              : 2}
             zIndex={30}
           />
         );
       })()}
 
       {tapHandPoint && wantTapHand && (
-        <GestureDemo type="tap" anchor="fingertip" from={tapHandPoint} to={tapHandPoint} active idleDelay={0} iterations={99} zIndex={30} />
+        <GestureDemo type="tap" anchor="fingertip" from={tapHandPoint} to={tapHandPoint} active idleDelay={0} replayKey={HINT_PILOT ? buildHintLevel : undefined} iterations={HINT_PILOT && placedFlowers.length > 0 ? 2 : 99} zIndex={30} />
       )}
 
       {/* GANESHA */}
@@ -806,7 +822,7 @@ export default function GarlandGame3({ isActive = true, isPaused = false, isAudi
             <div className="g3g-completed-garland-stage">
               <button
                 type="button"
-                className={`g3g-completed-garland ${effectiveGarlandHintLevel === 1 ? 'g3g-hint-nudge' : ''} ${garlandPosition.active ? 'g3g-completed-garland--carried' : ''}`}
+                className={`g3g-completed-garland ${effectiveGarlandHintLevel === 1 ? 'g3g-hint-nudge' : ''} ${HINT_PILOT && effectiveGarlandHintLevel >= 2 ? 'g3g-hint-pilot' : ''} ${garlandPosition.active ? 'g3g-completed-garland--carried' : ''}`}
                 data-gmb-drag=""
                 onPointerDown={startGarlandDrag}
                 onPointerMove={moveGarland}

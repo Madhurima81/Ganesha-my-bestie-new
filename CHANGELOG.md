@@ -3,7 +3,7 @@
 ## [2026-12-03] - Hint pilot: two reminders in Modak and Pond (behind ?hints=two)
 **Touched:** lib/utils/hintPilot.js (new), NewModakSceneV7.jsx, FlowerJourneyGame2.jsx, GarlandGame3.jsx, PondSceneSimplifiedV4.jsx, their CSS, docs/HINT_PILOT_PLAN.md
 **Changed:** with the switch, a waiting child gets a spoken reminder 7s after the instruction and once more 7s later, then quiet. Default behaviour unchanged. Pre-pilot Flower Journey/Garland work committed as b7395518.
-**Open:** pilot not committed. Untested: branch, marsh, garland carry, Pond flowers/lotus, wrong tries, sidebar, tab away, Continue, Play Again, iPad. DECISIONS records a Garland "Tap this flower." line that is not in the code.
+**Open:** Untested: branch, marsh, garland carry, Pond flowers/lotus, wrong tries, sidebar, tab away, Continue, Play Again, iPad. DECISIONS records a Garland "Tap this flower." line that is not in the code.
 
 ## [2026-12-03] - Silent voice on iPad: stored "voice off" is switched back on at startup
 **Touched:** src/main.jsx, src/lib/utils/voiceMute.test.js (new)

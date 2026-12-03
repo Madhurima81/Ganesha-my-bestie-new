@@ -1769,3 +1769,8 @@ div[class*="modak-game-modak-collected"] {
               transform 0.72s ease;
   filter: drop-shadow(0 4px 10px rgba(97, 63, 20, 0.28));
 }
+
+/* Hint pilot (?hints=two): looping hint pulses stop after 3, a quiet static glow stays. */
+:root[data-hint-pilot] .modak-game-mushika-search--hint-pilot img {
+  filter: drop-shadow(0 0 12px rgba(255, 205, 65, 0.95));
+}

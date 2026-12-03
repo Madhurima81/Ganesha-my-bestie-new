@@ -39,6 +39,7 @@ import emotionPleased from './assets/images/emotion-pleased-game3-opt.webp';
 import emotionExcited from './assets/images/emotion-excited-game3-opt.webp';
 import emotionRelieved from './assets/images/emotion-relieved-game3-opt.webp';
 import ganeshaArt from './assets/images/ganesha-garland-blink-anim.webp'; // the original (open-palm, no modak) Ganesha, blinking with a 2.5 s rest
+import { HINT_PILOT, PILOT_REMINDER_MS } from '../../../../lib/utils/hintPilot';
 
 const PHASES = {
   FLOWER_BUSH: 'flower_bush',
@@ -133,9 +134,9 @@ const LAYOUT_EDIT_KEYS = [
   ['ganesha', 'Ganesha'], ['mooshikaBelly', 'Mooshika @belly'],
 ];
 
-const IDLE_HINT_L1_MS = 10000;
-const IDLE_HINT_L2_MS = 18000;
-const IDLE_HINT_L3_MS = 26000;
+const IDLE_HINT_L1_MS = HINT_PILOT ? PILOT_REMINDER_MS : 10000;
+const IDLE_HINT_L2_MS = HINT_PILOT ? PILOT_REMINDER_MS : 18000;
+const IDLE_HINT_L3_MS = HINT_PILOT ? PILOT_REMINDER_MS * 2 : 26000;
 
 const VO = {
   bushStart: 'Two flowers are hiding in the leaves. Swipe them apart.',
@@ -588,6 +589,8 @@ export default function FlowerJourneyGame2({
   }, []);
   useEffect(() => { setHandAfterMiss(false); setHandTouching(false); }, [phase]);
   const hintHand = !handTouching && (handAfterMiss || effectiveHintLevel >= 2);
+  // Pilot: a hand shown only because the child is waiting plays twice; after a miss it still repeats.
+  const hintHandPasses = HINT_PILOT && !handAfterMiss && forcedHintLevel === 0 ? 2 : 99;
 
   // First mistake: normal feedback only. Later misses promote visual help.
   const registerFailedAttempt = useCallback(() => {
@@ -698,9 +701,11 @@ export default function FlowerJourneyGame2({
     if (spokenHintRef.current.has(key)) return;
 
     let line = null;
-    if (phase === PHASES.FLOWER_BUSH) line = level === 3 ? null : VO.bushIdle;
-    if (phase === PHASES.FLOWER_BRANCH) line = level === 3 ? null : VO.branchGesture;
-    if (phase === PHASES.FLOWER_MARSH) line = level === 3 ? null : VO.marshIdle;
+    // Pilot reminder 2 repeats reminder 1; a level 3 forced by wrong tries stays silent as before.
+    const silentL3 = level === 3 && !(HINT_PILOT && forcedHintLevel < 3);
+    if (phase === PHASES.FLOWER_BUSH) line = silentL3 ? null : VO.bushIdle;
+    if (phase === PHASES.FLOWER_BRANCH) line = silentL3 ? null : VO.branchGesture;
+    if (phase === PHASES.FLOWER_MARSH) line = silentL3 ? null : VO.marshIdle;
     if (!line) return;
 
     spokenHintRef.current.add(key);
@@ -719,7 +724,7 @@ export default function FlowerJourneyGame2({
     } else {
       speak(line);
     }
-  }, [effectiveHintLevel, phase, speak, speakAsync, after]);
+  }, [effectiveHintLevel, forcedHintLevel, phase, speak, speakAsync, after]);
 
   // ---- BUSH ----
   const [bushIntroReaction, setBushIntroReaction] = useState(false);
@@ -1701,7 +1706,7 @@ export default function FlowerJourneyGame2({
                 active={showDemo}
                 idleDelay={0}
                 replayKey={`${marshStep}:${effectiveHintLevel}`}
-                iterations={hintHand ? 99 : 2}
+                iterations={hintHand ? hintHandPasses : 2}
                 zIndex={30}
               />
             );
@@ -1744,7 +1749,7 @@ export default function FlowerJourneyGame2({
         active={!isPaused && isBushPhase && !bushOpenState && (bushTeachingReady || hintHand)}
         idleDelay={0}
         replayKey={effectiveHintLevel}
-        iterations={hintHand ? 99 : 2}
+        iterations={hintHand ? hintHandPasses : 2}
         zIndex={30}
       />
       {/* pull-down and hold are two separate animations with no compound
@@ -1770,7 +1775,7 @@ export default function FlowerJourneyGame2({
         // cycle in one pass (~3s) — playing it twice looks like two separate
         // presses instead of one sustained hold, so keep the teaching showing at 1.
         // As a hint it repeats until the child touches the branch.
-        iterations={hintHand ? 99 : 1}
+        iterations={hintHand ? hintHandPasses : 1}
         zIndex={30}
       />
 

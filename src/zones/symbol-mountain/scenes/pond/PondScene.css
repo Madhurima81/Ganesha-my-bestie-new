@@ -1337,3 +1337,11 @@
   .pond-lotus-image.pond-lotus-settle-a.pose-image,
   .pond-lotus-image.pond-lotus-settle-b.pose-image { animation: none; }
 }
+
+/* Hint pilot (?hints=two): looping hint pulses stop after 3, a quiet static glow stays. */
+:root[data-hint-pilot] .pond-hold-hint-ring {
+  animation-iteration-count: 3;
+}
+:root[data-hint-pilot] .pond-hold-hint-ring {
+  filter: drop-shadow(0 0 12px rgba(255, 205, 65, 0.95));
+}

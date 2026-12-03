@@ -91,6 +91,8 @@ import ganeshaCharacter from './assets/images/ganesha-character.webp';
 import useNoLongPressMenu from '../../../../lib/hooks/useNoLongPressMenu';
 
 
+import { HINT_PILOT, PILOT_REMINDER_MS } from '../../../../lib/utils/hintPilot';
+
 const RESUME_DELAY_MS = 3000;
 
 const PHASES = {
@@ -646,6 +648,9 @@ const PondSceneContent = ({
   const l2VoiceEndedAtRef = useRef(null);
   const IDLE_HINT_L1_MS = 12000;
   const IDLE_HINT_L3_MS = 25000;
+  // Pilot: the reminder clock runs only once this step's instruction has been heard.
+  const pilotArmedRef = useRef(false);
+  const pilotSpokenRef = useRef(new Set());
 
   // Time-based hint level still comes from 10 / 18 / 26. forcedHintLevel lets
   // repeated incorrect attempts move help forward without making an
@@ -669,6 +674,7 @@ const PondSceneContent = ({
   const effectiveHintLevel = Math.max(idleHintLevel, forcedHintLevel);
 
   const resetIdleBaseline = useCallback(() => {
+    pilotArmedRef.current = true;
     idleVoGateRef.current = false;
     setIdleHintLevel(0);
     setForcedHintLevel(0);
@@ -757,6 +763,9 @@ const PondSceneContent = ({
     }
     // Round prompts carry the teaching hand: it appears exactly when the action word is spoken.
     const showHand = () => {
+      // Pilot reminders reuse the instruction line: no hand once the child has learned the action.
+      if (HINT_PILOT && ((key === 'rockRound' && rockHoldLearnedRef.current)
+        || (key === 'reedsRound' && reedsDragLearnedRef.current))) return;
       setPondIntroGesture(true);
       safeSetTimeoutRef.current(() => setPondIntroGesture(false), 6000);
     };
@@ -1014,10 +1023,17 @@ const PondSceneContent = ({
       return;
     }
 
+    if (HINT_PILOT) lastIdleInteractionAtRef.current = Date.now(); // new step or unpaused: fresh clock
+
     const tick = setInterval(() => {
       const idleFor = Date.now() - lastIdleInteractionAtRef.current;
       let nextLevel = 0;
-      if (idleFor >= IDLE_HINT_L3_MS) nextLevel = 3;
+      if (HINT_PILOT) {
+        // Reminder 1 (level 2), then reminder 2 (level 3) the same gap after line 1 ends.
+        if (pilotArmedRef.current && idleFor >= PILOT_REMINDER_MS) nextLevel = 2;
+        if (nextLevel === 2 && l2VoiceEndedAtRef.current
+          && Date.now() - l2VoiceEndedAtRef.current >= PILOT_REMINDER_MS) nextLevel = 3;
+      } else if (idleFor >= IDLE_HINT_L3_MS) nextLevel = 3;
       else if (idleFor >= IDLE_HINT_L1_MS) nextLevel = 1;
       setIdleHintLevel(prev => (prev === nextLevel ? prev : nextLevel));
     }, 250);
@@ -1031,6 +1047,28 @@ const PondSceneContent = ({
     showSceneCompletion
   ]);
 
+
+  // Pilot only: speak the step's instruction at each of the two reminders.
+  // Keyed on the instruction, not the phase: letting go of the rock early flips the phase back and forth
+  // without a new instruction, and must not switch the reminders off.
+  const pilotPromptKey = HINT_PILOT ? getPromptKeyForPhase() : null;
+  useEffect(() => {
+    if (HINT_PILOT) pilotArmedRef.current = false;
+  }, [pilotPromptKey]);
+
+  useEffect(() => {
+    if (!HINT_PILOT) return;
+    if (idleHintLevel === 0) { pilotSpokenRef.current.clear(); return; }
+    if (idleHintLevel < 2 || pondPaused || revealConfig || showSceneCompletion) return;
+    const promptKey = getPromptKeyForPhase();
+    const spokenKey = `${promptKey}:${idleHintLevel}`;
+    if (!promptKey || pilotSpokenRef.current.has(spokenKey)) return;
+    pilotSpokenRef.current.add(spokenKey);
+    if (idleHintLevel > 2) { speakPondPrompt(promptKey); return; }
+    const stampEnded = () => { if (!l2VoiceEndedAtRef.current) l2VoiceEndedAtRef.current = Date.now(); };
+    speakPondPrompt(promptKey, stampEnded);
+    window.setTimeout(() => { if (pilotSpokenRef.current.has(spokenKey)) stampEnded(); }, 10000);
+  }, [idleHintLevel, pondPaused, revealConfig, showSceneCompletion, getPromptKeyForPhase, speakPondPrompt]);
 
   // Idle hints are visual in Pond. Prompt VO teaches each new mechanic once;
   // corrective VO is reserved for early release / partial drag.
@@ -1980,7 +2018,7 @@ const PondSceneContent = ({
                 from={pondLayout.rockCue}
                 anchor="fingertip"
                 active={
-                  (pondIntroGesture || (effectiveHintLevel >= 3 && !rockHoldLearnedRef.current)) &&
+                  (pondIntroGesture || (effectiveHintLevel >= (HINT_PILOT ? 2 : 3) && !rockHoldLearnedRef.current)) &&
                   (
                     sceneState.phase === PHASES.INITIAL ||
                     sceneState.phase === PHASES.ROCK_MOVING
@@ -1992,7 +2030,7 @@ const PondSceneContent = ({
                 replayKey={effectiveHintLevel}
                 // Hold gesture already shows one full press-ring-release
                 // cycle — playing it twice reads as two separate presses.
-                iterations={1}
+                iterations={HINT_PILOT && effectiveHintLevel >= 2 ? 2 : 1}
                 zIndex={28}
               />}
 
@@ -2246,14 +2284,14 @@ const PondSceneContent = ({
                       : pondLayout.reedsCueToL2
                 }
                 active={
-                  (pondIntroGesture || (effectiveHintLevel >= 3 && !reedsDragLearnedRef.current)) &&
+                  (pondIntroGesture || (effectiveHintLevel >= (HINT_PILOT ? 2 : 3) && !reedsDragLearnedRef.current)) &&
                   sceneState.phase === PHASES.REEDS_ACTIVE &&
                   !sceneState.reedsParted &&
                   !reedsDragActive
                 }
                 idleDelay={0}
                 replayKey={effectiveHintLevel}
-                iterations={1}
+                iterations={HINT_PILOT && effectiveHintLevel >= 2 ? 2 : 1}
                 zIndex={28}
               />}
 

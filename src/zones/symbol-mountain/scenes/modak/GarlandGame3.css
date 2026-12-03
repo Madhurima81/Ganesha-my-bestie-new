@@ -380,3 +380,15 @@
 .g3g--paused *::after {
   animation-play-state: paused !important;
 }
+
+/* Hint pilot (?hints=two): looping hint pulses stop after 3, a quiet static glow stays. */
+:root[data-hint-pilot] .g3g-loose-flower.g3g-build-hint-l2 img,
+:root[data-hint-pilot] .g3g-ganesha--hint-target,
+:root[data-hint-pilot] .g3g-build-hint-example::after {
+  animation-iteration-count: 3;
+}
+:root[data-hint-pilot] .g3g-loose-flower.g3g-build-hint-l2 img,
+:root[data-hint-pilot] .g3g-build-hint-example img,
+:root[data-hint-pilot] .g3g-completed-garland.g3g-hint-pilot img {
+  filter: drop-shadow(0 0 12px rgba(255, 205, 65, 0.95));
+}

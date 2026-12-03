@@ -42,6 +42,7 @@ import useSidebarPause from '../../../../lib/hooks/useSidebarPause';
 import { getLineCue } from '../../../../lib/config/content/voiceCues';
 import useResumeCountdown from '../../../../lib/hooks/useResumeCountdown';
 import ResumeCountdown from '../../../../lib/components/feedback/ResumeCountdown';
+import { HINT_PILOT, PILOT_REMINDER_MS } from '../../../../lib/utils/hintPilot';
 import VOReplayButton from '../../../../lib/components/feedback/VOReplayButton';
 import useOnVoiceReplay from '../../../../lib/hooks/useOnVoiceReplay';
 
@@ -704,13 +705,17 @@ const NewModakSceneMVPContent = ({
   // mark regardless of how long the L2 line takes to speak, so a slow L2
   // line eats into the real gap the child gets before L3 fires.
   const l2VoiceEndedAtRef = useRef(null);
-  const IDLE_HINT_L1_MS = 10000;
-  const IDLE_HINT_L2_MS = 18000;
-  const IDLE_HINT_L3_MS = 26000;
+  const IDLE_HINT_L1_MS = HINT_PILOT ? PILOT_REMINDER_MS : 10000;
+  const IDLE_HINT_L2_MS = HINT_PILOT ? PILOT_REMINDER_MS : 18000;
+  const IDLE_HINT_L3_MS = HINT_PILOT ? PILOT_REMINDER_MS * 2 : 26000;
+  // Pilot: true while level 3 comes from repeated short taps (a wrong try keeps its own line).
+  const forcedShortTapRef = useRef(false);
 
   const resetIdleBaseline = useCallback(() => {
     lastIdleInteractionAtRef.current = Date.now();
     l2VoiceEndedAtRef.current = null;
+    forcedShortTapRef.current = false;
+    if (HINT_PILOT) idleVoPlayedRef.current = {}; // a fresh clock may speak both reminders again
     setIdleHintLevel(0);
     setShowIdleGestureHint(false);
   }, []);
@@ -909,6 +914,7 @@ const NewModakSceneMVPContent = ({
       if (mushikaShortTapCountRef.current === 1) {
         playVoice('calmMooshikaEarly');
       } else if (mushikaShortTapCountRef.current >= 3) {
+        forcedShortTapRef.current = true;
         setIdleHintLevel(mushikaHoldLearnedRef.current ? 2 : 3);
       }
     }
@@ -1398,6 +1404,16 @@ const NewModakSceneMVPContent = ({
     const meta = PHASE_META[sceneState?.phase];
     if (!meta) return;
 
+    // Pilot reminder 2: the same line as reminder 1.
+    if (HINT_PILOT && idleHintLevel >= 3 && !forcedShortTapRef.current) {
+      const key = `${sceneState.phase}:pilot2`;
+      if (!idleVoPlayedRef.current[key]) {
+        idleVoPlayedRef.current[key] = true;
+        playVoice(meta.idle);
+      }
+      return;
+    }
+
     if (idleHintLevel >= 3 && !mushikaHoldLearnedRef.current) {
       const key = `${sceneState.phase}:l3`;
       if (!idleVoPlayedRef.current[key]) {
@@ -1750,7 +1766,7 @@ const NewModakSceneMVPContent = ({
                         {sceneState.mooshikaVisible && (
                           <button
                             type="button"
-                            className={`modak-game-mushika-search ${sceneState.phase === PHASES.CALM_REVEAL ? 'walking' : 'darting'} ${sceneState.mushikaHolding ? 'holding' : ''} ${idleHintLevel === 1 ? 'modak-game-mushika-search--hint-l1' : ''} ${idleHintLevel === 2 ? 'modak-game-mushika-search--hint-l2' : ''}`}
+                            className={`modak-game-mushika-search ${sceneState.phase === PHASES.CALM_REVEAL ? 'walking' : 'darting'} ${sceneState.mushikaHolding ? 'holding' : ''} ${idleHintLevel === 1 ? 'modak-game-mushika-search--hint-l1' : ''} ${idleHintLevel === 2 ? 'modak-game-mushika-search--hint-l2' : ''} ${HINT_PILOT && idleHintLevel >= 2 ? 'modak-game-mushika-search--hint-pilot' : ''}`}
                             style={sceneState.mooshikaPosition || { top: CALM_DISTRACTIONS[0].top, left: CALM_DISTRACTIONS[0].left }}
                             data-gmb-hold=""
                             onPointerDown={handleMushikaHoldStart}
@@ -1864,7 +1880,7 @@ const NewModakSceneMVPContent = ({
                     // top of the cue and made the hand land ~3s after "Press".
                     idleDelay={0}
                     replayKey={idleHintLevel}
-                    iterations={1}
+                    iterations={HINT_PILOT && idleHintLevel >= 2 ? 2 : 1}
                     zIndex={24}
                   />
 
