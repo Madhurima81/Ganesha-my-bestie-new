@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-03] - Map Ganesha keeps pointing
+**Touched:** src/pages/CleanMapZone.jsx
+**Changed:** the pointing animation repeats every 3.5s (about 2.5s still between), not just once; a fresh copy each time so iPad replays it.
+**Open:** iPad check.
+
 ## [2026-12-03] - New marsh reminder voice
 **Touched:** public/audio/mountain-modak-49.mp3, vo-manifest.json, script.csv, voClipMap.generated.js, FlowerJourneyGame2.jsx, docs/HINT_PILOT_PLAN.md
 **Changed:** pilot marsh reminders say "Drag to the next safe spot." (new recording).

@@ -5,6 +5,7 @@ import GestureDemo from '../lib/components/feedback/GestureDemo';
 import GameStateManager from '../lib/services/GameStateManager';
 import { GANESHA_POSE_ASSETS } from '../lib/config/ganeshaUsageSystem';
 import { isSfxOn } from '../lib/utils/soundPrefs';
+import useFreshAnimSrc, { prefetchAnim } from '../lib/hooks/useFreshAnimSrc';
 import { ambience } from '../lib/audio/ambience';
 import { getVoClipUrl, playVoClip } from '../lib/audio/voClip';
 import HoldMuteButton from '../lib/components/ui/HoldMuteButton/HoldMuteButton';
@@ -957,6 +958,7 @@ const getMapGaneshaState = (allProgress, unlockingZones, overlayItems = {}, show
 const MAP_POINT_LEFT_GIF = '/images/ganesha/ganesha-map-point-left-anim.webp';
 const MAP_POINT_LEFT_IDLE = '/images/ganesha/ganesha-map-point-left-idle.png';
 const MAP_POINT_MS = 1050; // six 180ms frames; swap out before the GIF loops
+const MAP_POINT_EVERY_MS = 3500; // point again after about 2.5s of standing still
 
 // isWalking is deliberately ignored: moving to another zone is not an invitation to animate.
 const getMainMapGaneshaAsset = (pose, isWalking, isPointingGifPlaying) => {
@@ -1502,20 +1504,32 @@ const CleanMapZone = ({ onZoneSelect, onBackToWelcome, onGoToProfiles, onTWGOpen
   }, [trailFraction, progressLoaded]);
 
   const [isPointingGifPlaying, setIsPointingGifPlaying] = useState(false);
-  const [pointGifRun, setPointGifRun] = useState(0);
   const pointGifStopRef = useRef(null);
   const pointGifStartRef = useRef(null);
   const lastUnlockAnimatedRef = useRef(null);
 
   const playPointGifOnce = () => {
     clearTimeout(pointGifStopRef.current);
-    setPointGifRun(n => n + 1); // remount the <img> so the GIF restarts at frame 1
     setIsPointingGifPlaying(true);
     pointGifStopRef.current = setTimeout(() => {
       setIsPointingGifPlaying(false);
       pointGifStopRef.current = null;
     }, MAP_POINT_MS);
   };
+
+  // Ganesha keeps pointing while the map is open (not during the celebration pose).
+  const pointingPose = mapGaneshaState?.pose;
+  useEffect(() => {
+    if (!pointingPose || pointingPose === 'celebration') return undefined;
+    const repeat = setInterval(playPointGifOnce, MAP_POINT_EVERY_MS);
+    return () => clearInterval(repeat);
+  }, [pointingPose]);
+
+  // A fresh copy each time, otherwise iPad leaves a finished animation on its last frame.
+  const mapGaneshaSrc = useFreshAnimSrc(
+    getMainMapGaneshaAsset(pointingPose, isGaneshaWalking, isPointingGifPlaying && pointingPose !== 'celebration')
+  );
+  useEffect(() => { prefetchAnim(MAP_POINT_LEFT_GIF); }, []);
 
   // One-time invitation on the child's very first Main Map visit.
   useEffect(() => {
@@ -1945,12 +1959,7 @@ const CleanMapZone = ({ onZoneSelect, onBackToWelcome, onGoToProfiles, onTWGOpen
         >
           <div className="map-ganesha-guide__float">
             <img
-              key={isPointingGifPlaying ? `point-${pointGifRun}` : `idle-${mapGaneshaState.pose}`}
-              src={getMainMapGaneshaAsset(
-                mapGaneshaState.pose,
-                isGaneshaWalking,
-                isPointingGifPlaying && mapGaneshaState.pose !== 'celebration'
-              )}
+              src={mapGaneshaSrc}
               alt=""
               className="map-ganesha-image"
               style={{
