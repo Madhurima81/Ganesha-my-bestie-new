@@ -517,3 +517,8 @@
   .maha-animal.is-joined,
   .maha-animal.is-waiting { animation: none; }
 }
+
+/* Hint pilot: the drop-zone pulse stops after 3 and leaves a still glow. */
+:root[data-hint-pilot] .maha-water-dropzone.is-clear:not(.is-dragging):not(.is-wrong) .maha-water-dropzone__inner {
+  animation-iteration-count: 3;
+}

@@ -85,3 +85,6 @@ Same switch, in `BeatPlayerGame.jsx`. For each item: "Add the ... to the nest." 
 - Pond reminders: "Press and hold to move it." / "Gently move them aside." (mountain-pond-33 / -34, cut from -02 / -04; no TTS).
 - Marsh: dotted path from the start through every spot (always on); hint clock stops at the last spot.
 - Marsh reminders: "Drag to the next safe spot." (mountain-modak-49).
+
+## Added: Shloka River, Mahakaya Rescue
+Same switch and timing, clock starts when the instruction (or "Keep adding logs") ends. Log 1: "Drag the log into the water.", then "Put the log here." Logs 2-4: "Drag the next log.", then "Put the log here." A drag no longer clears the hint. Hand rules unchanged.

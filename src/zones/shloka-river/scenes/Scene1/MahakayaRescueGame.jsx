@@ -7,6 +7,7 @@ import { usePreloadPoses } from '../../../../lib/components/animation/PoseImage'
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import SyllableHighlight from '../../shared/SyllableHighlight';
 import useRepeatedHintCycle from '../../../../lib/hooks/useRepeatedHintCycle';
+import { HINT_PILOT, PILOT_FIRST_MS, PILOT_GAP_MS } from '../../../../lib/utils/hintPilot';
 import useWarmSanskritAudio from '../../../../lib/hooks/useWarmSanskritAudio';
 import usePausableTimers from '../../../../lib/hooks/usePausableTimers';
 import { getLineCue } from '../../../../lib/config/content/voiceCues';
@@ -288,13 +289,15 @@ export default function MahakayaRescueGame({
   // next log.", then at ~25s the exact spot glows quietly and stays (level3Delay is out of reach).
   const isLearningLog = activeLog === 0;
   const { hintLevel, markAttempt, markLevel2VoiceStarted, markLevel2VoiceEnded } = useRepeatedHintCycle({
-    enabled: isActive && !isPaused && phase === 'play' && !debugMode && !dragging && !resumeVoPlaying,
+    // Pilot: a drag does not switch the clock off, so a missed drop keeps the hint that was showing.
+    enabled: isActive && !isPaused && phase === 'play' && !debugMode && (HINT_PILOT || !dragging) && !resumeVoPlaying,
     stageKey: hintStageKey,
-    initialDelay: isLearningLog ? 10000 : 12000,
-    pulseCountBeforeEscalation: isLearningLog ? 3 : 2,
+    // Pilot: level 2 = reminder 1, level 3 = reminder 2 (PILOT_GAP_MS after line 1 ends), every log.
+    initialDelay: HINT_PILOT ? PILOT_FIRST_MS : isLearningLog ? 10000 : 12000,
+    pulseCountBeforeEscalation: HINT_PILOT ? 0 : isLearningLog ? 3 : 2,
     pulseInterval: 1800,
-    level2Delay: isLearningLog ? 18000 : 25000,
-    level3Delay: isLearningLog ? 26000 : 3600000,
+    level2Delay: HINT_PILOT ? PILOT_FIRST_MS : isLearningLog ? 18000 : 25000,
+    level3Delay: HINT_PILOT ? PILOT_FIRST_MS + PILOT_GAP_MS : isLearningLog ? 26000 : 3600000,
     paused: handPaused,
   });
   // Set once the child has really dragged the log (pointer moved, not just a tap). From then on
@@ -316,10 +319,16 @@ export default function MahakayaRescueGame({
   const lastHintVoRef = useRef(null);
   // Hint level showing when the child grabbed the log: a release that misses replays the L2 line.
   const grabbedAtLevelRef = useRef(0);
+  const voStageRef = useRef(hintStageKey);
   useEffect(() => {
+    // Right after a log lands the level still belongs to the previous log (pilot keeps it through the drag).
+    if (voStageRef.current !== hintStageKey) {
+      voStageRef.current = hintStageKey;
+      if (HINT_PILOT && hintLevel > 0) return;
+    }
     if (phase !== 'play' || debugMode || isPaused) return;
     if (syllablesBusy()) return; // a spoken hint must never cut Sanskrit: it is simply skipped (the visual hint stays)
-    if (!isLearningLog) {
+    if (!HINT_PILOT && !isLearningLog) {
       // Logs 2-4: one spoken nudge at the first pulse; the later glow is visual only.
       if (hintLevel !== 1 || lastHintVoRef.current === hintStageKey) return;
       lastHintVoRef.current = hintStageKey;
@@ -327,16 +336,17 @@ export default function MahakayaRescueGame({
       return;
     }
     if (hintLevel < 2) return;
+    if (HINT_PILOT && draggingRef.current) return; // never talk over a drag: spoken after the release
     const voKey = `${hintStageKey}:${hintLevel}`;
     if (lastHintVoRef.current === voKey) return;
     lastHintVoRef.current = voKey;
     if (hintLevel === 2) {
       if (playSceneLine) markLevel2VoiceStarted();
-      playSceneLine?.('scene10_maha_drag_water', markLevel2VoiceEnded);
+      playSceneLine?.(HINT_PILOT && !isLearningLog ? 'scene10_maha_next_log' : 'scene10_maha_drag_water', markLevel2VoiceEnded);
     } else {
       playSceneLine?.('scene10_maha_place_here');
     }
-  }, [hintLevel, hintStageKey, isLearningLog, phase, debugMode, isPaused, playSceneLine, markLevel2VoiceStarted, markLevel2VoiceEnded]);
+  }, [hintLevel, hintStageKey, isLearningLog, phase, debugMode, isPaused, dragging, playSceneLine, markLevel2VoiceStarted, markLevel2VoiceEnded]);
 
   const clearTimers = useCallback(() => {
     timers.current.forEach(clearTimeout);
@@ -429,7 +439,15 @@ export default function MahakayaRescueGame({
       }, { replayOnReturn: false });
       after(6000, () => setResumeVoPlaying(false)); // safety net: muted / no speech engine
     } else {
-      playSceneLine?.('scene10_maha_intro', undefined, { cue: getLineCue('scene10_maha_intro', () => setIntroVoStarted(true)) });
+      let onIntroEnd;
+      if (HINT_PILOT) {
+        // Pilot: the reminder clock starts when the instruction ends.
+        setResumeVoPlaying(true);
+        const introToken = ++resumeLineTokenRef.current;
+        onIntroEnd = () => { if (resumeLineTokenRef.current === introToken) setResumeVoPlaying(false); };
+        after(9000, () => setResumeVoPlaying(false));
+      }
+      playSceneLine?.('scene10_maha_intro', onIntroEnd, { cue: getLineCue('scene10_maha_intro', () => setIntroVoStarted(true)) });
     }
     // Safety net only (e.g. no speech engine at all).
     after(6000, () => setIntroVoStarted(true));
@@ -746,7 +764,13 @@ export default function MahakayaRescueGame({
           if (syllablesBusy()) return;
           heldCueRef.current = null;
           if (phaseRef.current !== 'play' || completedLogsRef.current !== 1) return; // moved on: discard
-          playSceneLine?.('scene10_maha_keep_adding');
+          if (!HINT_PILOT) { playSceneLine?.('scene10_maha_keep_adding'); return; }
+          setResumeVoPlaying(true);
+          const cueToken = ++resumeLineTokenRef.current;
+          playSceneLine?.('scene10_maha_keep_adding', () => {
+            if (resumeLineTokenRef.current === cueToken) setResumeVoPlaying(false);
+          });
+          after(6000, () => setResumeVoPlaying(false));
         };
         heldCueRef.current();
       });
@@ -844,9 +868,16 @@ export default function MahakayaRescueGame({
       // 2nd miss in a row: the child can drag but not where it goes - say where, once.
       // Otherwise the grab cut the learning-round L2 line off; the hint is still up, so repeat it.
       // Spoken help never cuts Sanskrit: while syllables play or wait it is skipped (the visual bounce stays).
+      // Pilot: if reminder 2 came due during this drag, it speaks right after the release - no extra line here.
+      const reminder2Due = HINT_PILOT && hintLevel >= 3 && lastHintVoRef.current !== `${hintStageKey}:3`;
       if (!syllablesBusy()) {
-        if (wrongDropCount === 1) playSceneLine?.('scene10_maha_place_here');
-        else if (grabbedAtLevelRef.current === 2 && isLearningLog) playSceneLine?.('scene10_maha_drag_water');
+        if (wrongDropCount === 1) {
+          if (HINT_PILOT && hintLevel >= 3) lastHintVoRef.current = `${hintStageKey}:3`; // same line: once
+          playSceneLine?.('scene10_maha_place_here');
+        } else if (!reminder2Due && grabbedAtLevelRef.current === 2 && (isLearningLog || HINT_PILOT)) {
+          // Pilot: the grab cut reminder 1 off, so reminder 2 counts from the end of this repeat.
+          playSceneLine?.(isLearningLog ? 'scene10_maha_drag_water' : 'scene10_maha_next_log', HINT_PILOT ? markLevel2VoiceEnded : undefined);
+        }
       }
       after(220, () => {
         setLogPos(null);

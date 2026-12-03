@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-03] - Hint pilot: Mahakaya Rescue
+**Touched:** MahakayaRescueGame.jsx/.css, docs/HINT_PILOT_PLAN.md
+**Changed:** behind the pilot switch: two reminders then quiet; clock starts after the instruction ends; a missed drop keeps the hint.
+**Open:** Not checked: logs 3-4, Continue, sidebar, Play Again, full scene, iPad.
+
 ## [2026-12-03] - Map Ganesha keeps pointing
 **Touched:** src/pages/CleanMapZone.jsx
 **Changed:** the pointing animation repeats every 3.5s (about 2.5s still between), not just once; a fresh copy each time so iPad replays it.
