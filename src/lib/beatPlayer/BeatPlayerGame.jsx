@@ -4,6 +4,7 @@ import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo
 import './BeatPlayerGame.css';
 import { attachSpeechCue, startCueTimer } from '../utils/speechCue';
 import { getVoClipUrl, playVoClip } from '../audio/voClip';
+import { HINT_PILOT, PILOT_REMINDER_MS } from '../utils/hintPilot';
 
 /**
  * Generic "beat player" — renders a game directly from a Visual Flow Editor
@@ -643,8 +644,10 @@ const BeatPlayerGame = forwardRef(function BeatPlayerGame({
       // 26s-from-arm mark.
       // Structured drag hints are two steps: reminder line + item nudge at
       // ~12s, then the destination glows a gap after that line ends.
-      const clueMs = useStructuredDragHints ? 12000 : 18000;
-      if (idleMs >= clueMs && l2VoiceEndedAtRef.current && (Date.now() - l2VoiceEndedAtRef.current) >= 8000) setBeatHintLevel(3);
+      const pilot = HINT_PILOT && useStructuredDragHints;
+      const clueMs = pilot ? PILOT_REMINDER_MS : useStructuredDragHints ? 12000 : 18000;
+      const gapMs = pilot ? PILOT_REMINDER_MS : 8000;
+      if (idleMs >= clueMs && l2VoiceEndedAtRef.current && (Date.now() - l2VoiceEndedAtRef.current) >= gapMs) setBeatHintLevel(3);
       else if (idleMs >= clueMs) setBeatHintLevel(2);
       else if (!useStructuredDragHints && idleMs >= 10000) setBeatHintLevel(1);
     }, 500);
@@ -675,7 +678,9 @@ const BeatPlayerGame = forwardRef(function BeatPlayerGame({
       // cut it off: wait. The L2 completion below bumps l2EndTick, which re-runs this effect.
       if (level === 3 && hintSpeakingRef.current?.level === 2) return;
 
-      const text = level === 3 ? hintConfig?.l3VoText : hintConfig?.l2VoText;
+      // Pilot reminder 2 repeats reminder 1; a level 3 forced by missed drops stays as before.
+      const repeatLine = HINT_PILOT && level === 3 && forcedHintLevel < 3;
+      const text = level === 3 && !repeatLine ? hintConfig?.l3VoText : hintConfig?.l2VoText;
       lastSpokenHintLevelRef.current = level;
       if (text) {
         hintSpeakingRef.current = { text, level };
@@ -749,7 +754,9 @@ const BeatPlayerGame = forwardRef(function BeatPlayerGame({
   // true — the first time this exact mechanic appears), plus a full L3
   // rescue. Legacy beats keep the original "first 2 interactive beats" rule.
   const showStructuredGesture = useStructuredDragHints && needsInput(stateName) && !drag
-    && ((effectiveHintLevel === 0 && hintConfig?.teachingGesture && (!hintConfig?.teachingGestureCue || teachCueFired)) || (effectiveHintLevel >= 3 && hintConfig?.teachingGesture && !dragAttemptRef.current.meaningful));
+    && ((effectiveHintLevel === 0 && hintConfig?.teachingGesture && (!hintConfig?.teachingGestureCue || teachCueFired)) || (effectiveHintLevel >= 3 && hintConfig?.teachingGesture && !dragAttemptRef.current.meaningful)
+      // Pilot: both waiting reminders show the hand, on every item.
+      || (HINT_PILOT && beatHintLevel >= 2 && forcedHintLevel === 0 && !dragAttemptRef.current.meaningful));
   const showLegacyGesture = !useStructuredDragHints && needsInput(stateName)
     && ((interactiveBeatsSoFar <= 2 && !beat?.hintVoText) || beatHintLevel >= 3);
   const showGestureDemo = showStructuredGesture || showLegacyGesture;

@@ -75,3 +75,6 @@ Record for each step: seconds to first real try, reminders heard before it (0, 1
 Adopt if no more pilot children need an adult than current children and none is visibly annoyed. With this few children the result is a direction, not proof.
 
 Nothing goes in DECISIONS.md until the result is in.
+
+## Added: Tusk nest game (scene 3)
+Same switch, in `BeatPlayerGame.jsx`. For each item: "Add the ... to the nest." at 7s with a hand, again 7s after that line with the full hand and the nest glow, then quiet. The glow stops pulsing after 3. Missed-drop help is unchanged. Checked in a desktop browser on the twig only (timing and glow); the other three items and the hand were not checked.

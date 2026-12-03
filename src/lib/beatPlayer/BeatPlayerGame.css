@@ -359,3 +359,12 @@
     translate: 0 12%;
   }
 }
+
+/* Hint pilot (?hints=two): the nest glow stops pulsing after 3 and stays lit. */
+:root[data-hint-pilot] .beat-player-target-zone-glow,
+:root[data-hint-pilot] .beat-player-item.beat-player-hint-target {
+  animation-iteration-count: 3;
+}
+:root[data-hint-pilot] .beat-player-item.beat-player-hint-target {
+  filter: drop-shadow(0 0 12px rgba(255, 205, 65, 0.95));
+}

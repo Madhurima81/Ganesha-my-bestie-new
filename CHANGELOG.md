@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-03] - Hint pilot extended to the Tusk nest game
+**Touched:** lib/beatPlayer/BeatPlayerGame.jsx and .css, docs/HINT_PILOT_PLAN.md
+**Changed:** with ?hints=two the nest game gives two reminders 7s apart, then stays quiet. Default unchanged.
+**Open:** Only the twig timing checked in the browser. BeatPlayer unit tests did not run (jsdom missing / "jest is not defined").
+
 ## [2026-12-03] - Hint pilot: two reminders in Modak and Pond (behind ?hints=two)
 **Touched:** lib/utils/hintPilot.js (new), NewModakSceneV7.jsx, FlowerJourneyGame2.jsx, GarlandGame3.jsx, PondSceneSimplifiedV4.jsx, their CSS, docs/HINT_PILOT_PLAN.md
 **Changed:** with the switch, a waiting child gets a spoken reminder 7s after the instruction and once more 7s later, then quiet. Default behaviour unchanged. Pre-pilot Flower Journey/Garland work committed as b7395518.
