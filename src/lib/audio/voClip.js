@@ -47,14 +47,41 @@ const SILENT_WAV = 'data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAI
 const pool = [];
 let unlockInstalled = false;
 
-const vlog = (msg, extra) => {
+// On-device voice log (Parent Dashboard -> Settings -> Voice log): iPad has no console we can read.
+// Kept in localStorage so it survives closing the app. Diagnostic only: file names and error names.
+const VOICE_LOG_KEY = 'gmb_voice_log';
+const VOICE_LOG_MAX = 80;
+
+const record = (msg, extra) => {
   try {
-    const log = (window.__voClipLog = window.__voClipLog || []);
-    log.push({ t: Math.round(performance.now()), msg, ...extra });
-    if (log.length > 60) log.shift();
-  } catch { /* no window */ }
+    const entry = { at: new Date().toLocaleTimeString('en-GB'), msg, ...extra };
+    const log = (window.__voClipLog = window.__voClipLog || JSON.parse(localStorage.getItem(VOICE_LOG_KEY) || '[]'));
+    log.push(entry);
+    while (log.length > VOICE_LOG_MAX) log.shift();
+    localStorage.setItem(VOICE_LOG_KEY, JSON.stringify(log));
+  } catch { /* no window / storage: logging must never break voice */ }
+};
+
+const vlog = (msg, extra) => {
+  record(msg, extra);
   console.warn(`[voClip] ${msg}`, extra || '');
 };
+
+const clipName = (src) => String(src || '').split('/').pop();
+
+/** Text lines for the on-screen voice log. */
+export function getVoiceLogLines() {
+  let log = [];
+  let voiceFlag = null;
+  try {
+    log = window.__voClipLog || JSON.parse(localStorage.getItem(VOICE_LOG_KEY) || '[]');
+    voiceFlag = localStorage.getItem('ganesha_audio_enabled');
+  } catch { /* show what we can */ }
+  return [
+    `voice setting: ${voiceFlag === 'false' ? 'OFF' : 'on'} | recordings listed: ${available.size} | players unlocked: ${pool.filter((r) => r.unlocked).length}/${pool.length}`,
+    ...log.map(({ at, msg, ...rest }) => `${at || ''} ${msg} ${Object.values(rest).filter((v) => v !== undefined && v !== '').join(' ')}`.trim()),
+  ];
+}
 
 function makePoolEntry() {
   const audio = new Audio();
@@ -63,6 +90,11 @@ function makePoolEntry() {
   const free = () => { rec.busy = false; };
   audio.addEventListener?.('ended', free);
   audio.addEventListener?.('error', free);
+  const isLine = () => audio.src && !audio.src.startsWith('data:'); // not the silent unlock clip
+  audio.addEventListener?.('playing', () => { if (isLine()) record('playing', { clip: clipName(audio.src) }); });
+  audio.addEventListener?.('error', () => {
+    if (isLine()) record('load error', { clip: clipName(audio.src), code: audio.error?.code });
+  });
   return rec;
 }
 
@@ -76,7 +108,8 @@ export function installAudioUnlock() {
   if (unlockInstalled || typeof document === 'undefined') return;
   unlockInstalled = true;
   const events = ['touchend', 'pointerup', 'click', 'keydown'];
-  const unlock = () => {
+  record('app started');
+  const unlock = (event) => {
     ensurePool();
     pool.forEach((rec) => {
       if (rec.unlocked || rec.busy) return;
@@ -88,7 +121,13 @@ export function installAudioUnlock() {
         // starts before the promise settles still prefers it. Undo if the browser refuses.
         rec.unlocked = true;
         const ok = () => { if (a.src === SILENT_WAV) { try { a.pause(); } catch { /* ignore */ } } };
-        if (p && typeof p.then === 'function') p.then(ok, () => { rec.unlocked = false; }); else ok();
+        const type = event?.type;
+        if (p && typeof p.then === 'function') {
+          p.then(
+            () => { record('unlock ok', { type }); ok(); },
+            (err) => { rec.unlocked = false; record('unlock refused', { type, reason: err?.name }); },
+          );
+        } else ok();
       } catch { /* try again on the next tap */ }
     });
     if (pool.length && pool.every((r) => r.unlocked || r.busy)) {

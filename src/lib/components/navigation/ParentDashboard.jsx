@@ -22,6 +22,7 @@ import { cloudSync } from '../../services/CloudSync'
 import SignInScreen from '../onboarding/SignInScreen'
 import { isCloudSyncAvailable } from '../../services/supabase'
 import { appVersionLabel } from '../../utils/appVersion'
+import VoiceLog from './VoiceLog'
 
 const SOUND_PREF_KEYS = {
   ambience: 'gmb_parent_sound_ambience',
@@ -455,6 +456,7 @@ export default function ParentDashboard({ onBack, onOpenChildProfile, initialUnl
             }}>
               {appVersionLabel()}
             </p>
+            <VoiceLog />
           </div>
         )}
 
