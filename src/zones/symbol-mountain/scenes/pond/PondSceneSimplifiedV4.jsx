@@ -73,9 +73,9 @@ import pondTurtleSad from './assets/images/pond-turtle-blink.webp'; // the same 
 import lotusDormant from './assets/images/lotus-droop-still.webp';
 import lotusUpright from './assets/images/lotus-upright-still.webp';
 import lotusBloomedImg from './assets/images/lotus-bloomed-still.webp';
-import lotusRiseAnim from './assets/images/lotus-rise-once-anim.webp';   // 10 frames x 120ms
-import lotusBloomAnim from './assets/images/lotus-bloom-once-anim.webp'; // 13 frames x 75ms
-const LOTUS_ANIM_MS = { rise: 1250, bloom: 1050 }; // bloom: 13 frames x 75ms
+import lotusRiseAnim from './assets/images/lotus-rise-once-anim.webp';   // 5 clean poses x 250ms (no blended in-betweens: they showed as a ghost)
+import lotusBloomAnim from './assets/images/lotus-bloom-once-anim.webp'; // 4 clean poses x 220ms
+const LOTUS_ANIM_MS = { rise: 1250, bloom: 880 };
 import pondBigRock from './assets/images/pond-big-rock.webp';
 import pondPebble from './assets/images/pond-pebble.webp';
 import pondFlower from './assets/images/pond-flower.webp';
@@ -355,7 +355,7 @@ const PondSceneContent = ({
     rockHit: { x: 31.9, y: 54.7, size: 13.6 },
     flowers: { x: 50.8, y: 53, size: 12 },
     lotus: { x: 71, y: 54, size: 8.5 },
-    lotusHit: { x: 71.9, y: 53.1, size: 7 },
+    lotusHit: { x: 70.85, y: 52.5, size: 7 }, // centred on the closed BUD, not the open flower
     reflection: { x: 76, y: 66, size: 20 },
     water: { x: 0, y: 67.8, size: 78 },
     streamOverlay: { x: 0.2, y: 44.1, size: 81 },
@@ -378,7 +378,7 @@ const PondSceneContent = ({
     reedsCueToIntro: { x: 64.5, y: 59.6, size: 0 },
     reedsCueToL3: { x: 64.5, y: 59.6, size: 0 },
     reedsCueToL2: { x: 60.8, y: 59.8, size: 0 },
-    lotusCue: { x: 75.4, y: 58.3, size: 0 },
+    lotusCue: { x: 74.4, y: 57.9, size: 0 }, // bud centre
     rockCue: { x: 37.9, y: 61.7, size: 0 },
     // Leaf-water game (stage % — same stage as everything else). Source/rock/pond are the
     // CENTRES the water physics uses; size on rock/pond = horizontal radius as % of stage width.
@@ -2402,6 +2402,7 @@ const PondSceneContent = ({
                 paused={pondPaused}
                 active={!POND_ROCK_GAME && sceneState.welcomeShown && [PHASES.INITIAL, PHASES.ROCK_MOVING, PHASES.REEDS_ACTIVE].includes(sceneState.phase)}
                 scriptedWaterStage={POND_ROCK_GAME ? waterStage : null}
+                bankEndX={POND_ROCK_GAME ? (pondLayout.mud.x / 100) * 1024 + 110 : null}
                 scriptedStops={{
                   // The water stops at the rock picture's left edge (~4.8% in from its box), so it follows the rock when it is moved.
                   rockX: ((pondLayout.rock.x + 4.8) / 100) * 1024,

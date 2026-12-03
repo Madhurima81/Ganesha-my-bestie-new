@@ -197,6 +197,47 @@ function FingerSwing({ sweep = 20, dur = 2.6 }) {
   );
 }
 
+// Dry channel carried on from the painted source art to the muddy pond (iPad QA 2026-12-03). Drawn in the
+// art's own coordinates (gmb_vakratunda_stream.svg, straight section) so colours and edges line up. It is a
+// separate layer UNDER the mud picture, so the banks tuck into the mud; the water is not changed.
+const ART_X = -9;
+const ART_Y = 296;
+const ART_SX = 705 / 1100;
+const ART_SY = 236 / 370;
+const BANK_FROM_X = 330; // stage px, hidden under the opaque part of the source art
+function BankExtension({ toX, dx, dy }) {
+  const a = (BANK_FROM_X - ART_X) / ART_SX;
+  const b = (toX - ART_X) / ART_SX;
+  const band = (top, bottom) => `M${a} ${top} L${b - 20} ${top} Q${b} ${(top + bottom) / 2} ${b - 20} ${bottom} L${a} ${bottom} Z`;
+  const ramp = (id, y1, y2, stops) => (
+    <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1={y1} x2="0" y2={y2}>
+      {stops.map(([offset, color]) => <stop key={offset} offset={offset} stopColor={color} />)}
+    </linearGradient>
+  );
+  const green = [[0, '#b2dd62'], [1, '#6fa941']];
+  const brown = [[0, '#936041'], [0.6, '#aa6744'], [1, '#633c2c']];
+  return (
+    <svg className="vak-bank-extension" viewBox={`0 0 ${VW} ${VH}`} preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        {ramp('vak-ext-upper-grass', 45, 181, green)}
+        {ramp('vak-ext-upper-soil', 56, 207, brown)}
+        {ramp('vak-ext-lower-soil', 142, 276, brown)}
+        {ramp('vak-ext-lower-grass', 180, 310, green)}
+      </defs>
+      <g transform={`translate(${dx} ${dy}) translate(${ART_X} ${ART_Y}) scale(${ART_SX} ${ART_SY})`}>
+        <path d={band(205, 250)} fill="#7d4c34" />
+        <path d={band(176, 208)} fill="url(#vak-ext-upper-soil)" />
+        <path d={band(246, 276)} fill="url(#vak-ext-lower-soil)" />
+        <path d={band(159, 181)} fill="url(#vak-ext-upper-grass)" />
+        <path d={band(281, 298)} fill="url(#vak-ext-lower-grass)" />
+        <path d={`M${a} 173 L${b - 24} 173`} fill="none" stroke="#d5ae6b" strokeWidth="4" opacity=".75" strokeLinecap="round" />
+        <path d={`M${a} 280 L${b - 24} 280`} fill="none" stroke="#537f32" strokeWidth="3.5" opacity=".5" strokeLinecap="round" />
+        <path d="M690 159 l-4 -12 8 7 6 -8 1 15Z M830 298 l-5 -12 10 8 5 -10 1 16Z" fill="#6b9e39" opacity=".9" />
+      </g>
+    </svg>
+  );
+}
+
 export default function VakratundaLeafWater({
   active = true,
   paused = false,
@@ -213,6 +254,7 @@ export default function VakratundaLeafWater({
   introDone = true,       // the opening line has finished: the hint clock may start
   scriptedWaterStage = null, // rock game: 0 blocked at rock, 1 blocked at flowers, 2 into the pond (no leaves)
   scriptedStops = null,       // { rockX, flowersX } in stage px: where the water stops at steps 0 and 1
+  bankEndX = null,            // stage px: carry the painted banks on to here (inside the muddy pond picture)
   handCue = null,         // hand demo to show RIGHT NOW (set while the action word is spoken): place | placeFar | turn | turnBig | guide
 }) {
   const [leaves, setLeaves] = useState(() => DEFAULT_LEAVES.map((leaf) => {
@@ -513,6 +555,8 @@ export default function VakratundaLeafWater({
     ? (handCue === 'turnBig' ? 34 : 20) : 0;
 
   return (
+    <>
+    {bankEndX && <BankExtension toX={bankEndX} dx={source.x - SOURCE.x} dy={source.y - SOURCE.y} />}
     <div className={`vak-leaf-game${paused || finished || !active ? ' vak-leaf-game--paused' : ''}${scripted ? ' vak-leaf-game--scripted' : ''}`}>
       <svg
         ref={svgRef}
@@ -639,5 +683,6 @@ export default function VakratundaLeafWater({
         {flow.reason} · second leaf: {firstPlaced ? 'visible' : 'hidden'} · leaf contacts: {flow.contacts.length} · stage {stage} · hint L{level} · {atPond ? 'water at pond' : 'keep experimenting'}
       </div>}
     </div>
+    </>
   );
 }

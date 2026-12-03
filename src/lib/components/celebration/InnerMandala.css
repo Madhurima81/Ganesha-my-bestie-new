@@ -504,3 +504,6 @@
   scale: 1.15;
   transform-origin: center;
 }
+
+/* No zone badge over the Mandala moment, in any scene (iPad QA 2026-12-03). */
+body:has(.inner-mandala-overlay) .zone-badge-button { visibility: hidden; }

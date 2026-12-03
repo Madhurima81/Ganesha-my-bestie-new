@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f6f4ee" />
+  <title>Leaflet — HTML5 Flipbook Studio</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-icon">l</span><span>leaflet</span></a>
+    <div class="doc-name"><span class="saved-dot"></span><span id="bookName">Untitled book</span><button id="renameBtn" title="Rename book">✎</button></div>
+    <div class="top-actions"><button class="btn btn-quiet" id="newBook">New book</button><button class="btn btn-soft" id="saveProject">Save project</button><button class="btn btn-primary" id="exportBook">Export HTML5 <span>↗</span></button></div>
+  </header>
+
+  <main>
+    <div class="heading-row"><div><div class="eyebrow">YOUR BOOK, YOUR WAY</div><h1>Create a flipbook <em>from scratch.</em></h1><p class="intro">Design each page, preview the page turn, then share your finished book as HTML5.</p></div><div class="format-chip"><span>▤</span> HTML5 FLIPBOOK</div></div>
+
+    <section class="editor">
+      <aside class="left-panel">
+        <div class="section-title">ADD TO PAGE</div>
+        <button class="insert-btn" data-insert="text"><span class="insert-icon text-icon">T</span><span><b>Text</b><small>Heading or paragraph</small></span><i>＋</i></button>
+        <button class="insert-btn" data-insert="image"><span class="insert-icon image-icon">▧</span><span><b>Image</b><small>Place a picture</small></span><i>＋</i></button>
+        <button class="insert-btn" data-insert="audio"><span class="insert-icon">♫</span><span><b>Audio</b><small>Add a sound or narration</small></span><i>＋</i></button>
+        <button class="insert-btn" data-insert="video"><span class="insert-icon">▷</span><span><b>Video</b><small>Place a video clip</small></span><i>＋</i></button>
+        <button class="insert-btn" data-insert="shape"><span class="insert-icon shape-icon">◯</span><span><b>Shape</b><small>Circle or rectangle</small></span><i>＋</i></button>
+        <div class="section-rule"></div>
+        <div class="section-title">PAGE BACKGROUND</div>
+        <div class="swatches" id="swatches"><button class="swatch selected" data-color="#fffdf8" style="--sw:#fffdf8" aria-label="Ivory"></button><button class="swatch" data-color="#ffffff" style="--sw:#ffffff" aria-label="White"></button><button class="swatch" data-color="#edf2e9" style="--sw:#edf2e9" aria-label="Sage"></button><button class="swatch" data-color="#f8e9df" style="--sw:#f8e9df" aria-label="Peach"></button><button class="swatch" data-color="#f1eafa" style="--sw:#f1eafa" aria-label="Lilac"></button><label class="swatch custom-swatch" title="Custom color"><span>＋</span><input id="bgColor" type="color" value="#fffdf8" /></label></div>
+        <div class="section-rule"></div>
+        <div class="section-title">BOOK SETTINGS</div>
+        <label class="setting-label">Page size<select id="pageSize"><option value="portrait">Portrait · 700 × 900</option><option value="landscape">Landscape · 900 × 640</option><option value="square">Square · 760 × 760</option></select></label>
+        <label class="setting-label">Page turn<select id="turnStyle"><option value="flip">Page curl</option><option value="slide">Slide</option><option value="fade">Fade</option></select></label>
+        <div class="panel-tip"><span>✦</span><p>Click an item on the page to edit it. Drag to move it.</p></div>
+      </aside>
+
+      <section class="work-area">
+        <div class="work-toolbar"><div><span class="toolbar-dot"></span> PAGE EDITOR <span class="dim">·</span> <span id="pageLabel">PAGE 01</span></div><div class="toolbar-actions"><button id="undo" title="Undo">↶</button><button id="redo" title="Redo">↷</button><span class="v-rule"></span><button id="zoomOut">−</button><span id="zoomLabel">100%</span><button id="zoomIn">＋</button></div></div>
+        <div class="desk" id="desk"><div class="spread" id="spread"><div class="book-page left-page" id="leftPage"><div class="blank-cover"><span class="cover-leaf">✳</span><span>Cover</span></div></div><div class="book-page right-page" id="rightPage" tabindex="0"><div class="page-elements" id="pageElements"></div><div class="page-number" id="pageNumber">1</div></div><div class="spine" id="spine"></div><div class="turn-overlay" id="turnOverlay"></div></div><div class="desk-hint"><span>↖</span> Select an element to edit · Drag to arrange</div></div>
+        <div class="bottom-controls"><div class="page-nav"><button id="prevPage" title="Previous page">←</button><span id="pageCounter">1 <i>/</i> 2</span><button id="nextPage" title="Next page">→</button></div><div class="preview-actions"><button id="previewBtn" class="preview-btn"><span>▶</span> Preview book</button></div><div class="spread-toggle"><span>Two-page view</span><button class="switch on" id="spreadSwitch"><i></i></button></div></div>
+      </section>
+
+      <aside class="right-panel"><div class="inspector-head"><div><div class="section-title">PAGE CONTENTS</div><h2>Pages <span id="totalPages">02</span></h2></div><button id="addPage" class="add-page" title="Add page">＋</button></div><p class="pages-sub">Build your story one page at a time.</p><div class="page-list" id="pageList"></div><button class="add-page-wide" id="addPageWide">＋ <span>Add a page</span></button><div class="inspector-separator"></div><div id="properties" class="properties"><div class="section-title">ELEMENT</div><p class="empty-properties">Select an element on your page to adjust its text, size, or color.</p></div></aside>
+    </section>
+    <footer><span>Made for stories worth sharing <b>✳</b></span><span>Project autosaves in this browser</span></footer>
+  </main>
+  <input type="file" id="imageInput" accept="image/*" hidden />
+  <input type="file" id="audioInput" accept="audio/*" hidden />
+  <input type="file" id="videoInput" accept="video/*" hidden />
+  <input type="file" id="projectInput" accept="application/json,.json" hidden />
+  <div class="modal hidden" id="previewModal"><div class="modal-top"><span id="previewTitle">Untitled book</span><button id="closePreview">×</button></div><div class="preview-stage"><button id="previewPrev">‹</button><div class="preview-book" id="previewBook"></div><button id="previewNext">›</button></div><div class="modal-bottom"><span id="previewCount">1 / 2</span><span>Use the arrows to turn pages</span></div></div>
+  <script src="app.js"></script>
+</body>
+</html>

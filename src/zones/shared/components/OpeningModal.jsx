@@ -213,6 +213,8 @@ const OpeningModal = ({
     iconLabels: iconLabelsProp ?? configContent?.iconLabels,
     buttonText: buttonTextProp ?? configContent?.buttonText,
     voiceover: configContent?.voiceover,
+    // Optional pilot field: { words: ['Suryakoti', ...] } shows tap-to-hear word chips (recorded clips only).
+    preview: configContent?.preview,
   };
   const hasContent = Boolean(content.title || content.description);
   const visible = typeof isOpen === 'boolean' ? isOpen : internalOpen;
@@ -390,6 +392,29 @@ const OpeningModal = ({
         );
       })}
     >
+      {content.preview?.words?.length > 0 && (
+        <div className="open-preview-words" aria-label="Words you will learn">
+          {content.preview.words.map((word) => {
+            const clipUrl = getVoClipUrl(word);
+            return (
+              <button
+                key={word}
+                type="button"
+                className={`open-preview-word${clipUrl ? '' : ' open-preview-word--silent'}`}
+                disabled={!clipUrl}
+                onClick={() => {
+                  if (!clipUrl || !isGlobalAudioEnabled()) return;
+                  stopAllOpeningVoAudio();
+                  playVoClip(clipUrl);
+                }}
+              >
+                {clipUrl && <span className="open-preview-word__ear" aria-hidden="true">🔊</span>}
+                <span className="open-preview-word__text">{word}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
       {showButton && (
         <>
           <ProfilePillBtn

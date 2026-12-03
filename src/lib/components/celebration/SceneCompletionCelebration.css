@@ -1615,7 +1615,8 @@ transition:
    tap-me pulse, button glow, gold sparkle shower. All keyframes prefixed closeLife*.
    ============================================================ */
 .game-modal-card--closing .game-modal-icons-label {
-  margin: 0 0 6px;
+  margin: 10px 0 0;
+  line-height: 1.2;
   font-family: 'Baloo 2', system-ui, sans-serif;
   font-weight: 800;
   font-size: clamp(15px, 1.5vw, 19px);
@@ -1623,6 +1624,8 @@ transition:
   color: #B7860B;
   text-align: center;
 }
+/* the label belongs to the symbols: space above it, not below */
+.game-modal-card--closing .game-modal-icons-label + .game-modal-icons { margin-top: 10px; }
 
 .game-modal-card--closing .game-modal-icons .game-modal-icon-circle {
   width: clamp(64px, 7.2vw, 88px);

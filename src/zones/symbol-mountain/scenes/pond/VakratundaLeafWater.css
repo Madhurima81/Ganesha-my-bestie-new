@@ -1,4 +1,6 @@
 .vak-leaf-game { position:absolute; inset:0; z-index:22; pointer-events:none; }
+/* under .pond-leaf-mud-asset (11) so the banks run into the mud */
+.vak-bank-extension { position:absolute; inset:0; display:block; width:100%; height:100%; overflow:visible; z-index:10; pointer-events:none; }
 .vak-leaf-game__svg { display:block; width:100%; height:100%; overflow:visible; pointer-events:none; }
 .vak-leaf-game__svg image, .vak-leaf-game__svg circle { -webkit-user-drag:none; user-select:none; }
 .vak-leaf-game__svg g image, .vak-leaf-game__svg g > circle { pointer-events:auto; touch-action:none; cursor:grab; }

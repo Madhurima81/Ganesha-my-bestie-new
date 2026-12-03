@@ -18,6 +18,10 @@ import { isAmbientOn, subscribeSoundPrefs } from '../utils/soundPrefs';
 
 const MAP_SRC = '/audio/ambient/map%20ambient%20sound.mp3';
 const CALM_SRC = '/audio/music/bg-ambient.mp3';
+// iPad ignores audio.volume, so the calm track played at full level, louder than the voice (QA 2026-12-03).
+// A copy 18 dB quieter is played instead; where volume does work, the gain puts the old levels back.
+const CALM_SOFT_SRC = '/audio/music/bg-ambient-soft.mp3';
+const CALM_SOFT_GAIN = 7.94;       // +18 dB
 
 // Levels carried over from the old per-screen copies so nothing jumps in loudness on day one.
 export const BEDS = {
@@ -45,7 +49,7 @@ let _wired = false;
 let _unlockWired = false;
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
-const target = () => (_wanted ? clamp01(_wanted.vol * (_voiceActive ? VO_DUCK_FACTOR : 1)) : 0);
+const target = () => (_wanted ? clamp01(_wanted.vol * (_wanted.gain || 1) * (_voiceActive ? VO_DUCK_FACTOR : 1)) : 0);
 
 function element() {
   if (!_el) {
@@ -148,7 +152,9 @@ function wireOnce() {
 function play(bed = 'scene', opts = {}) {
   wireOnce();
   const def = BEDS[bed] || BEDS.scene;
-  _wanted = { src: opts.src || def.src, vol: opts.volume ?? def.vol };
+  const asked = opts.src || def.src;
+  const quiet = asked === CALM_SRC;
+  _wanted = { src: quiet ? CALM_SOFT_SRC : asked, vol: opts.volume ?? def.vol, gain: quiet ? CALM_SOFT_GAIN : 1 };
   const token = ++_seq;
   _owner = token;
   apply();

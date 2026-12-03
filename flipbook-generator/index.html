@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Little Motion — Flipbook Studio</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Little Motion home"><span class="brand-mark">✦</span><span>little motion</span></a>
+    <div class="project-name"><span class="saved-dot"></span><span id="projectTitle">My first flipbook</span><button id="renameBtn" class="icon-button" title="Rename project">✎</button></div>
+    <div class="top-actions"><button class="button button-light" id="newBtn">＋ New</button><button class="button button-primary" id="exportBtn">Export GIF <span>↗</span></button></div>
+  </header>
+
+  <main>
+    <section class="intro"><div><p class="eyebrow">A tiny studio for big ideas</p><h1>Make a little <em>motion.</em></h1><p class="subtitle">Draw a few frames, press play, and watch your idea come alive.</p></div><div class="intro-doodle" aria-hidden="true"><span>✳</span><span>↗</span><span>✦</span></div></section>
+    <section class="workspace">
+      <aside class="tools-panel">
+        <div class="panel-label">DRAWING TOOLS</div>
+        <button class="tool active" data-tool="pen"><span class="tool-icon">／</span><span>Pen</span><kbd>P</kbd></button>
+        <button class="tool" data-tool="eraser"><span class="tool-icon">◩</span><span>Eraser</span><kbd>E</kbd></button>
+        <div class="tool-divider"></div>
+        <label class="control-label" for="colorInput">INK COLOR</label><div class="color-row"><input id="colorInput" type="color" value="#253c35"><span id="colorHex">#253C35</span><button id="colorPickerBtn" class="mini-icon" title="Choose color">⌄</button></div>
+        <label class="control-label size-label" for="sizeInput">BRUSH SIZE <span id="sizeValue">6 px</span></label><input id="sizeInput" class="range" type="range" min="2" max="28" value="6" />
+        <div class="tool-divider"></div>
+        <button id="undoBtn" class="tool utility"><span class="tool-icon">↶</span><span>Undo</span><kbd>Ctrl Z</kbd></button>
+        <button id="clearBtn" class="tool utility"><span class="tool-icon">⌫</span><span>Clear frame</span></button>
+        <div class="tip"><span>✦</span><div><b>Keep it simple</b><p>A small change from frame to frame creates the magic.</p></div></div>
+      </aside>
+
+      <section class="stage-column">
+        <div class="stage-toolbar"><div class="stage-label"><span class="live-dot"></span> DRAWING CANVAS <span class="resolution">480 × 360</span></div><button id="onionBtn" class="onion-toggle"><span class="toggle-knob"></span> Onion skin</button></div>
+        <div class="canvas-wrap" id="canvasWrap"><canvas id="onionCanvas" width="480" height="360"></canvas><canvas id="drawCanvas" width="480" height="360" aria-label="Draw your flipbook frame"></canvas><div class="canvas-hint" id="canvasHint"><span>✎</span><b>Your canvas is ready</b><small>Draw something to begin</small></div><div class="canvas-caption"><span>FRAME <b id="currentFrameBadge">01</b></span><span>✳</span></div></div>
+        <div class="playback-bar"><div class="playback-buttons"><button id="firstBtn" class="transport" title="First frame">|◀</button><button id="playBtn" class="play-button" title="Play animation">▶</button><button id="nextBtn" class="transport" title="Next frame">▶|</button></div><div class="playback-status"><span id="playState">READY TO PLAY</span><span class="status-separator">·</span><span id="frameStatus">1 frame</span></div><label class="fps-control"><span>SPEED</span><select id="fpsSelect"><option value="2">2 FPS</option><option value="4">4 FPS</option><option value="6" selected>6 FPS</option><option value="8">8 FPS</option><option value="12">12 FPS</option></select></label></div>
+      </section>
+
+      <aside class="frames-panel"><div class="frames-heading"><div><div class="panel-label">YOUR STORY</div><h2>Frames <span id="frameCount">01</span></h2></div><button id="addFrameBtn" class="add-frame-button" title="Add a new frame">＋</button></div><p class="frames-helper">Each frame is one moment in your animation.</p><div id="frameList" class="frame-list"></div><button id="addFrameBottom" class="add-frame-bottom">＋ <span>Add a frame</span></button><div class="frames-footnote"><span>↕</span> Drag frames to change their order</div></aside>
+    </section>
+    <footer class="footer"><span>Made for ideas in motion <span class="footer-star">✳</span></span><span>Saved automatically in this browser</span></footer>
+  </main>
+  <input id="importInput" type="file" accept=".json,application/json" hidden />
+  <script src="https://cdn.jsdelivr.net/npm/gif.js.optimized/dist/gif.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

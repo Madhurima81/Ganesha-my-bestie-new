@@ -122,6 +122,7 @@ export const OPENING_MODALS = {
       title: "Bring Back the Light!",
       description: "Light the way and see what's really there.",
       icons: ['suryakoti', 'samaprabha'],
+      preview: { words: ['Suryakoti', 'Samaprabha'] }, // pilot: tap to hear each word
       buttonText: "Let's Explore",
       character: 'ganesha-headphones'
     },

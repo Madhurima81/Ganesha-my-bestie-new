@@ -15,6 +15,12 @@ h3{font-size:15px;margin:14px 0 2px;color:#555}
 .tabs{position:sticky;top:0;background:#fff;display:flex;flex-wrap:wrap;gap:6px;padding:8px 0;border-bottom:2px solid #ccc}
 .tabs button{border:1px solid #999;background:#f4f4f4;border-radius:8px}
 .tabs button.on{background:#5b3fa8;color:#fff;border-color:#5b3fa8}
+.pics{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.pic{display:flex;flex-direction:column;gap:4px;width:150px}
+.pic img{width:150px;height:110px;object-fit:contain;background:#f4f4f4;border:1px solid #ccc;border-radius:6px}
+.pic button{font-size:13px;padding:6px}
+.addpic{margin-top:6px;border:1px solid #999;background:#f4f4f4;border-radius:8px;min-height:44px}
+.picmsg{font-size:13px;color:#555;margin-left:8px}
 </style></head><body>
 <div class="tabs"><button type="button" data-tab="base" class="on">Orientation &amp; effects</button><button type="button" data-tab="sm">Symbol Mountain</button><button type="button" data-tab="sr">Shloka River</button><button type="button" data-tab="hut">About Me Hut</button><button type="button" data-tab="priv">Onboarding &amp; privacy</button><button type="button" data-tab="other">Map, setup, voice</button></div>
 <section class="panel" id="tab-base">
@@ -106,6 +112,8 @@ h3{font-size:15px;margin:14px 0 2px;color:#555}
 <div class="item" data-k="c71"><label><input type="checkbox"> <span>Switching apps mid-line and returning leaves no word stuck lit</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="c72"><label><input type="checkbox"> <span>First play after opening the app is as well timed as the second</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="c73"><p>Read-along lead value from /read-along-tuner.html (now 0.12):</p><input type="text"></div>
+<h2>Things I noticed (not in the list)</h2>
+<div class="item" data-k="notes-tab-base"><textarea rows="8" placeholder="Write anything you noticed here"></textarea></div>
 </section>
 <section class="panel" id="tab-sm" hidden>
 <h2>Symbol Mountain 1 - Modak</h2>
@@ -132,6 +140,8 @@ h3{font-size:15px;margin:14px 0 2px;color:#555}
 <div class="item" data-k="s-sm1-e10"><label><input type="checkbox"> <span>Opening modal: icons land one by one, then bob</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="s-sm1-e11"><label><input type="checkbox"> <span>Closing modal: &quot;You earned&quot;, gold rings, sparkle burst, symbol tap pulse, button glow, sparkles</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="s-sm1-e12"><label><input type="checkbox"> <span>Play Again starts clean</span></label><input type="text" placeholder="note / what failed"></div>
+<h3>My notes for this scene</h3>
+<div class="item" data-k="notes-s-sm1"><textarea rows="6" placeholder="Write anything you noticed that is not in the list"></textarea></div>
 <h2>Symbol Mountain 2 - Pond</h2>
 <h3>This scene</h3>
 <div class="item" data-k="s-sm2-n1"><label><input type="checkbox"> <span>Hold the rock: press-and-hold effect</span></label><input type="text" placeholder="note / what failed"></div>
@@ -153,6 +163,8 @@ h3{font-size:15px;margin:14px 0 2px;color:#555}
 <div class="item" data-k="s-sm2-e10"><label><input type="checkbox"> <span>Opening modal: icons land one by one, then bob</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="s-sm2-e11"><label><input type="checkbox"> <span>Closing modal: &quot;You earned&quot;, gold rings, sparkle burst, symbol tap pulse, button glow, sparkles</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="s-sm2-e12"><label><input type="checkbox"> <span>Play Again starts clean</span></label><input type="text" placeholder="note / what failed"></div>
+<h3>My notes for this scene</h3>
+<div class="item" data-k="notes-s-sm2"><textarea rows="6" placeholder="Write anything you noticed that is not in the list"></textarea></div>
 <h2>Symbol Mountain 3 - Forest Friends (eyes, ears, tusk)</h2>
 <h3>This scene</h3>
 <div class="item" data-k="s-sm3-n1"><label><input type="checkbox"> <span>Eyes: animals cheer once when happy</span></label><input type="text" placeholder="note / what failed"></div>
@@ -174,6 +186,8 @@ h3{font-size:15px;margin:14px 0 2px;color:#555}
 <div class="item" data-k="s-sm3-e10"><label><input type="checkbox"> <span>Opening modal: icons land one by one, then bob</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="s-sm3-e11"><label><input type="checkbox"> <span>Closing modal: &quot;You earned&quot;, gold rings, sparkle burst, symbol tap pulse, button glow, sparkles</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="s-sm3-e12"><label><input type="checkbox"> <span>Play Again starts clean</span></label><input type="text" placeholder="note / what failed"></div>
+<h3>My notes for this scene</h3>
+<div class="item" data-k="notes-s-sm3"><textarea rows="6" placeholder="Write anything you noticed that is not in the list"></textarea></div>
 <h2>Symbol Mountain 4 - Final scene</h2>
 <h3>This scene</h3>
 <div class="item" data-k="s-sm4-n1"><label><input type="checkbox"> <span>Placing a symbol: small sparkle burst, no glow</span></label><input type="text" placeholder="note / what failed"></div>
@@ -193,6 +207,8 @@ h3{font-size:15px;margin:14px 0 2px;color:#555}
 <div class="item" data-k="s-sm4-e10"><label><input type="checkbox"> <span>Opening modal: icons land one by one, then bob</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="s-sm4-e11"><label><input type="checkbox"> <span>Closing modal: sparkles and button glow (badge screen has no &quot;You earned&quot;)</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="s-sm4-e12"><label><input type="checkbox"> <span>Play Again starts clean</span></label><input type="text" placeholder="note / what failed"></div>
+<h3>My notes for this scene</h3>
+<div class="item" data-k="notes-s-sm4"><textarea rows="6" placeholder="Write anything you noticed that is not in the list"></textarea></div>
 </section>
 <section class="panel" id="tab-sr" hidden>
 <h2>Shloka River 1 - Vakratunda / Mahakaya</h2>
@@ -215,6 +231,8 @@ h3{font-size:15px;margin:14px 0 2px;color:#555}
 <div class="item" data-k="s-sr1-e10"><label><input type="checkbox"> <span>Opening modal: icons land one by one, then bob</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="s-sr1-e11"><label><input type="checkbox"> <span>Closing modal: &quot;You earned&quot;, gold rings, sparkle burst, symbol tap pulse, button glow, sparkles</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="s-sr1-e12"><label><input type="checkbox"> <span>Play Again starts clean</span></label><input type="text" placeholder="note / what failed"></div>
+<h3>My notes for this scene</h3>
+<div class="item" data-k="notes-s-sr1"><textarea rows="6" placeholder="Write anything you noticed that is not in the list"></textarea></div>
 <h2>Shloka River 2 - Suryakoti / Samaprabha</h2>
 <h3>This scene</h3>
 <div class="item" data-k="s-sr2-n1"><label><input type="checkbox"> <span>Suryakoti: bunny arrives with a bounce</span></label><input type="text" placeholder="note / what failed"></div>
@@ -236,6 +254,8 @@ h3{font-size:15px;margin:14px 0 2px;color:#555}
 <div class="item" data-k="s-sr2-e10"><label><input type="checkbox"> <span>Opening modal: icons land one by one, then bob</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="s-sr2-e11"><label><input type="checkbox"> <span>Closing modal: &quot;You earned&quot;, gold rings, sparkle burst, symbol tap pulse, button glow, sparkles</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="s-sr2-e12"><label><input type="checkbox"> <span>Play Again starts clean</span></label><input type="text" placeholder="note / what failed"></div>
+<h3>My notes for this scene</h3>
+<div class="item" data-k="notes-s-sr2"><textarea rows="6" placeholder="Write anything you noticed that is not in the list"></textarea></div>
 <h2>Shloka River 3 - Nirvighnam / Kurumedeva</h2>
 <h3>This scene</h3>
 <div class="item" data-k="s-sr3-n1"><label><input type="checkbox"> <span>Drag lift (both games)</span></label><input type="text" placeholder="note / what failed"></div>
@@ -258,6 +278,8 @@ h3{font-size:15px;margin:14px 0 2px;color:#555}
 <div class="item" data-k="s-sr3-e10"><label><input type="checkbox"> <span>Opening modal: icons land one by one, then bob</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="s-sr3-e11"><label><input type="checkbox"> <span>Closing modal: &quot;You earned&quot;, gold rings, sparkle burst, symbol tap pulse, button glow, sparkles</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="s-sr3-e12"><label><input type="checkbox"> <span>Play Again starts clean</span></label><input type="text" placeholder="note / what failed"></div>
+<h3>My notes for this scene</h3>
+<div class="item" data-k="notes-s-sr3"><textarea rows="6" placeholder="Write anything you noticed that is not in the list"></textarea></div>
 <h2>Shloka River 4 - Sarvakaryeshu / Sarvada</h2>
 <h3>This scene</h3>
 <div class="item" data-k="s-sr4-n1"><label><input type="checkbox"> <span>Boat cheers, drifts and leaves a wake</span></label><input type="text" placeholder="note / what failed"></div>
@@ -277,6 +299,8 @@ h3{font-size:15px;margin:14px 0 2px;color:#555}
 <div class="item" data-k="s-sr4-e10"><label><input type="checkbox"> <span>Opening modal: icons land one by one, then bob</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="s-sr4-e11"><label><input type="checkbox"> <span>Closing modal: &quot;You earned&quot;, gold rings, sparkle burst, symbol tap pulse, button glow, sparkles</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="s-sr4-e12"><label><input type="checkbox"> <span>Play Again starts clean</span></label><input type="text" placeholder="note / what failed"></div>
+<h3>My notes for this scene</h3>
+<div class="item" data-k="notes-s-sr4"><textarea rows="6" placeholder="Write anything you noticed that is not in the list"></textarea></div>
 <h2>Shloka River 5 - Finale</h2>
 <h3>This scene</h3>
 <div class="item" data-k="s-sr5-n1"><label><input type="checkbox"> <span>No new effects: finale plays through to the end</span></label><input type="text" placeholder="note / what failed"></div>
@@ -294,6 +318,8 @@ h3{font-size:15px;margin:14px 0 2px;color:#555}
 <div class="item" data-k="s-sr5-e10"><label><input type="checkbox"> <span>Opening modal: icons land one by one, then bob</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="s-sr5-e11"><label><input type="checkbox"> <span>Closing modal: sparkles and button glow (badge screen has no &quot;You earned&quot;)</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="s-sr5-e12"><label><input type="checkbox"> <span>Play Again starts clean</span></label><input type="text" placeholder="note / what failed"></div>
+<h3>My notes for this scene</h3>
+<div class="item" data-k="notes-s-sr5"><textarea rows="6" placeholder="Write anything you noticed that is not in the list"></textarea></div>
 </section>
 <section class="panel" id="tab-hut" hidden>
 <h2>About Me Hut 1 - Family Tree</h2>
@@ -315,6 +341,8 @@ h3{font-size:15px;margin:14px 0 2px;color:#555}
 <div class="item" data-k="s-h1-e10"><label><input type="checkbox"> <span>Opening modal: icons land one by one, then bob</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="s-h1-e11"><label><input type="checkbox"> <span>Closing modal: &quot;You earned&quot;, gold rings, sparkle burst, symbol tap pulse, button glow, sparkles</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="s-h1-e12"><label><input type="checkbox"> <span>Play Again starts clean</span></label><input type="text" placeholder="note / what failed"></div>
+<h3>My notes for this scene</h3>
+<div class="item" data-k="notes-s-h1"><textarea rows="6" placeholder="Write anything you noticed that is not in the list"></textarea></div>
 <h2>About Me Hut 2 - Favourite Food</h2>
 <h3>This scene</h3>
 <div class="item" data-k="s-h2-n1"><label><input type="checkbox"> <span>Shorter wait after picks does not cut off the voice</span></label><input type="text" placeholder="note / what failed"></div>
@@ -332,6 +360,8 @@ h3{font-size:15px;margin:14px 0 2px;color:#555}
 <div class="item" data-k="s-h2-e10"><label><input type="checkbox"> <span>Opening modal: icons land one by one, then bob</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="s-h2-e11"><label><input type="checkbox"> <span>Closing modal: &quot;You earned&quot;, gold rings, sparkle burst, symbol tap pulse, button glow, sparkles</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="s-h2-e12"><label><input type="checkbox"> <span>Play Again starts clean</span></label><input type="text" placeholder="note / what failed"></div>
+<h3>My notes for this scene</h3>
+<div class="item" data-k="notes-s-h2"><textarea rows="6" placeholder="Write anything you noticed that is not in the list"></textarea></div>
 <h2>About Me Hut 3 - Dreams and Wishes</h2>
 <h3>This scene</h3>
 <div class="item" data-k="s-h3-n1"><label><input type="checkbox"> <span>Drag / tap effects work</span></label><input type="text" placeholder="note / what failed"></div>
@@ -353,6 +383,8 @@ h3{font-size:15px;margin:14px 0 2px;color:#555}
 <div class="item" data-k="s-h3-e10"><label><input type="checkbox"> <span>Opening modal: icons land one by one, then bob</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="s-h3-e11"><label><input type="checkbox"> <span>Closing modal: &quot;You earned&quot;, gold rings, sparkle burst, symbol tap pulse, button glow, sparkles</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="s-h3-e12"><label><input type="checkbox"> <span>Play Again starts clean</span></label><input type="text" placeholder="note / what failed"></div>
+<h3>My notes for this scene</h3>
+<div class="item" data-k="notes-s-h3"><textarea rows="6" placeholder="Write anything you noticed that is not in the list"></textarea></div>
 <h2>About Me Hut 4 - My Indian Story</h2>
 <h3>This scene</h3>
 <div class="item" data-k="s-h4-n1"><label><input type="checkbox"> <span>Region pin bounces on pick</span></label><input type="text" placeholder="note / what failed"></div>
@@ -372,6 +404,8 @@ h3{font-size:15px;margin:14px 0 2px;color:#555}
 <div class="item" data-k="s-h4-e10"><label><input type="checkbox"> <span>Opening modal: icons land one by one, then bob</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="s-h4-e11"><label><input type="checkbox"> <span>Closing modal: sparkles and button glow (badge screen has no &quot;You earned&quot;)</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="s-h4-e12"><label><input type="checkbox"> <span>Play Again starts clean</span></label><input type="text" placeholder="note / what failed"></div>
+<h3>My notes for this scene</h3>
+<div class="item" data-k="notes-s-h4"><textarea rows="6" placeholder="Write anything you noticed that is not in the list"></textarea></div>
 </section>
 <section class="panel" id="tab-priv" hidden>
 <h2>Onboarding order (fresh profile: new browser or after Delete all data)</h2>
@@ -396,6 +430,8 @@ h3{font-size:15px;margin:14px 0 2px;color:#555}
 <div class="item" data-k="s-p3-2"><label><input type="checkbox"> <span>Policy mentions Netlify hosting logs (IP, browser); no Supabase, PostHog, sign-in or cloud wording</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="s-p3-3"><label><input type="checkbox"> <span>Privacy contact shows &quot;coming soon&quot; (no made-up address) - still open until the domain is bought</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="s-p3-4"><label><input type="checkbox"> <span>Landing page FAQ &quot;Is my child&#x27;s data safe?&quot; matches: no accounts, no ads, kept on device</span></label><input type="text" placeholder="note / what failed"></div>
+<h2>Things I noticed (not in the list)</h2>
+<div class="item" data-k="notes-tab-priv"><textarea rows="8" placeholder="Write anything you noticed here"></textarea></div>
 </section>
 <section class="panel" id="tab-other" hidden>
 <h2>Onboarding (needs a fresh profile)</h2>
@@ -423,24 +459,33 @@ h3{font-size:15px;margin:14px 0 2px;color:#555}
 <div class="item" data-k="s-o4-7"><label><input type="checkbox"> <span>Offline (aeroplane mode) after download</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="s-o4-8"><label><input type="checkbox"> <span>Home Screen app: same as Safari</span></label><input type="text" placeholder="note / what failed"></div>
 <p>For every fallback, note: scene, what you had just done, and the words spoken. (Read-along is in the first tab, 9.12.)</p>
+<h2>Things I noticed (not in the list)</h2>
+<div class="item" data-k="notes-tab-other"><textarea rows="8" placeholder="Write anything you noticed here"></textarea></div>
 </section>
-<h2>Other notes</h2>
+<h2>General notes (any screen)</h2>
 <div class="item" data-k="notes"><textarea rows="5"></textarea></div>
-<div class="bar"><span id="count"></span><button id="copy">Copy results</button><span id="msg"></span></div>
+<div class="bar"><span id="count"></span><button id="copy">Copy results</button><span id="msg"></span><span id="sync" style="font-size:13px;color:#555"></span></div>
 <textarea id="out" rows="8" hidden readonly></textarea>
 <script>
 var KEY='gmb-ipad-checklist', data={};
 try{data=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){}
+// one-time copy of what was on this device before syncing started; never overwritten or removed
+try{if(!localStorage.getItem(KEY+'-backup')&&localStorage.getItem(KEY))localStorage.setItem(KEY+'-backup',localStorage.getItem(KEY));}catch(e){}
+// dirty = changed on this device and not yet saved online
+var dirty={};try{dirty=JSON.parse(localStorage.getItem(KEY+'-dirty'))||{};}catch(e){}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem(KEY+'-dirty',JSON.stringify(dirty));}catch(e){document.getElementById('msg').textContent='Not saving in this browser';}}
+var els={}, db=null, ready=false, busy=false, timer=null;
 var items=[].slice.call(document.querySelectorAll('.item'));
 function count(){var b=document.querySelectorAll('input[type=checkbox]');
   document.getElementById('count').textContent=document.querySelectorAll('input[type=checkbox]:checked').length+' / '+b.length+' ticked';}
 items.forEach(function(it){
   var k=it.getAttribute('data-k'), c=it.querySelector('input[type=checkbox]'), t=it.querySelector('input[type=text],textarea');
   var v=data[k]||{}; if(c)c.checked=!!v.c; if(t)t.value=v.t||'';
+  els[k]={it:it,c:c,t:t};
   it.addEventListener('input',save); it.addEventListener('change',save);
-  function save(){data[k]={c:c?c.checked:false,t:t?t.value:''};
-    try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){document.getElementById('msg').textContent='Not saving in this browser';}
-    count();}
+  function save(){var nc=c?c.checked:false, nt=t?t.value:'', old=data[k]||{c:false,t:''};
+    if(!!old.c===nc&&(old.t||'')===nt)return;
+    data[k]={c:nc,t:nt}; dirty[k]=1; store(); count(); schedule();}
 });
 document.getElementById('copy').onclick=function(){
   var lines=[].slice.call(document.querySelectorAll('h2,.item')).map(function(el){
@@ -455,6 +500,122 @@ document.getElementById('copy').onclick=function(){
   else{document.execCommand('copy');done();}
 };
 count();
+
+function status(x){document.getElementById('sync').textContent=x;}
+function schedule(){if(!ready)return; status('Saving\u2026'); clearTimeout(timer); timer=setTimeout(pump,800);}
+function record(k){var e=els[k], v=data[k]||{c:false,t:''}, label=e&&e.it.querySelector('span,p'), panel=e&&e.it.closest('.panel');
+  return {c:!!v.c,t:v.t||'',label:label?label.textContent:'Other notes',tab:panel?panel.id:'notes',at:new Date().toISOString()};}
+// one write at a time
+function pump(){
+  if(!ready||busy)return;
+  var k=Object.keys(dirty)[0];
+  if(!k){status('Synced');return;}
+  busy=true; status('Saving\u2026 '+Object.keys(dirty).length);
+  var sent=record(k);
+  db.collection('ticks').doc(k).set(sent).then(function(){
+    var v=data[k]||{};
+    if(!!v.c===sent.c&&(v.t||'')===sent.t){delete dirty[k];store();}
+    busy=false; pump();
+  },function(err){
+    busy=false; var code=err&&err.code;
+    if(code==='unavailable'||code==='resource_exhausted'){status('Waiting to sync');setTimeout(pump,3000);}
+    else status('Saved on this device only');
+  });
+}
+function applyRemote(k,v){
+  var e=els[k]; if(!e||dirty[k])return;
+  if(e.t&&document.activeElement===e.t)return;
+  data[k]={c:!!v.c,t:v.t||''};
+  if(e.c)e.c.checked=data[k].c; if(e.t)e.t.value=data[k].t;
+}
+function startSync(){
+  if(!window.claude||!window.claude.use){status('This device only');return;}
+  status('Connecting\u2026');
+  window.claude.use('db').then(function(handle){
+    if(!handle){status('This device only');return;}
+    db=handle;
+    var first=true;
+    var wait=setTimeout(function(){status('Not synced yet');},10000);
+    db.collection('ticks').limit(1000).onSnapshot(function(snap){
+      if(first&&snap.metadata.fromCache)return;
+      clearTimeout(wait);
+      var remote={};
+      snap.docs.forEach(function(d){remote[d.id]=d.data();applyRemote(d.id,d.data());});
+      if(first){
+        first=false;
+        // upload what only this device has
+        Object.keys(data).forEach(function(k){var v=data[k]; if(els[k]&&!remote[k]&&(v.c||v.t))dirty[k]=1;});
+        ready=true;
+      }
+      store(); count(); pump();
+    },function(){status('Saved on this device only');});
+  },function(){status('This device only');});
+}
+startSync();
+
+// ---- pictures on the notes boxes ----
+// iPad screenshots are large: shrink to 1600px JPEG before upload.
+function shrink(file){
+  return new Promise(function(res){
+    var url=URL.createObjectURL(file), img=new Image();
+    img.onload=function(){
+      var k=Math.min(1,1600/Math.max(img.width,img.height)), c=document.createElement('canvas');
+      c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
+      var g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(function(b){res(b||file);},'image/jpeg',0.82);
+    };
+    img.onerror=function(){URL.revokeObjectURL(url);res(file);};
+    img.src=url;
+  });
+}
+function startPictures(){
+  if(!window.claude||!window.claude.use)return;
+  Promise.all([window.claude.use('db'),window.claude.use('assets')]).then(function(h){
+    var store=h[0], assets=h[1];
+    if(!store||!assets)return;
+    var boxes={};
+    items.forEach(function(it){
+      var k=it.getAttribute('data-k'); if(k.indexOf('notes')!==0)return;
+      var pics=document.createElement('div'); pics.className='pics';
+      var input=document.createElement('input'); input.type='file'; input.accept='image/*'; input.multiple=true; input.hidden=true;
+      var add=document.createElement('button'); add.type='button'; add.className='addpic'; add.textContent='Add image';
+      var msg=document.createElement('span'); msg.className='picmsg';
+      add.onclick=function(){input.click();};
+      input.onchange=function(){
+        var files=[].slice.call(input.files); input.value='';
+        var chain=Promise.resolve(); if(files.length)msg.textContent='Uploading\u2026';
+        files.forEach(function(f){
+          chain=chain.then(function(){return shrink(f);})
+            .then(function(b){return assets.upload(b);})
+            .then(function(r){return store.collection('images').doc(r.id).set({key:k,asset:r.id,at:new Date().toISOString()});});
+        });
+        chain.then(function(){msg.textContent='';},function(err){msg.textContent='Image not saved'+(err&&err.code?' ('+err.code+')':'')+'. Try again.';});
+      };
+      it.appendChild(pics); it.appendChild(add); it.appendChild(input); it.appendChild(msg);
+      boxes[k]={pics:pics,msg:msg};
+    });
+    function thumb(d){
+      var v=d.data(), wrap=document.createElement('div'); wrap.className='pic';
+      var img=document.createElement('img'); img.src='/_blob/'+encodeURIComponent(v.asset); img.alt='Attached picture';
+      var del=document.createElement('button'); del.type='button'; del.textContent='Remove';
+      var armed=false;
+      del.onclick=function(){
+        // two taps, so a picture is not removed by accident
+        if(!armed){armed=true;del.textContent='Tap again to remove';setTimeout(function(){armed=false;del.textContent='Remove';},4000);return;}
+        store.collection('images').doc(d.id).delete().then(function(){return assets.delete(v.asset);}).catch(function(){del.textContent='Could not remove';});
+      };
+      wrap.appendChild(img); wrap.appendChild(del); return wrap;
+    }
+    store.collection('images').limit(1000).onSnapshot(function(snap){
+      Object.keys(boxes).forEach(function(k){boxes[k].pics.textContent='';});
+      snap.docs.slice().sort(function(a,b){return String(a.data().at).localeCompare(String(b.data().at));}).forEach(function(d){
+        var box=boxes[d.data().key]; if(box)box.pics.appendChild(thumb(d));
+      });
+    },function(){});
+  },function(){});
+}
+startPictures();
 var tabButtons=[].slice.call(document.querySelectorAll('.tabs button'));
 function showTab(id){
   if(!document.getElementById('tab-'+id))id='base';

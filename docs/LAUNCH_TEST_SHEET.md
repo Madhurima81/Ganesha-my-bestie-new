@@ -92,6 +92,117 @@ For each: **P** play to the end · **A** Play Again restarts cleanly · **S** si
 
 ---
 
+## 9. iPad: orientation, tap/drag effects, read-along (added 2026-12-03)
+To tick a box, change `[ ]` to `[x]`. For a failure write `FAIL:` and what you saw after the line.
+
+Setup:
+- [ ] Parent Dashboard → Settings shows version `a31a1ca6` or newer
+- [ ] iPad Rotation Lock is OFF
+- [ ] Tested in Safari
+- [ ] Tested in Chrome
+- [ ] Tested in the Home Screen app
+
+### 9.1 Rotation
+- [ ] Opening upright shows "Turn me sideways to play!" straight away, no flash of the app
+- [ ] Rotate to landscape: screen goes, page fills the width, no white strip on the right
+- [ ] Both landscape directions work
+- [ ] Rotating back and forth quickly never leaves it stuck
+- [ ] Taps don't reach the app under the rotate screen
+
+### 9.2 Rotate screen on every part of the app
+- [ ] Setup screens (splash, parent gate, name, avatar, install prompt)
+- [ ] Map, Zone Welcome, Parent Dashboard
+- [ ] A Symbol Mountain scene
+- [ ] A Shloka River scene
+- [ ] An About Me Hut scene
+- [ ] Opening modal, completion modal, symbol card
+
+### 9.3 Leave in landscape, return holding upright (then rotate: correct layout)
+- [ ] Switch browser tab
+- [ ] Switch to another app
+- [ ] Home button / swipe home
+- [ ] Lock screen, wait a minute, unlock
+- [ ] Reverse: leave upright, return in landscape; rotate screen does not stay up
+
+### 9.4 3-2-1 countdown on return (shows on top; voice, hints, timers wait)
+- [ ] Opening modal
+- [ ] Discovery card
+- [ ] Completion modal
+- [ ] Tusk rhythm game
+- [ ] Pond
+- [ ] A Shloka River game
+- [ ] Return upright, then rotate: game not frozen (note whether the countdown was seen)
+
+### 9.5 Rotating mid-action
+- [ ] Rotate while dragging: nothing stays stuck or lifted
+- [ ] Rotate while voice plays (note whether voice carries on behind the rotate screen)
+- [ ] After rotating back, drop targets and tap spots line up with pictures
+
+Split View / Slide Over (known limit, just note what happens):
+
+### 9.6 Livelier taps (squish, bounce, gold ring)
+- [ ] Map zone pictures (ring starts at the finger)
+- [ ] Avatars, including Add Friend
+- [ ] Zone Welcome buttons, scene cards, replay card
+- [ ] Opening and completion modal buttons
+- [ ] Locked zones show NO effect
+
+### 9.7 Ordinary tap press
+- [ ] Symbol Mountain tap objects
+- [ ] Shloka River tap objects
+- [ ] About Me Hut tap objects
+- [ ] Big background areas don't squish
+
+### 9.8 Drag (lift, grow, tilt, shadow)
+- [ ] Modak: Mooshika
+- [ ] Modak: garland flowers
+- [ ] Tusk rhythm game
+- [ ] Vakratunda
+- [ ] Mahakaya
+- [ ] Nirvighnam
+- [ ] Kurumedeva
+- [ ] Family Tree
+- [ ] Other About Me Hut drag items (not fully checked; note any with no lift)
+
+### 9.9 Press and hold (sink, throb, gold glow)
+- [ ] Samaprabha: effect is on the thing you're meant to press
+- [ ] Pond lotus
+- [ ] Pond rock
+- [ ] Modak: Mooshika
+- [ ] Nirvighnam hold step
+- [ ] Sliding the finger off ends the glow
+
+### 9.10 Swipe (lean, slight grow)
+- [ ] Modak flower journey bushes
+- [ ] Pond reeds
+- [ ] Nirvighnam swipe
+
+### 9.11 Nothing breaks
+- [ ] Nothing stays lifted, shrunk or glowing after letting go
+- [ ] Mirrored pictures don't flip when touched (especially Nirvighnam)
+- [ ] Objects don't jump; drops still land
+- [ ] Second finger / resting palm leaves nothing stuck
+- [ ] Leave the app mid-drag and return: nothing stuck
+- [ ] Dragging is smooth, no lag
+
+No tap effect expected yet: mandala petals, Suryakoti rubbing area.
+
+### 9.12 Read-along (Mooshika card from a Mandala petal, tap the speaker)
+- [ ] Gold word changes as you hear it (not before or after)
+- [ ] "at a" lights up together
+- [ ] Highlight clears when the line ends
+- [ ] Tapping speaker again restarts cleanly, no overlapping voices
+- [ ] Closing the card mid-line stops voice and highlight
+- [ ] Switching apps mid-line and returning leaves no word stuck lit
+- [ ] First play after opening the app is as well timed as the second
+
+Read-along lead value from `/read-along-tuner.html` (now 0.12):
+
+### Notes (browser, scene, what you did, what happened)
+-
+
+---
+
 ## Before launch (not testing)
 - [ ] Decide on the uncommitted `openingModals.js` edit
 - [ ] Merge staging → prod (819 commits) only after this sheet passes
