@@ -278,6 +278,7 @@ const SceneCompletionCelebration = ({
           character={{ src: GANESHA_POSE_ASSETS.sitModakBlink, alt: 'Ganesha' }}
           title={completionTitle || '\u{1F31F} You Did It!'}
           subtitle={cleanedSubtitle}
+          iconsLabel={sharedHasTrophies ? 'You earned' : null}
           icons={sharedHasZoneBadge ? (
             <div className="game-modal-badge-holder">
               <div className="symbol-complete-badge-wrap">

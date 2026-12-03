@@ -55,6 +55,7 @@ const ModalShell = ({
   title,
   subtitle,
   icons,                 // ReactNode(s) for the .game-modal-icons row
+  iconsLabel = null,     // optional small heading above the icon row (closing modal: "You earned")
   contentClassName = '',
   cardClassName = '',
   fitTitle = false,      // closing modal: keep the title on one line
@@ -81,6 +82,7 @@ const ModalShell = ({
         <span className="game-modal-lotus-top" aria-hidden="true" />
         <h1 className="game-modal-title" ref={titleRef}>{title}</h1>
         <p className="game-modal-subtitle">{subtitle}</p>
+        {iconsLabel && <p className="game-modal-icons-label">{iconsLabel}</p>}
         <div className="game-modal-icons">{icons}</div>
         {children}
       </div>
