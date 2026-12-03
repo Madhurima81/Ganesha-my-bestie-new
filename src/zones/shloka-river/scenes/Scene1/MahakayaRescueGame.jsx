@@ -686,6 +686,7 @@ export default function MahakayaRescueGame({
     // Pausable, so the sidebar can't let it complete the scene behind the panel.
     after(8000, finishGame);
 
+    setBubble({ syllable: 'Mahakaya', index: 'word' });
     playWord?.('mahakaya', () => {
       playSceneLine?.('scene10_maha_success', finishGame, { stripLeadingText: 'Mahakaya' });
     });
@@ -1002,7 +1003,18 @@ export default function MahakayaRescueGame({
         />
       )}
 
-      {bubble && (() => {
+      {bubble?.index === 'word' && (
+        <div
+          className="gmb-syllable-bubble is-word"
+          /* above the animals, where the raft is gliding to */
+          style={{ left: `${crossTargetRaft.l}%`, top: `${crossTargetRaft.t - 22}%` }}
+          aria-hidden="true"
+        >
+          {bubble.syllable}
+        </div>
+      )}
+
+      {bubble && bubble.index !== 'word' && (() => {
         const pos = getLogLayoutForPhase(bubble.index)[`logTarget${bubble.index}`];
         return (
           <div

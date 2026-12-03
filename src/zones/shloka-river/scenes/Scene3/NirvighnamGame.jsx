@@ -2,6 +2,7 @@ import PoseImage, { usePreloadPoses } from '../../../../lib/components/animation
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import SyllableHighlight from '../../shared/SyllableHighlight';
 import useRepeatedHintCycle from '../../../../lib/hooks/useRepeatedHintCycle';
+import { HINT_PILOT, PILOT_FIRST_MS, PILOT_GAP_MS } from '../../../../lib/utils/hintPilot';
 import useWarmSanskritAudio from '../../../../lib/hooks/useWarmSanskritAudio';
 import usePausableTimers from '../../../../lib/hooks/usePausableTimers';
 import { getLineCue } from '../../../../lib/config/content/voiceCues';
@@ -295,6 +296,8 @@ export default function NirvighnamGame({
     pulseInterval: 1800,
     level2Delay: currentHintTiming.l2,
     level3Delay: currentHintTiming.l3,
+    // Pilot: level 2 = reminder 1, level 3 = reminder 2 (the gap counts from the end of line 1).
+    ...(HINT_PILOT ? { initialDelay: PILOT_FIRST_MS, pulseCountBeforeEscalation: 0, level2Delay: PILOT_FIRST_MS, level3Delay: PILOT_FIRST_MS + PILOT_GAP_MS } : {}),
     paused: handPaused,
   });
 
@@ -305,6 +308,7 @@ export default function NirvighnamGame({
     const now = performance.now();
     if (now - lastProgressHintResetRef.current < 700) return;
     lastProgressHintResetRef.current = now;
+    if (HINT_PILOT) lastHintVoRef.current = ''; // real progress: reminders may be spoken again
     markInteraction();
   }, [markInteraction]);
 
@@ -441,18 +445,24 @@ export default function NirvighnamGame({
   // the child made real progress and then stalled. obstacleHasProgress
   // persists across a pointer-up, so a stall genuinely gets the "keep going"
   // wording instead of waiting for a separate L3 escalation to say it.
+  const pilotStageRef = useRef(cleared.length);
   useEffect(() => {
-    if (phase !== 'play' || hintLevel !== 2 || !nextObstacleId || isPaused) return;
+    if (HINT_PILOT && pilotStageRef.current !== cleared.length) { // level still belongs to the previous obstacle
+      pilotStageRef.current = cleared.length;
+      if (hintLevel > 0) return;
+    }
+    if (phase !== 'play' || (HINT_PILOT ? hintLevel < 2 : hintLevel !== 2) || !nextObstacleId || isPaused) return;
+    if (HINT_PILOT && (holdingRock || branchDragActive || reedSwipeStart)) return; // never talk over a touch
 
     const voiceKey = obstacleHasProgress ? `nirv_hint_keep_${nextObstacleId}` : `nirv_hint_${nextObstacleId}`;
-    const onceKey = `${nextObstacleId}-${voiceKey}`;
+    const onceKey = HINT_PILOT ? `${nextObstacleId}-${hintLevel}` : `${nextObstacleId}-${voiceKey}`;
     if (lastHintVoRef.current === onceKey) return;
     lastHintVoRef.current = onceKey;
 
     stopSceneVoice?.();
-    if (playSceneLine) markLevel2VoiceStarted();
-    playSceneLine?.(voiceKey, markLevel2VoiceEnded);
-  }, [hintLevel, isPaused, nextObstacleId, obstacleHasProgress, phase, playSceneLine, stopSceneVoice, markLevel2VoiceStarted, markLevel2VoiceEnded]);
+    if (hintLevel === 2 && playSceneLine) markLevel2VoiceStarted();
+    playSceneLine?.(voiceKey, hintLevel === 2 ? markLevel2VoiceEnded : undefined);
+  }, [hintLevel, holdingRock, branchDragActive, reedSwipeStart, cleared.length, isPaused, nextObstacleId, obstacleHasProgress, phase, playSceneLine, stopSceneVoice, markLevel2VoiceStarted, markLevel2VoiceEnded]);
 
   useEffect(() => {
     onPhaseCompleteRef.current = onPhaseComplete;
@@ -1171,7 +1181,7 @@ export default function NirvighnamGame({
         </div>
 
         <div
-          className={`nirv-layer nirv-rock ${holdingRock ? 'is-holding' : ''} ${showCleared('stone') ? 'is-cleared' : ''} ${getObstacleFocusClass('stone')} ${phase === 'play' && nextObstacleId === 'stone' && hintLevel === 1 && !holdingRock ? 'is-hint-hold' : ''}`}
+          className={`nirv-layer nirv-rock ${holdingRock ? 'is-holding' : ''} ${showCleared('stone') ? 'is-cleared' : ''} ${getObstacleFocusClass('stone')} ${phase === 'play' && nextObstacleId === 'stone' && (HINT_PILOT ? hintLevel >= 1 : hintLevel === 1) && !holdingRock ? 'is-hint-hold' : ''}`}
           style={{
             left: `${showCleared('stone') ? bankSpots.stone.l : stone.l}%`,
             top: `${showCleared('stone') ? bankSpots.stone.t : stone.t}%`,
@@ -1239,7 +1249,7 @@ export default function NirvighnamGame({
         )}
 
         <div
-          className={`nirv-layer nirv-branch ${branchDragActive ? 'is-dragging' : ''} ${branchReturning ? 'is-returning' : ''} ${branchWrongPulse ? 'is-wrong-drop' : ''} ${showCleared('branch') ? 'is-cleared' : ''} ${getObstacleFocusClass('branch')} ${phase === 'play' && nextObstacleId === 'branch' && hintLevel === 1 && !branchDragActive ? 'is-hint-drag' : ''}`}
+          className={`nirv-layer nirv-branch ${branchDragActive ? 'is-dragging' : ''} ${branchReturning ? 'is-returning' : ''} ${branchWrongPulse ? 'is-wrong-drop' : ''} ${showCleared('branch') ? 'is-cleared' : ''} ${getObstacleFocusClass('branch')} ${phase === 'play' && nextObstacleId === 'branch' && (HINT_PILOT ? hintLevel >= 1 : hintLevel === 1) && !branchDragActive ? 'is-hint-drag' : ''}`}
           style={{
             left: `${showCleared('branch') ? bankSpots.branch.l : branch.l + (branchHasOffset ? dragOffset.x : 0)}%`,
             top: `${showCleared('branch') ? bankSpots.branch.t : branch.t + (branchHasOffset ? dragOffset.y : 0)}%`,
@@ -1254,7 +1264,7 @@ export default function NirvighnamGame({
         </div>
 
         <div
-          className={`nirv-layer nirv-reeds ${reedSwipeStart ? 'is-swiping' : ''} ${reedWrongPulse ? 'is-wrong-direction' : ''} ${showCleared('reed') ? 'is-open' : ''} ${getObstacleFocusClass('reed')} ${phase === 'play' && nextObstacleId === 'reed' && hintLevel === 1 && !reedSwipeStart ? 'is-hint-swipe' : ''}`}
+          className={`nirv-layer nirv-reeds ${reedSwipeStart ? 'is-swiping' : ''} ${reedWrongPulse ? 'is-wrong-direction' : ''} ${showCleared('reed') ? 'is-open' : ''} ${getObstacleFocusClass('reed')} ${phase === 'play' && nextObstacleId === 'reed' && (HINT_PILOT ? hintLevel >= 1 : hintLevel === 1) && !reedSwipeStart ? 'is-hint-swipe' : ''}`}
           style={{
             left: `${reeds.l}%`,
             top: `${reeds.t}%`,

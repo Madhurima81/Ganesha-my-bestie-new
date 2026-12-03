@@ -51,6 +51,7 @@ import { getCompletionModal, getDiscoveryContent } from '../../../../lib/config/
 
 // Game components
 import NirvighnamGame from './NirvighnamGame';
+import { HINT_PILOT } from '../../../../lib/utils/hintPilot';
 import KurumedevaGame from './KurumedevaGame';
 
 // Assets
@@ -448,7 +449,8 @@ const NirvighnamChantContent = ({
       nirv_branch_intro:    "The branch is still blocking the way. Drag it onto the bank.",
       nirv_reed_intro:      "The reeds are blocking the way. Swipe them apart.",
       scene12_nir_drag:    "Something’s still blocking Turtle’s way.",
-      nirv_hint_stone:     "Hold the rock.",
+      // Pilot line is cut from the intro recording (river-nirvighnam-28): keep the text identical.
+      nirv_hint_stone:     HINT_PILOT ? "Press and hold the rock to move it." : "Hold the rock.",
       nirv_hint_branch:    "Drag the branch onto the bank.",
       nirv_hint_reed:      "Swipe the reeds apart.",
       nirv_hint_keep_stone:  "Keep holding.",
@@ -637,7 +639,8 @@ const NirvighnamChantContent = ({
         return;
       }
       if (isAudioOn && !nirvIntroPlayedRef.current) {
-        setNirvIntroComplete(true);
+        setNirvIntroComplete(!HINT_PILOT); // pilot: the reminder clock starts when the intro ends
+        if (HINT_PILOT) window.setTimeout(() => setNirvIntroComplete(true), 10000); // safety net
         setNirvIntroVoStarted(false);
         // ~500ms wait (first-instant speech is silent on Continue); flag set when the timer fires (StrictMode).
         const introTimer = window.setTimeout(() => {

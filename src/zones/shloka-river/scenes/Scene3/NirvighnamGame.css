@@ -539,3 +539,10 @@
 .nirv-game .nirv-reeds img {
   filter: none !important;
 }
+
+/* Hint pilot: the hint motions stop after 3. */
+:root[data-hint-pilot] .nirv-rock.is-hint-hold::after,
+:root[data-hint-pilot] .nirv-branch.is-hint-drag img,
+:root[data-hint-pilot] .nirv-reeds.is-hint-swipe > .pose-image {
+  animation-iteration-count: 3;
+}

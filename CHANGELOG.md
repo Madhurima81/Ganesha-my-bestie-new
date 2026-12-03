@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## [2026-12-03] - Softer purple bubbles; the words Vakratunda and Mahakaya float too (MahakayaRescueGame.jsx)
+**Touched:** SyllableBubble.css, VakratundaRescueGame.jsx
+**Changed:** bubbles are smaller, lighter and lavender with title-purple text; a word bubble rises over the frog family.
+**Open:** iPad check; not committed.
+
+## [2026-12-03] - Hint pilot: Nirvighnam and Kurumedeva
+**Touched:** NirvighnamGame.jsx/.css, KurumedevaGame.jsx/.css, NirvighnamChantSimplified.jsx, river-nirvighnam-28.mp3, vo-manifest.json, script.csv, voClipMap.generated.js, docs/HINT_PILOT_PLAN.md
+**Changed:** behind the pilot switch: two reminders then quiet; helper never revealed by waiting; recorded rock reminder.
+**Open:** Not checked: branch, reeds, planks 2-3, wrong drops, Continue, sidebar, Play Again, iPad.
+
 ## [2026-12-03] - Vakratunda syllable water bubbles (also Mahakaya: bubbles rise from each log; style in shared/SyllableBubble.css)
 **Touched:** VakratundaRescueGame.jsx/.css
 **Changed:** each spoken syllable rises from its lily pad as a water bubble and fades, timed to the audio.

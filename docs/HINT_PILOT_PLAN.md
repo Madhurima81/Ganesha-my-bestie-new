@@ -91,3 +91,6 @@ Same switch and timing, clock starts when the instruction (or "Keep adding logs"
 
 ## Added: Shloka River, Suryakoti and Samaprabha
 Same switch and timing; the clock starts when the intro ends. Each situation says its line twice: "Rub the glowing spot.", "Keep rubbing." / "Almost there!", "Press and hold on the shadow.", "Keep holding.", "Look for another part of the shadow." A brief touch no longer restarts the clock. Samaprabha "next part": pulse at reminder 1, exact area at reminder 2.
+
+## Added: Shloka River, Nirvighnam and Kurumedeva
+Same switch and timing; the clock waits for the intro, question or plank instruction to end. Rock: "Press and hold the rock to move it." (river-nirvighnam-28). Ask Elephant and Ask Monkey: the same line twice, no helper named or glowed (a wrong drop still glows). First plank: "toward the bridge", then "onto the glowing place"; planks 2-3: "toward the bridge" twice.

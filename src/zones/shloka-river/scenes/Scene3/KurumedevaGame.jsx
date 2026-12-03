@@ -2,6 +2,7 @@ import PoseImage, { preparePose, usePreloadPoses } from '../../../../lib/compone
 import { useState, useEffect, useRef, useCallback } from 'react';
 import SyllableHighlight from '../../shared/SyllableHighlight';
 import useRepeatedHintCycle from '../../../../lib/hooks/useRepeatedHintCycle';
+import { HINT_PILOT, PILOT_FIRST_MS, PILOT_GAP_MS } from '../../../../lib/utils/hintPilot';
 import useWarmSanskritAudio from '../../../../lib/hooks/useWarmSanskritAudio';
 import usePausableTimers from '../../../../lib/hooks/usePausableTimers';
 import { getLineCue } from '../../../../lib/config/content/voiceCues';
@@ -460,6 +461,22 @@ export default function KurumedevaGame({
   const [clarifyBeat, setClarifyBeat] = useState(null);
   const dragStartRef = useRef(null);
 
+  // Pilot: the reminder clock waits while a question or instruction is being spoken.
+  const [instructionPlaying, setInstructionPlaying] = useState(false);
+  const instructionTokenRef = useRef(0);
+  const playInstruction = (key, opts) => {
+    if (!playSceneLine) return;
+    if (!HINT_PILOT) { playSceneLine(key, undefined, opts); return; }
+    const token = ++instructionTokenRef.current;
+    const done = () => { if (instructionTokenRef.current === token) setInstructionPlaying(false); };
+    setInstructionPlaying(true);
+    window.setTimeout(done, 9000); // safety net: a stopped line may never report its end
+    playSceneLine(key, done, opts);
+  };
+  useEffect(() => { // a real drag of the help bubble also ends the wait
+    if (isDraggingHelp) { instructionTokenRef.current += 1; setInstructionPlaying(false); }
+  }, [isDraggingHelp]);
+
   const {
     hintLevel,
     markInteraction,
@@ -468,17 +485,22 @@ export default function KurumedevaGame({
     markLevel2VoiceStarted,
     markLevel2VoiceEnded,
   } = useRepeatedHintCycle({
-    enabled: isActive && !isPaused && phase === 'play' && !isRoundSettling && !debugMode && introComplete,
+    enabled: isActive && !isPaused && phase === 'play' && !isRoundSettling && !debugMode && introComplete && !instructionPlaying,
     stageKey: hintBeat,
     initialDelay: isTeachableBeat ? 10000 : 12000,
     pulseCountBeforeEscalation: isTeachableBeat ? 3 : 2,
     pulseInterval: 1800,
     level2Delay: isTeachableBeat ? 18000 : 25000,
     level3Delay: isTeachableBeat ? 26000 : 3600000,
+    // Pilot: every beat gets two reminders (level 2 and level 3).
+    ...(HINT_PILOT ? { initialDelay: PILOT_FIRST_MS, pulseCountBeforeEscalation: 0, level2Delay: PILOT_FIRST_MS, level3Delay: PILOT_FIRST_MS + PILOT_GAP_MS } : {}),
     paused: handPaused,
   });
   // Target glow: L3 on a teaching beat, L2 (~25s) on the independent beats, or after a real miss.
-  const targetGlow = hintLevel >= (isTeachableBeat ? 3 : 2) || clarifyBeat === hintBeat;
+  // Pilot: waiting never reveals who to ask; the plank place glows at reminder 2 (a wrong drop still clarifies).
+  const targetGlow = (HINT_PILOT
+    ? placeActive && hintLevel >= (placedCount === 0 ? 3 : 2)
+    : hintLevel >= (isTeachableBeat ? 3 : 2)) || clarifyBeat === hintBeat;
 
   // Teaching gesture appears for the first help bubble and the first plank, until learned.
   const kuruStageKey = hintBeat;
@@ -529,7 +551,7 @@ export default function KurumedevaGame({
     // ("Everyone wants to cross... drag the logs...") — showing the gesture
     // right as the VO starts lands it on "story", not "action".
     // The hand is cued to the action word ("drag") of the line, not a guessed delay.
-    playSceneLine?.(key, undefined, { cue: getLineCue(key, () => setIntroGestureVoStarted(true)) });
+    playInstruction(key, { cue: getLineCue(key, () => setIntroGestureVoStarted(true)) });
   }, [isActive, introComplete, isPaused, friendStep, phase, isRoundSettling, debugMode, placeActive, playSceneLine, stopSceneVoice, voiceFreeTick]);
 
   // Plank round instruction — once, right as the plank round begins.
@@ -543,14 +565,32 @@ export default function KurumedevaGame({
     plankInstructionPlayedRef.current = true;
     if (syllableBusyRef.current) { plankPendingRef.current = true; return; } // plays when "me" finishes
     stopSceneVoice?.();
-    playSceneLine?.('kuru_plank_instruction', undefined, { cue: getLineCue('kuru_plank_instruction', () => setIntroGestureVoStarted(true)) });
+    playInstruction('kuru_plank_instruction', { cue: getLineCue('kuru_plank_instruction', () => setIntroGestureVoStarted(true)) });
   }, [placeActive, isActive, introComplete, isPaused, phase, debugMode, playSceneLine, stopSceneVoice]);
 
   // Idle hint VO — L1 is visual only. L2 is soft/partial guidance; L3 gives
   // the direct target/full action.
   const lastKuruHintRef = useRef('');
+  const pilotBeatRef = useRef(hintBeat);
   useEffect(() => {
+    if (HINT_PILOT && pilotBeatRef.current !== hintBeat) { // level still belongs to the previous beat
+      pilotBeatRef.current = hintBeat;
+      if (hintLevel > 0) return;
+    }
     if (phase !== 'play' || isRoundSettling || debugMode || helpDelivered) return;
+    if (HINT_PILOT) {
+      if (hintLevel < 2 || isDraggingHelp || pieceDragActive || (!placeActive && !canAsk)) return; // never talk over a drag
+      const onceKey = `${hintBeat}-${hintLevel}`;
+      if (lastKuruHintRef.current === onceKey) return;
+      lastKuruHintRef.current = onceKey;
+      const line = placeActive
+        ? (placedCount === 0 && hintLevel >= 3 ? 'kuru_hint_plank_direct' : 'kuru_hint_plank_soft')
+        : (friendStep === 0 ? 'kuru_hint_ask' : 'kuru_hint_monkey_clue');
+      stopSceneVoice?.();
+      if (hintLevel === 2 && playSceneLine) markLevel2VoiceStarted();
+      playSceneLine?.(line, hintLevel === 2 ? markLevel2VoiceEnded : undefined);
+      return;
+    }
     if (!isTeachableBeat) {
       // Independent beats: one spoken clue at the first nudge when asking Monkey (which helper,
       // not how to drag). Planks 2-3 already had "Good. Continue dragging the planks."
@@ -581,7 +621,7 @@ export default function KurumedevaGame({
     stopSceneVoice?.();
     if (hintLevel === 2 && playSceneLine) markLevel2VoiceStarted();
     playSceneLine?.(key, hintLevel === 2 ? markLevel2VoiceEnded : undefined);
-  }, [hintLevel, hintBeat, isTeachableBeat, learnedForBeat, phase, isRoundSettling, debugMode, placeActive, canAsk, helpDelivered, friendStep, playSceneLine, stopSceneVoice, markLevel2VoiceStarted, markLevel2VoiceEnded]);
+  }, [hintLevel, hintBeat, isTeachableBeat, learnedForBeat, phase, isRoundSettling, debugMode, placeActive, canAsk, helpDelivered, friendStep, placedCount, isDraggingHelp, pieceDragActive, playSceneLine, stopSceneVoice, markLevel2VoiceStarted, markLevel2VoiceEnded]);
 
   // Keep the selected debug marker inside the current phase's group.
   useEffect(() => {
@@ -853,6 +893,8 @@ export default function KurumedevaGame({
     stopSceneVoice?.();
     // Grabbing the plank is an attempt, not progress: a visible hint stays; placing it is progress.
     markAttempt();
+    instructionTokenRef.current += 1;
+    setInstructionPlaying(false);
     pieceDragRef.current = event.pointerId;
     event.currentTarget.setPointerCapture?.(event.pointerId);
     setPieceDragActive(true);
@@ -905,7 +947,7 @@ export default function KurumedevaGame({
       const isFirstPlank = placedCount === 0;
       markInteraction(); // plank placed = real progress
       placeNextPiece();
-      if (isFirstPlank) playSceneLine?.('kuru_plank_continue');
+      if (isFirstPlank) playInstruction('kuru_plank_continue');
     } else {
       markWrongAttempt(); // genuine drag, missed the gap
       setClarifyBeat(hintBeat); // show the slot more clearly
@@ -1302,7 +1344,7 @@ export default function KurumedevaGame({
       // L2 and below: a short neutral nudge that only teaches "drag the
       // bubble" — it does NOT point at the answer. Only L3 draws the full
       // path to the correct friend.
-      const full = hintLevel >= 3;
+      const full = !HINT_PILOT && hintLevel >= 3; // pilot: the hand never points at the answer
       const to = full ? { x: fp.l, y: fp.t } : { x: HELP_TOKEN_HOME.l - 7, y: HELP_TOKEN_HOME.t - 3 };
       return { type: 'drag', from: { x: HELP_TOKEN_HOME.l, y: HELP_TOKEN_HOME.t }, to, k: `ask-${friendStep}-${full ? 'full' : 'nudge'}` };
     }
@@ -1390,7 +1432,7 @@ export default function KurumedevaGame({
             const afterKey = index === 0 ? 'kuru_logs_after' : index === 1 ? 'kuru_rope_after' : null;
             syllableBusyRef.current = true;
             let done = false;
-            const playPlankInstruction = () => playSceneLine?.('kuru_plank_instruction', undefined, { cue: getLineCue('kuru_plank_instruction', () => setIntroGestureVoStarted(true)) });
+            const playPlankInstruction = () => playInstruction('kuru_plank_instruction', { cue: getLineCue('kuru_plank_instruction', () => setIntroGestureVoStarted(true)) });
             // Voice stays "busy" through the chained after-line too, so the next beat's ask line
             // (Monkey intro) waits for it instead of cutting it off.
             const release = () => {
@@ -1544,7 +1586,7 @@ export default function KurumedevaGame({
                 <button
                   key={`pile-plank-${placedCount}-${i}`}
                   type="button"
-                  className={`kuru-log-piece is-plank${isTop ? ' is-top' : ''}${dragging ? ' is-dragging' : ''}${isTop && hintLevel === 1 && !pieceDragActive ? ' pulse' : ''}`}
+                  className={`kuru-log-piece is-plank${isTop ? ' is-top' : ''}${dragging ? ' is-dragging' : ''}${isTop && (HINT_PILOT ? hintLevel >= 1 : hintLevel === 1) && !pieceDragActive ? ' pulse' : ''}`}
                   style={{
                     left: `${dragging && pieceDragPos ? pieceDragPos.l : pileL}%`,
                     top: `${dragging && pieceDragPos ? pieceDragPos.t : pileT}%`,
@@ -1659,7 +1701,7 @@ export default function KurumedevaGame({
           <>
             <button
               type="button"
-              className={`kuru-help-token${isDraggingHelp ? ' is-dragging' : ''}${helpDelivered ? ' is-delivered' : ''}${hintLevel === 1 && !isDraggingHelp && !helpDelivered ? ' is-hint-wiggle' : ''}`}
+              className={`kuru-help-token${isDraggingHelp ? ' is-dragging' : ''}${helpDelivered ? ' is-delivered' : ''}${(HINT_PILOT ? hintLevel >= 1 : hintLevel === 1) && !isDraggingHelp && !helpDelivered ? ' is-hint-wiggle' : ''}`}
               style={{
                 left: `${helpTokenPos.l}%`,
                 top: `${helpTokenPos.t}%`,

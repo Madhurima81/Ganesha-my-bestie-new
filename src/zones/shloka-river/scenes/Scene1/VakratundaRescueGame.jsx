@@ -691,6 +691,7 @@ export default function VakratundaRescueGame({
     // Frog reunites -> short reunion cue (capped + faded in sfx.js) -> the full word, so the chime never
     // plays under "Vakratunda". The word starts as the cue finishes: no extra pause beyond the cue itself.
     after(REUNION_CUE_MS, () => {
+      setBubble({ syllable: 'Vakratunda', index: 'word' });
       playWord?.('vakratunda', () => {
         playSceneLine?.('scene10_vak_crossed', finish, { stripLeadingText: 'Vakratunda' });
       });
@@ -1221,6 +1222,16 @@ export default function VakratundaRescueGame({
           {bubble.syllable}
         </div>
       ))}
+
+      {bubble?.index === 'word' && (
+        <div
+          className="gmb-syllable-bubble is-word"
+          style={{ left: `${familyPoint.x}%`, top: `${familyPoint.y - 7}%` }}
+          aria-hidden="true"
+        >
+          {bubble.syllable}
+        </div>
+      )}
 
       <div
         ref={frogFxRef}

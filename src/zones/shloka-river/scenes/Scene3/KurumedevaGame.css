@@ -1204,3 +1204,9 @@
 }
 
 .kuru-log-bundle__img { display: block; width: 100%; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.18)); }
+
+/* Hint pilot: the hint motions stop after 3. */
+:root[data-hint-pilot] .kuru-help-token.is-hint-wiggle,
+:root[data-hint-pilot] .kuru-log-piece.pulse {
+  animation-iteration-count: 3 !important;
+}
