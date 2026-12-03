@@ -78,3 +78,9 @@ Nothing goes in DECISIONS.md until the result is in.
 
 ## Added: Tusk nest game (scene 3)
 Same switch, in `BeatPlayerGame.jsx`. For each item: "Add the ... to the nest." at 7s with a hand, again 7s after that line with the full hand and the nest glow, then quiet. The glow stops pulsing after 3. Missed-drop help is unchanged. Checked in a desktop browser on the twig only (timing and glow); the other three items and the hand were not checked.
+
+## Update after first iPad check (this replaces the 7s timing and Pond lines above)
+- Reminder 1 at 10s after the instruction ends; reminder 2 8s after reminder 1 ends.
+- An old reminder line can no longer shorten the next wait.
+- Pond reminders: "Press and hold to move it." / "Gently move them aside." (mountain-pond-33 / -34, cut from -02 / -04; no TTS).
+- Marsh: dotted path from the start through every spot (always on); hint clock stops at the last spot.

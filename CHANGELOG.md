@@ -1,9 +1,29 @@
 # CHANGELOG.md
 
+## [2026-12-03] - Pond reminders use the recorded voice
+**Touched:** public/audio/mountain-pond-33/34.mp3, vo-manifest.json, script.csv, voClipMap.generated.js, PondSceneSimplifiedV4.jsx, docs/HINT_PILOT_PLAN.md
+**Changed:** pilot reminders play the second sentence cut from the existing recordings ("Press and hold to move it." / "Gently move them aside."), no TTS.
+**Open:** not committed; iPad listen check.
+
+## [2026-12-03] - Profile Mandala sizes, closing-screen circles
+**Touched:** CleanGameWelcomeScreen.css, SceneCompletionCelebration.css
+**Changed:** profile avatar sits inside the centre circle and symbols are a size smaller; closing-screen halo roughly halved with more space between circles.
+**Open:** iPad check; not committed.
+
+## [2026-12-03] - Hint pilot after first iPad check
+**Touched:** hintPilot.js, NewModakSceneV7.jsx, FlowerJourneyGame2.jsx/.css, GarlandGame3.jsx, PondSceneSimplifiedV4.jsx, BeatPlayerGame.jsx, docs/HINT_PILOT_PLAN.md
+**Changed:** reminders at 10s then 8s after the line ends; old lines no longer shorten the wait; shorter Pond reminders; marsh dotted path and hint clock stops when solved; pilot on by default on local dev.
+**Open:** not committed. Marsh solved-to-belly voice order not replayed in browser. iPad re-check needed.
+
+## [2026-12-03] - Second iPad pass: ear game, profile Mandala, garland tap hand
+**Touched:** EarsSoundMatchGame.jsx/.css, three ear_*_loud audio files, InnerMandala.jsx, CleanGameWelcomeScreen.jsx, GarlandGame3.jsx
+**Changed:** elephant/cow jump removed; wind, water drip and grass baked louder (iPad ignores volume); profile Mandala uses plain symbols; garland tap hand plays twice, then again with each hint instead of looping.
+**Open:** iPad check of all four; not committed. Owner's nest wording and closing-modal screenshot still awaited.
+
 ## [2026-12-03] - Read-along on all 16 "Say with me" cards (8 symbols, 8 shloka words)
 **Touched:** AffirmationCard.jsx, readAlongTimings.js, ProgressPopup.jsx, readAlong.test.js (new)
 **Changed:** the highlight now works on every affirmation card (Mandala petal and both sidebars). Word times are keyed by recording name and measured from each MP3; Mooshika keeps its approved values.
-**Open:** only Mooshika has been checked by ear / on the iPad; check the other 15, plus pause on tab-away.
+**Open:** Madhurima checked read-along on the other cards in iPad Chrome and it works; the installed app is not yet checked, nor switching apps mid-line.
 
 ## [2026-12-03] - iPad QA: Modak, Pond, music level, scene 3
 **Touched:** FlowerJourneyGame2, GarlandGame3 (in b7395518 / hint pilot commits), pond lotus art + layout + VakratundaLeafWater, ambience.js + bg-ambient-soft.mp3 (in 0d50cb32); InnerMandala, CleanGameWelcomeScreen, EyesPopUpGame, SymbolMountainSceneV3

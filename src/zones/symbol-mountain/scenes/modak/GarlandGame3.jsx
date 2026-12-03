@@ -62,12 +62,12 @@ const LAYOUT = {
   mooshika: { l: 13, t: 72 },
   workspace: { l: 50, t: 72 },
 };
-import { HINT_PILOT, PILOT_REMINDER_MS } from '../../../../lib/utils/hintPilot';
+import { HINT_PILOT, PILOT_FIRST_MS, PILOT_GAP_MS } from '../../../../lib/utils/hintPilot';
 
 // Waiting-hint clock: level 2 at HINT_L2_MS, level 3 HINT_GAP_MS after the level 2 line ends.
-const HINT_L1_MS = HINT_PILOT ? PILOT_REMINDER_MS : 10000;
-const HINT_L2_MS = HINT_PILOT ? PILOT_REMINDER_MS : 18000;
-const HINT_GAP_MS = HINT_PILOT ? PILOT_REMINDER_MS : 8000;
+const HINT_L1_MS = HINT_PILOT ? PILOT_FIRST_MS : 10000;
+const HINT_L2_MS = HINT_PILOT ? PILOT_FIRST_MS : 18000;
+const HINT_GAP_MS = HINT_PILOT ? PILOT_GAP_MS : 8000;
 
 const VO = {
   open: 'You found all six flowers. Tap them to make a garland for Ganesha.',
@@ -365,7 +365,11 @@ export default function GarlandGame3({ isActive = true, isPaused = false, isAudi
     if (!isBuild) return;
     if (buildHintLevel >= 2 && !buildHintVoPlayedRef.current.l2) {
       buildHintVoPlayedRef.current.l2 = true;
-      speakAsync(VO.tapIdle).then(() => { buildL2VoiceEndedAtRef.current = Date.now(); });
+      const clock = buildHintStartedAtRef.current;
+      speakAsync(VO.tapIdle).then(() => {
+        if (HINT_PILOT && buildHintStartedAtRef.current !== clock) return; // old line, clock restarted
+        buildL2VoiceEndedAtRef.current = Date.now();
+      });
     }
     if (HINT_PILOT && buildHintLevel >= 3 && !buildHintVoPlayedRef.current.l3) {
       buildHintVoPlayedRef.current.l3 = true;
@@ -436,8 +440,10 @@ export default function GarlandGame3({ isActive = true, isPaused = false, isAudi
       // The "ended" event is not always delivered by the browser, which would gate L3 forever —
       // so also stamp it after a time limit (pausable via `after`).
       let stamped = false;
+      const clock = garlandHintStartedAtRef.current;
       const stampEnded = () => {
         if (stamped) return;
+        if (HINT_PILOT && garlandHintStartedAtRef.current !== clock) return; // old line, clock restarted
         stamped = true;
         garlandL2SpeakingRef.current = false;
         garlandL2VoiceEndedAtRef.current = Date.now();
@@ -745,7 +751,7 @@ export default function GarlandGame3({ isActive = true, isPaused = false, isAudi
       })()}
 
       {tapHandPoint && wantTapHand && (
-        <GestureDemo type="tap" anchor="fingertip" from={tapHandPoint} to={tapHandPoint} active idleDelay={0} replayKey={HINT_PILOT ? buildHintLevel : undefined} iterations={HINT_PILOT && placedFlowers.length > 0 ? 2 : 99} zIndex={30} />
+        <GestureDemo type="tap" anchor="fingertip" from={tapHandPoint} to={tapHandPoint} active idleDelay={0} replayKey={buildHintLevel >= 2 ? buildHintLevel : 0} iterations={2} zIndex={30} />
       )}
 
       {/* GANESHA */}

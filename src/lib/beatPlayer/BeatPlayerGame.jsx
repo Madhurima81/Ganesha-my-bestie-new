@@ -4,7 +4,7 @@ import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo
 import './BeatPlayerGame.css';
 import { attachSpeechCue, startCueTimer } from '../utils/speechCue';
 import { getVoClipUrl, playVoClip } from '../audio/voClip';
-import { HINT_PILOT, PILOT_REMINDER_MS } from '../utils/hintPilot';
+import { HINT_PILOT, PILOT_FIRST_MS, PILOT_GAP_MS } from '../utils/hintPilot';
 
 /**
  * Generic "beat player" — renders a game directly from a Visual Flow Editor
@@ -645,8 +645,8 @@ const BeatPlayerGame = forwardRef(function BeatPlayerGame({
       // Structured drag hints are two steps: reminder line + item nudge at
       // ~12s, then the destination glows a gap after that line ends.
       const pilot = HINT_PILOT && useStructuredDragHints;
-      const clueMs = pilot ? PILOT_REMINDER_MS : useStructuredDragHints ? 12000 : 18000;
-      const gapMs = pilot ? PILOT_REMINDER_MS : 8000;
+      const clueMs = pilot ? PILOT_FIRST_MS : useStructuredDragHints ? 12000 : 18000;
+      const gapMs = pilot ? PILOT_GAP_MS : 8000;
       if (idleMs >= clueMs && l2VoiceEndedAtRef.current && (Date.now() - l2VoiceEndedAtRef.current) >= gapMs) setBeatHintLevel(3);
       else if (idleMs >= clueMs) setBeatHintLevel(2);
       else if (!useStructuredDragHints && idleMs >= 10000) setBeatHintLevel(1);
@@ -684,11 +684,12 @@ const BeatPlayerGame = forwardRef(function BeatPlayerGame({
       lastSpokenHintLevelRef.current = level;
       if (text) {
         hintSpeakingRef.current = { text, level };
+        const clock = beatWaitStartedAtRef.current;
         speakAndWait(text, isAudioOn).then(() => {
           // Cut off by a pause: keep it so it is replayed on resume, don't treat as finished.
           if (pausedRef.current) return;
           hintSpeakingRef.current = null;
-          if (level === 2) {
+          if (level === 2 && !(HINT_PILOT && beatWaitStartedAtRef.current !== clock)) {
             l2VoiceEndedAtRef.current = Date.now();
             setL2EndTick((tick) => tick + 1);
           }

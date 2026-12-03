@@ -39,7 +39,7 @@ import emotionPleased from './assets/images/emotion-pleased-game3-opt.webp';
 import emotionExcited from './assets/images/emotion-excited-game3-opt.webp';
 import emotionRelieved from './assets/images/emotion-relieved-game3-opt.webp';
 import ganeshaArt from './assets/images/ganesha-garland-blink-anim.webp'; // the original (open-palm, no modak) Ganesha, blinking with a 2.5 s rest
-import { HINT_PILOT, PILOT_REMINDER_MS } from '../../../../lib/utils/hintPilot';
+import { HINT_PILOT, PILOT_FIRST_MS, PILOT_GAP_MS } from '../../../../lib/utils/hintPilot';
 
 const PHASES = {
   FLOWER_BUSH: 'flower_bush',
@@ -134,9 +134,9 @@ const LAYOUT_EDIT_KEYS = [
   ['ganesha', 'Ganesha'], ['mooshikaBelly', 'Mooshika @belly'],
 ];
 
-const IDLE_HINT_L1_MS = HINT_PILOT ? PILOT_REMINDER_MS : 10000;
-const IDLE_HINT_L2_MS = HINT_PILOT ? PILOT_REMINDER_MS : 18000;
-const IDLE_HINT_L3_MS = HINT_PILOT ? PILOT_REMINDER_MS * 2 : 26000;
+const IDLE_HINT_L1_MS = HINT_PILOT ? PILOT_FIRST_MS : 10000;
+const IDLE_HINT_L2_MS = HINT_PILOT ? PILOT_FIRST_MS : 18000;
+const IDLE_HINT_L3_MS = HINT_PILOT ? PILOT_FIRST_MS + PILOT_GAP_MS : 26000;
 
 const VO = {
   bushStart: 'Two flowers are hiding in the leaves. Swipe them apart.',
@@ -714,8 +714,10 @@ export default function FlowerJourneyGame2({
       // "ended" event, which would leave L3 gated forever — so also stamp it after a time limit
       // (pausable via `after`, so a sidebar pause doesn't burn it).
       let stamped = false;
+      const clock = idleArmedAtRef.current;
       const stampEnded = () => {
         if (stamped) return;
+        if (HINT_PILOT && idleArmedAtRef.current !== clock) return; // old line, clock restarted
         stamped = true;
         l2VoiceEndedAtRef.current = Date.now();
       };
@@ -1339,6 +1341,15 @@ export default function FlowerJourneyGame2({
         safeTimeout(() => setMarshWakeStep((cur) => (cur === nextStep ? null : cur)), 550);
       }
 
+      if (nextStep >= MARSH_STOPS.length) {
+        // Solved: no hint may speak over the exit and success lines.
+        idleArmedAtRef.current = null;
+        l2VoiceEndedAtRef.current = null;
+        setIdleHintLevel(0);
+        setForcedHintLevel(0);
+        setHandAfterMiss(false);
+      }
+
       if (nextStep === 3) {
         safeTimeout(() => flyOneFlowerToBasket(marshFlowerOneRef.current, flowerPink, 5), 100);
       }
@@ -1617,6 +1628,12 @@ export default function FlowerJourneyGame2({
           style={{ left: `${LAYOUT.marsh.l}%`, top: `${LAYOUT.marsh.t}%`, '--layout-scale': (LAYOUT.marsh.s || 100) / 100 }}
         >
           <img src={marshArt} alt="" className="fjg2-marsh" />
+
+          {isMarshPhase && !marshExiting && (
+            <svg className="fjg2-marsh-trail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <polyline points={[MARSH_START, ...MARSH_STOPS].map((p) => `${p.x},${p.y}`).join(' ')} />
+            </svg>
+          )}
 
           {MARSH_STOPS.map((stop, i) => (
             <img

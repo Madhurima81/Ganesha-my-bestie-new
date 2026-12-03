@@ -91,7 +91,7 @@ import ganeshaCharacter from './assets/images/ganesha-character.webp';
 import useNoLongPressMenu from '../../../../lib/hooks/useNoLongPressMenu';
 
 
-import { HINT_PILOT, PILOT_REMINDER_MS } from '../../../../lib/utils/hintPilot';
+import { HINT_PILOT, PILOT_FIRST_MS, PILOT_GAP_MS } from '../../../../lib/utils/hintPilot';
 
 const RESUME_DELAY_MS = 3000;
 
@@ -113,6 +113,10 @@ const POND_ROCK_GAME = true;
 const VOICE_LINES = {
   // Entry
   opening: 'The lotus needs water to bloom. Let’s help the water reach it.',
+
+  // Hint pilot reminders: second sentence only. Recordings are cut from mountain-pond-02 / -04, so keep the text identical.
+  rockRemind: 'Press and hold to move it.',
+  reedsRemind: 'Gently move them aside.',
 
   // Trunk phase (strength, then gentleness) — first
   rockRound: 'The rock is blocking the stream. Press and hold to move it.',
@@ -763,9 +767,6 @@ const PondSceneContent = ({
     }
     // Round prompts carry the teaching hand: it appears exactly when the action word is spoken.
     const showHand = () => {
-      // Pilot reminders reuse the instruction line: no hand once the child has learned the action.
-      if (HINT_PILOT && ((key === 'rockRound' && rockHoldLearnedRef.current)
-        || (key === 'reedsRound' && reedsDragLearnedRef.current))) return;
       setPondIntroGesture(true);
       safeSetTimeoutRef.current(() => setPondIntroGesture(false), 6000);
     };
@@ -1023,16 +1024,19 @@ const PondSceneContent = ({
       return;
     }
 
-    if (HINT_PILOT) lastIdleInteractionAtRef.current = Date.now(); // new step or unpaused: fresh clock
+    if (HINT_PILOT) { // new step or unpaused: fresh clock
+      lastIdleInteractionAtRef.current = Date.now();
+      l2VoiceEndedAtRef.current = null;
+    }
 
     const tick = setInterval(() => {
       const idleFor = Date.now() - lastIdleInteractionAtRef.current;
       let nextLevel = 0;
       if (HINT_PILOT) {
         // Reminder 1 (level 2), then reminder 2 (level 3) the same gap after line 1 ends.
-        if (pilotArmedRef.current && idleFor >= PILOT_REMINDER_MS) nextLevel = 2;
+        if (pilotArmedRef.current && idleFor >= PILOT_FIRST_MS) nextLevel = 2;
         if (nextLevel === 2 && l2VoiceEndedAtRef.current
-          && Date.now() - l2VoiceEndedAtRef.current >= PILOT_REMINDER_MS) nextLevel = 3;
+          && Date.now() - l2VoiceEndedAtRef.current >= PILOT_GAP_MS) nextLevel = 3;
       } else if (idleFor >= IDLE_HINT_L3_MS) nextLevel = 3;
       else if (idleFor >= IDLE_HINT_L1_MS) nextLevel = 1;
       setIdleHintLevel(prev => (prev === nextLevel ? prev : nextLevel));
@@ -1064,9 +1068,14 @@ const PondSceneContent = ({
     const spokenKey = `${promptKey}:${idleHintLevel}`;
     if (!promptKey || pilotSpokenRef.current.has(spokenKey)) return;
     pilotSpokenRef.current.add(spokenKey);
-    if (idleHintLevel > 2) { speakPondPrompt(promptKey); return; }
-    const stampEnded = () => { if (!l2VoiceEndedAtRef.current) l2VoiceEndedAtRef.current = Date.now(); };
-    speakPondPrompt(promptKey, stampEnded);
+    const lineKey = { rockRound: 'rockRemind', reedsRound: 'reedsRemind' }[promptKey] || promptKey;
+    if (idleHintLevel > 2) { speakPondPrompt(lineKey); return; }
+    const clock = lastIdleInteractionAtRef.current;
+    const stampEnded = () => {
+      if (lastIdleInteractionAtRef.current !== clock) return; // old line, clock restarted
+      if (!l2VoiceEndedAtRef.current) l2VoiceEndedAtRef.current = Date.now();
+    };
+    speakPondPrompt(lineKey, stampEnded);
     window.setTimeout(() => { if (pilotSpokenRef.current.has(spokenKey)) stampEnded(); }, 10000);
   }, [idleHintLevel, pondPaused, revealConfig, showSceneCompletion, getPromptKeyForPhase, speakPondPrompt]);
 

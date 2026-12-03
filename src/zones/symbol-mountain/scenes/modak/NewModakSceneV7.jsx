@@ -42,7 +42,7 @@ import useSidebarPause from '../../../../lib/hooks/useSidebarPause';
 import { getLineCue } from '../../../../lib/config/content/voiceCues';
 import useResumeCountdown from '../../../../lib/hooks/useResumeCountdown';
 import ResumeCountdown from '../../../../lib/components/feedback/ResumeCountdown';
-import { HINT_PILOT, PILOT_REMINDER_MS } from '../../../../lib/utils/hintPilot';
+import { HINT_PILOT, PILOT_FIRST_MS, PILOT_GAP_MS } from '../../../../lib/utils/hintPilot';
 import VOReplayButton from '../../../../lib/components/feedback/VOReplayButton';
 import useOnVoiceReplay from '../../../../lib/hooks/useOnVoiceReplay';
 
@@ -705,9 +705,9 @@ const NewModakSceneMVPContent = ({
   // mark regardless of how long the L2 line takes to speak, so a slow L2
   // line eats into the real gap the child gets before L3 fires.
   const l2VoiceEndedAtRef = useRef(null);
-  const IDLE_HINT_L1_MS = HINT_PILOT ? PILOT_REMINDER_MS : 10000;
-  const IDLE_HINT_L2_MS = HINT_PILOT ? PILOT_REMINDER_MS : 18000;
-  const IDLE_HINT_L3_MS = HINT_PILOT ? PILOT_REMINDER_MS * 2 : 26000;
+  const IDLE_HINT_L1_MS = HINT_PILOT ? PILOT_FIRST_MS : 10000;
+  const IDLE_HINT_L2_MS = HINT_PILOT ? PILOT_FIRST_MS : 18000;
+  const IDLE_HINT_L3_MS = HINT_PILOT ? PILOT_FIRST_MS + PILOT_GAP_MS : 26000;
   // Pilot: true while level 3 comes from repeated short taps (a wrong try keeps its own line).
   const forcedShortTapRef = useRef(false);
 
@@ -1427,7 +1427,11 @@ const NewModakSceneMVPContent = ({
       const key = `${sceneState.phase}:l2`;
       if (!idleVoPlayedRef.current[key]) {
         idleVoPlayedRef.current[key] = true;
-        playVoice(meta.idle, () => { l2VoiceEndedAtRef.current = Date.now(); });
+        const clock = lastIdleInteractionAtRef.current;
+        playVoice(meta.idle, () => {
+          if (HINT_PILOT && lastIdleInteractionAtRef.current !== clock) return; // old line, clock restarted
+          l2VoiceEndedAtRef.current = Date.now();
+        });
       }
     }
   }, [idleHintLevel, sceneState?.phase, sceneState?.welcomeShown, idleHintsEnabled, isSymbolPopupOpen, sidebarPause.isSidebarPaused, playVoice]);
