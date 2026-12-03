@@ -16,7 +16,7 @@ h3{font-size:15px;margin:14px 0 2px;color:#555}
 .tabs button{border:1px solid #999;background:#f4f4f4;border-radius:8px}
 .tabs button.on{background:#5b3fa8;color:#fff;border-color:#5b3fa8}
 </style></head><body>
-<div class="tabs"><button type="button" data-tab="base" class="on">Orientation &amp; effects</button><button type="button" data-tab="sm">Symbol Mountain</button><button type="button" data-tab="sr">Shloka River</button><button type="button" data-tab="hut">About Me Hut</button><button type="button" data-tab="other">Map, setup, voice</button></div>
+<div class="tabs"><button type="button" data-tab="base" class="on">Orientation &amp; effects</button><button type="button" data-tab="sm">Symbol Mountain</button><button type="button" data-tab="sr">Shloka River</button><button type="button" data-tab="hut">About Me Hut</button><button type="button" data-tab="priv">Onboarding &amp; privacy</button><button type="button" data-tab="other">Map, setup, voice</button></div>
 <section class="panel" id="tab-base">
 <h1>9. iPad: orientation, tap/drag effects, read-along (added 2026-12-03)</h1>
 <p>Setup:</p>
@@ -372,6 +372,30 @@ h3{font-size:15px;margin:14px 0 2px;color:#555}
 <div class="item" data-k="s-h4-e10"><label><input type="checkbox"> <span>Opening modal: icons land one by one, then bob</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="s-h4-e11"><label><input type="checkbox"> <span>Closing modal: sparkles and button glow (badge screen has no &quot;You earned&quot;)</span></label><input type="text" placeholder="note / what failed"></div>
 <div class="item" data-k="s-h4-e12"><label><input type="checkbox"> <span>Play Again starts clean</span></label><input type="text" placeholder="note / what failed"></div>
+</section>
+<section class="panel" id="tab-priv" hidden>
+<h2>Onboarding order (fresh profile: new browser or after Delete all data)</h2>
+<div class="item" data-k="s-p1-1"><label><input type="checkbox"> <span>Splash, then device choice, &quot;Grown-ups only&quot;, name, &quot;All set&quot;, pick a friend, ride, intro</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-p1-2"><label><input type="checkbox"> <span>Device choice: QR code option to continue on iPad; no &quot;Email me the link&quot;</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-p1-3"><label><input type="checkbox"> <span>Parent gate: wrong number is refused, right number goes on</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-p1-4"><label><input type="checkbox"> <span>NO sign-in screen anywhere (no Google, Apple or email)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-p1-5"><label><input type="checkbox"> <span>Name page asks &quot;What should we call your adventurer?&quot; (name or nickname)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-p1-6"><label><input type="checkbox"> <span>NO age question anywhere</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-p1-7"><label><input type="checkbox"> <span>Nowhere asks for email, birthday, photo or location</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-p1-8"><label><input type="checkbox"> <span>Install and download asked once only, and can be skipped</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-p1-9"><label><input type="checkbox"> <span>Close the app mid-setup and reopen: resumes sensibly</span></label><input type="text" placeholder="note / what failed"></div>
+<h2>Parent Dashboard (local-only)</h2>
+<div class="item" data-k="s-p2-1"><label><input type="checkbox"> <span>Says progress is saved on this device; account saving &quot;coming soon&quot;</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-p2-2"><label><input type="checkbox"> <span>Editing an explorer shows &quot;Name or nickname&quot; and no age control</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-p2-3"><label><input type="checkbox"> <span>Delete all data says &quot;this device&quot; (not &quot;your account&quot;)</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-p2-4"><label><input type="checkbox"> <span>Delete one explorer: gone after reload, others keep their progress</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-p2-5"><label><input type="checkbox"> <span>Delete all data: after reload it starts at first-time setup, nothing old remains</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-p2-6"><label><input type="checkbox"> <span>No daily feedback email prompt or email field</span></label><input type="text" placeholder="note / what failed"></div>
+<h2>Privacy wording</h2>
+<div class="item" data-k="s-p3-1"><label><input type="checkbox"> <span>Privacy Policy opens from the dashboard and says data stays on the device</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-p3-2"><label><input type="checkbox"> <span>Policy mentions Netlify hosting logs (IP, browser); no Supabase, PostHog, sign-in or cloud wording</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-p3-3"><label><input type="checkbox"> <span>Privacy contact shows &quot;coming soon&quot; (no made-up address) - still open until the domain is bought</span></label><input type="text" placeholder="note / what failed"></div>
+<div class="item" data-k="s-p3-4"><label><input type="checkbox"> <span>Landing page FAQ &quot;Is my child&#x27;s data safe?&quot; matches: no accounts, no ads, kept on device</span></label><input type="text" placeholder="note / what failed"></div>
 </section>
 <section class="panel" id="tab-other" hidden>
 <h2>Onboarding (needs a fresh profile)</h2>
