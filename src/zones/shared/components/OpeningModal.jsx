@@ -73,6 +73,17 @@ const OPENING_BG_MAP = {
   'cave-of-secrets': ['/images/cave-of-secrets-background.webp', '/images/cave-of-secrets-background.png'],
 };
 
+// Load the live zones' opening backgrounds ahead of time, so the screen never shows plain cream first.
+const loadedOpeningBg = {};
+if (typeof window !== 'undefined' && window.Image) {
+  ['symbol-mountain', 'shloka-river', 'about-me-hut'].forEach((zone) => {
+    const src = OPENING_BG_MAP[zone][0];
+    const img = new window.Image();
+    img.onload = () => { loadedOpeningBg[zone] = src; };
+    img.src = src;
+  });
+}
+
 const isGlobalAudioEnabled = () => {
   try {
     const saved = localStorage.getItem(AUDIO_PREF_KEY);
@@ -196,7 +207,7 @@ const OpeningModal = ({
 }) => {
   const [internalOpen, setInternalOpen] = useState(true);
   const [showIdleCtaHint, setShowIdleCtaHint] = useState(false);
-  const [overlayBgImage, setOverlayBgImage] = useState('');
+  const [overlayBgImage, setOverlayBgImage] = useState(() => loadedOpeningBg[zoneId] || '');
   const voMonitorTimerRef = useRef(null);
   const hintTriggeredRef = useRef(false);
   const sawOpeningVoRef = useRef(false);
@@ -267,6 +278,11 @@ const OpeningModal = ({
 
   useEffect(() => {
     if (!visible) return undefined;
+
+    if (loadedOpeningBg[zoneId]) {
+      setOverlayBgImage(loadedOpeningBg[zoneId]);
+      return undefined;
+    }
 
     const candidates = (zoneId && OPENING_BG_MAP[zoneId]) || [];
     if (!candidates.length) {

@@ -35,7 +35,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  animation: modalFadeIn 0.4s ease-out;
+  /* No fade-in: a see-through first 0.4s let the scene flash behind the opening screen. */
   overflow: hidden;
 }
 

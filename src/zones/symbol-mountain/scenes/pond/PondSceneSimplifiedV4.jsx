@@ -2098,8 +2098,6 @@ const PondSceneContent = ({
                   role="button"
                   aria-label="Press and hold zone for the heavy rock"
                   className="pond-rock-hit-zone"
-                  data-gmb-hold=""
-                  data-gmb-feel-target=".pond-strength-rock-wrap"
                   onPointerDown={layoutOpen ? (e) => startMainDrag('rockHit', e) : handleRockHoldStart}
                   onPointerUp={layoutOpen ? undefined : handleRockHoldEnd}
                   onPointerLeave={layoutOpen ? undefined : handleRockHoldEnd}

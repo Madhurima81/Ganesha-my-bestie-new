@@ -6,6 +6,7 @@ import { usePreloadPoses } from '../../../../lib/components/animation/PoseImage'
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import SyllableHighlight from '../../shared/SyllableHighlight';
+import '../../shared/SyllableBubble.css';
 import useRepeatedHintCycle from '../../../../lib/hooks/useRepeatedHintCycle';
 import { HINT_PILOT, PILOT_FIRST_MS, PILOT_GAP_MS } from '../../../../lib/utils/hintPilot';
 import useWarmSanskritAudio from '../../../../lib/hooks/useWarmSanskritAudio';
@@ -228,6 +229,8 @@ export default function MahakayaRescueGame({
   const [activeLog, setActiveLog] = useState(0);
   const [completedLogs, setCompletedLogs] = useState(0);
   const [litCount, setLitCount] = useState(0);
+  // The syllable being spoken, shown as a water bubble rising from its log.
+  const [bubble, setBubble] = useState(null);
   const [logPos, setLogPos] = useState(null);
   const [wrongDropPulse, setWrongDropPulse] = useState(false);
   const [dragging, setDragging] = useState(null);
@@ -381,6 +384,7 @@ export default function MahakayaRescueGame({
     completionStartedRef.current = false;
     setDebugPhase(0);
     setCrossing(false);
+    setBubble(null);
     setTeachingCompleteKey(null);
     setIntroVoStarted(false);
     setChildHasDragged(false);
@@ -661,6 +665,7 @@ export default function MahakayaRescueGame({
       heldCueRef.current?.();     // a held English cue, if it still applies
     };
     watchdog = after(SYLLABLE_WATCHDOG_MS, finish);
+    setBubble({ syllable, index });
     playSyllable?.(syllable, finish);
   };
   pumpRef.current = pumpSyllables;
@@ -996,6 +1001,20 @@ export default function MahakayaRescueGame({
           }}
         />
       )}
+
+      {bubble && (() => {
+        const pos = getLogLayoutForPhase(bubble.index)[`logTarget${bubble.index}`];
+        return (
+          <div
+            key={`bubble-${bubble.index}`}
+            className="gmb-syllable-bubble"
+            style={{ left: `${pos.l}%`, top: `${pos.t + 13}%` }} /* below the animal riding the log */
+            aria-hidden="true"
+          >
+            {bubble.syllable}
+          </div>
+        );
+      })()}
 
       {/* Hidden base anchor for tuning/crossing math. No starter log is shown. */}
       <div

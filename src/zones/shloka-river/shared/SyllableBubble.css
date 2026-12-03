@@ -1,0 +1,44 @@
+/* The spoken syllable rises from its leaf or log as a water bubble, then fades. */
+.gmb-syllable-bubble {
+  position: absolute;
+  z-index: 30;
+  width: clamp(64px, 9vw, 112px);
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-family: 'Baloo 2', cursive;
+  font-weight: 800;
+  font-size: clamp(24px, 3.4vw, 42px);
+  color: #0b4f7a;
+  text-shadow: 0 1px 0 #fff, 0 0 8px #fff;
+  background:
+    radial-gradient(ellipse 26% 16% at 32% 24%, rgba(255, 255, 255, 0.95) 0 60%, transparent 100%),
+    radial-gradient(circle at 70% 76%, rgba(255, 255, 255, 0.8) 0 5%, transparent 9%),
+    radial-gradient(circle at 50% 50%, rgba(235, 251, 255, 0.72) 0 45%, rgba(150, 220, 250, 0.62) 70%, rgba(66, 170, 228, 0.85) 94%, rgba(255, 255, 255, 0.9) 100%);
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  box-shadow: inset -6px -8px 14px rgba(30, 136, 196, 0.35), 0 4px 12px rgba(12, 90, 140, 0.25);
+  pointer-events: none;
+  user-select: none;
+  translate: -50% -50%;
+  animation: gmbBubbleRise 2s ease-out forwards;
+}
+
+@keyframes gmbBubbleRise {
+  0% { opacity: 0; transform: translateY(0) scale(0.2); }
+  18% { opacity: 1; transform: translate(0, -55%) scale(1.12, 0.92); }
+  32% { transform: translate(5%, -70%) scale(0.95, 1.05); }
+  55% { transform: translate(-5%, -85%) scale(1.03, 0.98); }
+  82% { opacity: 1; transform: translate(3%, -100%) scale(1); }
+  100% { opacity: 0; transform: translate(0, -115%) scale(1.25); }
+}
+
+@keyframes gmbBubbleFade {
+  0%, 100% { opacity: 0; }
+  10%, 85% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gmb-syllable-bubble { translate: -50% -100%; animation: gmbBubbleFade 2s linear forwards; }
+}

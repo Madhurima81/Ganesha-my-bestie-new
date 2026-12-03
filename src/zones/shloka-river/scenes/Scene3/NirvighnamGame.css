@@ -528,3 +528,14 @@
   .nirv-stage:has(.nirv-turtle.at-nest) .nirv-nest > .pose-image,
   .nirv-stage:has(.nirv-turtle.at-nest) .nirv-nest > img { animation: none; }
 }
+
+/* iPad drew these pictures cut into rectangles when CSS filters were stacked on them (confirmed on iPad
+   2026-12-03). No filters on the three obstacles or their pictures; fading is by opacity only. */
+.nirv-game .nirv-rock,
+.nirv-game .nirv-branch,
+.nirv-game .nirv-reeds,
+.nirv-game .nirv-rock img,
+.nirv-game .nirv-branch img,
+.nirv-game .nirv-reeds img {
+  filter: none !important;
+}

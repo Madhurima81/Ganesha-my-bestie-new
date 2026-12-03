@@ -1,14 +1,39 @@
 # CHANGELOG.md
 
+## [2026-12-03] - Vakratunda syllable water bubbles (also Mahakaya: bubbles rise from each log; style in shared/SyllableBubble.css)
+**Touched:** VakratundaRescueGame.jsx/.css
+**Changed:** each spoken syllable rises from its lily pad as a water bubble and fades, timed to the audio.
+**Open:** iPad check; not committed.
+
 ## [2026-12-03] - Hint pilot: Suryakoti and Samaprabha
 **Touched:** SuryakotiGame.jsx, SamaprabhaGame.jsx/.css, SuryakotiBankSimplified.jsx, docs/HINT_PILOT_PLAN.md
 **Changed:** behind the pilot switch: two reminders then quiet; clock waits for the intro; brief touches no longer restart it.
 **Open:** Not checked: Samaprabha intro gating in the full scene, later patches and clues, Continue, sidebar, Play Again, iPad.
 
+## [2026-12-03] - Branch drop on the bank, still pond rock, ripples only on the river
+**Touched:** scene3LayoutConfig.js, PondSceneSimplifiedV4.jsx, MahakayaRescueGame.css; NirvighnamGame.css filter-off block confirmed working on iPad
+**Changed:** branch target moved from the water to the right bank (saved debug-layout key bumped to v4 in NirvighnamGame.jsx so old values cannot override it); removed the throbbing hold effect from the pond rock; Mahakaya and Vakratunda water ripples masked to the river.
+**Open:** iPad check; not committed.
+
+## [2026-12-03] - TEST 2: Nirvighnam obstacles without CSS filters
+**Touched:** NirvighnamGame.css
+**Changed:** test 1 (no touch effects) did not help on iPad (clipping shows before any touch), so those were restored; now testing with filters off on rock, branch, reeds.
+**Open:** iPad check. Not committed.
+
 ## [2026-12-03] - Hint pilot: Mahakaya Rescue
 **Touched:** MahakayaRescueGame.jsx/.css, docs/HINT_PILOT_PLAN.md
 **Changed:** behind the pilot switch: two reminders then quiet; clock starts after the instruction ends; a missed drop keeps the hint.
 **Open:** Not checked: logs 3-4, Continue, sidebar, Play Again, full scene, iPad.
+
+## [2026-12-03] - Quiet Shloka River and About Me Hut lines raised
+**Touched:** public/audio/river-*.mp3, hut-*.mp3 (lines below -22 LUFS)
+**Changed:** raised to about -20 LUFS to match the other narration (Madhurima, iPad).
+**Open:** iPad listen; not committed. Sanskrit word and syllable clips not measured.
+
+## [2026-12-03] - Scene no longer flashes before the opening screen
+**Touched:** OpeningModal.jsx/.css (shared)
+**Changed:** removed the overlay's 0.4s fade-in and preload the zone backgrounds (Madhurima, iPad: Modak, Pond, Shloka River).
+**Open:** iPad check; not committed. If a flash remains, check scenes that set their first phase after the first paint.
 
 ## [2026-12-03] - Map Ganesha keeps pointing
 **Touched:** src/pages/CleanMapZone.jsx

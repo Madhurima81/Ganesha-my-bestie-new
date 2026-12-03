@@ -27,7 +27,7 @@ const OBSTACLE_ORDER = ['stone', 'branch', 'reed'];
 const ROCK_HOLD_MS = 1200;
 const BRANCH_DRAG_START_THRESHOLD = 1.5;
 const REED_SWIPE_REQUIRED = 55;
-const NIRV_DEBUG_STORAGE_KEY = 'shloka_nirvighnam_layout_debug_v3';
+const NIRV_DEBUG_STORAGE_KEY = 'shloka_nirvighnam_layout_debug_v4';
 const SHOW_HIT_ZONES = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('hitzones');
 
 const getPointerStagePoint = (event, stage) => {

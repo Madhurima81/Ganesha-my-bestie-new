@@ -1,6 +1,7 @@
 import PoseImage, { usePreloadPoses } from '../../../../lib/components/animation/PoseImage';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import SyllableHighlight from '../../shared/SyllableHighlight';
+import '../../shared/SyllableBubble.css';
 import GestureDemo from '../../../../lib/components/feedback/GestureDemo';
 import { liftWhile } from '../../../../lib/utils/pressFeel';
 import useRepeatedHintCycle from '../../../../lib/hooks/useRepeatedHintCycle';
@@ -312,6 +313,8 @@ export default function VakratundaRescueGame({
   const [litCount, setLitCount] = useState(0);
   const [pads, setPads] = useState([]);
   const [trailPoints, setTrailPoints] = useState([]);
+  // The syllable being spoken, shown as a water bubble rising from its leaf.
+  const [bubble, setBubble] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
   const [frogPos, setFrogPos] = useState(START_POS);
   const [frogSnapping, setFrogSnapping] = useState(false);
@@ -566,6 +569,7 @@ export default function VakratundaRescueGame({
     setLit(0);
     setPads([]);
     setTrailPoints([]);
+    setBubble(null);
     setIsDragging(false);
     setFrog(startPosRef.current);
     setFrogSnapping(false);
@@ -598,6 +602,7 @@ export default function VakratundaRescueGame({
     onStageChange('trace');
     setPads([]);
     setTrailPoints([]);
+    setBubble(null);
     setFrog(startPosRef.current);
 
     setIntroVoDone(false);
@@ -726,6 +731,7 @@ export default function VakratundaRescueGame({
       }
     };
     watchdog = after(SYLLABLE_WATCHDOG_MS, finish);
+    setBubble({ syllable, index });
     playSyllable?.(syllable, finish);
   }, [after, cancelPausable, goToReunion, playSyllable]);
 
@@ -1202,6 +1208,17 @@ export default function VakratundaRescueGame({
           style={{ ...padStyle(pad), zIndex: 11 }}
         >
           <img src={lilypad} alt="" />
+        </div>
+      ))}
+
+      {bubble && pads.filter((pad) => pad.id === `pad-${bubble.index + 1}`).map((pad) => (
+        <div
+          key={`bubble-${bubble.index}`}
+          className="gmb-syllable-bubble"
+          style={{ left: `${pad.x}%`, top: `${pad.y}%` }}
+          aria-hidden="true"
+        >
+          {bubble.syllable}
         </div>
       ))}
 
