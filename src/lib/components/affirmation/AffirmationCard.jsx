@@ -12,9 +12,20 @@ const DARE_META = {
 };
 import { useGaneshaVoice } from '../../hooks/useGaneshaVoice';
 import { playUiTap } from '../../services/AudioService';
-import { acquireVoiceAudio, getVoClipUrl } from '../../audio/voClip';
-import { READ_ALONG_LINES, READ_ALONG_LEAD_S } from '../../config/content/readAlongTimings';
+import { acquireVoiceAudio, getVoClipUrl, normalizeVoText } from '../../audio/voClip';
+import { VO_CLIP_BY_TEXT } from '../../config/content/voClipMap.generated';
+import { READ_ALONG_TIMES, READ_ALONG_LEAD_S } from '../../config/content/readAlongTimings';
 import './AffirmationCard.css';
+
+// The "Say with me" line the card speaks for an affirmation.
+const sayWithMe = (text) => `Say with me, ${(text || '').trim().replace(/\s+/g, ' ').replace(/[.!?]+$/, '')}.`;
+
+// Recording and word times for a spoken line, or null (then it is spoken without highlighting).
+export function getReadAlong(line) {
+  const clip = VO_CLIP_BY_TEXT[normalizeVoText(line)];
+  const times = READ_ALONG_TIMES[clip];
+  return times ? { times, audioUrl: getVoClipUrl(line) || `/audio/${clip}.mp3` } : null;
+}
 
 /**
  * The one child-facing affirmation card used when a child REVIEWS something they earned:
@@ -39,7 +50,6 @@ export default function AffirmationCard({
   onChant,
   intro,
   dare,
-  readAlongEnabled = false,
 }) {
   const { speak, stop } = useGaneshaVoice();
   const [readAlongWordIndex, setReadAlongWordIndex] = useState(-1);
@@ -73,10 +83,8 @@ export default function AffirmationCard({
   }, [stop, stopReadAlong]);
 
   const speakAffirmation = useCallback((line, options = {}) => {
-    const readAlongLine = READ_ALONG_LINES.mooshika;
-    const clipUrl = readAlongEnabled && line === readAlongLine.spokenText
-      ? (getVoClipUrl(line) || readAlongLine.audioUrl)
-      : null;
+    const readAlong = getReadAlong(line);
+    const clipUrl = readAlong?.audioUrl;
     let audioIsOff = false;
     try { audioIsOff = localStorage.getItem('ganesha_audio_enabled') === 'false'; } catch { /* use voice hook fallback */ }
     if (!clipUrl || audioIsOff) {
@@ -109,8 +117,8 @@ export default function AffirmationCard({
     const updateHighlight = () => {
       if (readAlongAudioRef.current !== audio || audio.paused || audio.ended) return;
       let currentIndex = -1;
-      readAlongLine.words.forEach((cue, index) => {
-        if (audio.currentTime + READ_ALONG_LEAD_S >= cue.t) currentIndex = index;
+      readAlong.times.forEach((t, index) => {
+        if (audio.currentTime + READ_ALONG_LEAD_S >= t) currentIndex = index;
       });
       if (currentIndex !== lastWordIndex) {
         lastWordIndex = currentIndex;
@@ -124,7 +132,7 @@ export default function AffirmationCard({
     audio.play().catch((error) => {
       if (error?.name !== 'AbortError') finish(false);
     });
-  }, [readAlongEnabled, speak, stop, stopReadAlong]);
+  }, [speak, stop, stopReadAlong]);
 
   const handleReplay = useCallback(() => {
     playUiTap();
@@ -166,20 +174,18 @@ export default function AffirmationCard({
     return () => window.removeEventListener('keydown', onKey);
   }, [handleClose]);
 
-  const pilotLine = READ_ALONG_LINES.mooshika;
-  const showReadAlong = readAlongEnabled && affirmation === pilotLine.affirmation;
-  const currentCue = pilotLine.words[readAlongWordIndex];
+  const readAlongTimes = affirmation ? getReadAlong(sayWithMe(affirmation))?.times : null;
+  const currentTime = readAlongTimes?.[readAlongWordIndex];
   let visibleWordIndex = -1;
-  const affirmationContent = showReadAlong
+  const affirmationContent = readAlongTimes
     ? affirmation.split(/(\s+)/).map((token, index) => {
         if (/^\s+$/.test(token)) return token;
         visibleWordIndex += 1;
-        const cue = pilotLine.words[visibleWordIndex];
-        const inCurrentGroup = currentCue?.group && cue?.group === currentCue.group;
+        const isCurrent = currentTime !== undefined && readAlongTimes[visibleWordIndex] === currentTime;
         return (
           <span
             key={`${index}-${token}`}
-            className={`affCard-read-along-word${visibleWordIndex === readAlongWordIndex || inCurrentGroup ? ' affCard-read-along-word--current' : ''}`}
+            className={`affCard-read-along-word${isCurrent ? ' affCard-read-along-word--current' : ''}`}
           >
             {token}
           </span>

@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-03] - Read-along on all 16 "Say with me" cards (8 symbols, 8 shloka words)
+**Touched:** AffirmationCard.jsx, readAlongTimings.js, ProgressPopup.jsx, readAlong.test.js (new)
+**Changed:** the highlight now works on every affirmation card (Mandala petal and both sidebars). Word times are keyed by recording name and measured from each MP3; Mooshika keeps its approved values.
+**Open:** only Mooshika has been checked by ear / on the iPad; check the other 15, plus pause on tab-away.
+
 ## [2026-12-03] - iPad QA: Modak, Pond, music level, scene 3
 **Touched:** FlowerJourneyGame2, GarlandGame3 (in b7395518 / hint pilot commits), pond lotus art + layout + VakratundaLeafWater, ambience.js + bg-ambient-soft.mp3 (in 0d50cb32); InnerMandala, CleanGameWelcomeScreen, EyesPopUpGame, SymbolMountainSceneV3
 **Changed:** Mandala hides the zone badge and keeps symbols on earned petals; Pond banks reach the mud, bud upright, hold centred on bud, no ghost frames; calm music 18 dB quieter for iPad; peacock jump removed, feather/mango spin, tusk picture plays only on the card.
