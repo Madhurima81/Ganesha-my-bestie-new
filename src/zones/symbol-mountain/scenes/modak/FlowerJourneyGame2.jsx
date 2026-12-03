@@ -164,6 +164,7 @@ const VO = {
 
   marshStart: 'The last two flowers are across the mud. Guide Mooshika from safe spot to safe spot.',
   marshIdle: 'Guide Mooshika to the next safe spot.',
+  marshRemind: 'Drag to the next safe spot.', // hint pilot reminders (mountain-modak-49)
   marshDirect: 'Find the glowing safe spot.',
   marshKeepGoing: 'Good jump! Now the next safe spot.',
   marshWobble: 'Ooh… that’s wobbly.',
@@ -705,7 +706,7 @@ export default function FlowerJourneyGame2({
     const silentL3 = level === 3 && !(HINT_PILOT && forcedHintLevel < 3);
     if (phase === PHASES.FLOWER_BUSH) line = silentL3 ? null : VO.bushIdle;
     if (phase === PHASES.FLOWER_BRANCH) line = silentL3 ? null : VO.branchGesture;
-    if (phase === PHASES.FLOWER_MARSH) line = silentL3 ? null : VO.marshIdle;
+    if (phase === PHASES.FLOWER_MARSH) line = silentL3 ? null : (HINT_PILOT ? VO.marshRemind : VO.marshIdle);
     if (!line) return;
 
     spokenHintRef.current.add(key);

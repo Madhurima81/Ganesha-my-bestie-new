@@ -128,6 +128,7 @@ export const VO_CLIP_BY_TEXT = {
  "say with me, i can learn, keep trying, and find joy.": "mountain-modak-48",
  "press and hold to move it.": "mountain-pond-33",
  "gently move them aside.": "mountain-pond-34",
+ "drag to the next safe spot.": "mountain-modak-49",
  "the lotus needs water to bloom. let's help the water reach it.": "mountain-pond-01",
  "the rock is blocking the stream. press and hold to move it.": "mountain-pond-02",
  "keep holding.": "river-bank-10",

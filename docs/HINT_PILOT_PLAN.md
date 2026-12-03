@@ -84,3 +84,4 @@ Same switch, in `BeatPlayerGame.jsx`. For each item: "Add the ... to the nest." 
 - An old reminder line can no longer shorten the next wait.
 - Pond reminders: "Press and hold to move it." / "Gently move them aside." (mountain-pond-33 / -34, cut from -02 / -04; no TTS).
 - Marsh: dotted path from the start through every spot (always on); hint clock stops at the last spot.
+- Marsh reminders: "Drag to the next safe spot." (mountain-modak-49).
