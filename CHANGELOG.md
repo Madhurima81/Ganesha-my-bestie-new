@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-03] - Gold tap ring removed
+**Touched:** src/lib/utils/pressFeel.js
+**Changed:** the ring drawn on livelier taps stayed visible over screen transitions (Madhurima, iPad); removed. Squish and bounce stay.
+**Open:** iPad check.
+
 ## [2026-12-03] - Pond reminders use the recorded voice
 **Touched:** public/audio/mountain-pond-33/34.mp3, vo-manifest.json, script.csv, voClipMap.generated.js, PondSceneSimplifiedV4.jsx, docs/HINT_PILOT_PLAN.md
 **Changed:** pilot reminders play the second sentence cut from the existing recordings ("Press and hold to move it." / "Gently move them aside."), no TTS.

@@ -110,33 +110,16 @@ function resolveFx(hitEl) {
 
 // SWIPE: the item leans a little with the finger (no shadow, small grow), then settles. data-gmb-swipe.
 const SWIPE_SCALE = 1.04;
-// POP (livelier taps for the map, avatars, Zone Welcome and modals): a deeper squish, a springy bounce on
-// release and a soft gold ring spreading from the fingertip. data-gmb-pop on an element, or any button /
-// role=button / data-gmb-press inside a data-gmb-lively container.
+// POP (livelier taps for the map, avatars, Zone Welcome and modals): a deeper squish and a springy bounce on
+// release. No ring or other body-level overlay: it stayed visible over screen transitions.
+// Used by data-gmb-pop on an element, or any button / role=button / data-gmb-press inside a data-gmb-lively container.
 const POP_DOWN = 0.9;
-function spawnRing(x, y) {
-  if (typeof document === 'undefined' || typeof document.body.animate !== 'function') return;
-  const ring = document.createElement('div');
-  ring.setAttribute('aria-hidden', 'true');
-  ring.style.cssText =
-    'position:fixed;left:' + (x - 30) + 'px;top:' + (y - 30) + 'px;width:60px;height:60px;border-radius:50%;' +
-    'border:4px solid rgba(255,200,40,0.95);box-shadow:0 0 14px rgba(255,216,107,0.8);pointer-events:none;z-index:2147482000;';
-  document.body.appendChild(ring);
-  const a = safeAnimate(
-    ring,
-    [{ scale: '0.3', opacity: 0.95 }, { scale: '2.3', opacity: 0 }],
-    { duration: 480, easing: 'ease-out', fill: 'forwards' }
-  );
-  const done = () => { if (ring.parentNode) ring.parentNode.removeChild(ring); };
-  if (a) a.onfinish = done; else done();
-}
-function startPop(el, state, e) {
+function startPop(el, state) {
   state.kind = 'pop';
   state.base = baseScale(el);
   state.anim = safeAnimate(el, [{ scale: scaled(state.base, 1) }, { scale: scaled(state.base, POP_DOWN) }], {
     duration: 80, easing: 'ease-out', fill: 'forwards',
   });
-  if (e) spawnRing(e.clientX, e.clientY);
 }
 
 function startLift(el, state, e, mode) {
@@ -262,7 +245,7 @@ function onPointerDown(e) {
   if (dragEl) startLift(el, state, e);
   else if (swipeEl) startLift(el, state, e, 'swipe');
   else if (holdEl) startHold(el, state);
-  else if (isPop) startPop(el, state, e);
+  else if (isPop) startPop(el, state);
   else startPress(el, state);
 }
 
