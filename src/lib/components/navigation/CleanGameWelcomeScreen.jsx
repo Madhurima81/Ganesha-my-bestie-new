@@ -522,7 +522,8 @@ const CleanGameWelcomeScreen = ({
 
   const getMiddlePetalStatesFromKeys = (symbolKeys) => {
     const states = { 1: 'dormant', 2: 'dormant', 3: 'dormant', 4: 'dormant', 5: 'dormant', 6: 'dormant', 7: 'dormant', 8: 'dormant' };
-    const map = { mooshika: 1, modak: 2, belly: 3, lotus: 4, trunk: 5, ear: 6, eyes: 7, tusk: 8 };
+    // Same petal order as the scenes' Mandala moments, so a symbol sits on the same petal everywhere.
+    const map = { mooshika: 1, belly: 2, modak: 3, trunk: 4, lotus: 5, eyes: 6, ear: 7, ears: 7, tusk: 8 };
     (symbolKeys || []).forEach((key) => {
       const id = map[key];
       if (id) states[id] = 'awakened';
@@ -539,12 +540,12 @@ const CleanGameWelcomeScreen = ({
 
   const petalToSymbol = {
     1: 'mooshika',
-    2: 'modak',
-    3: 'belly',
-    4: 'lotus',
-    5: 'trunk',
-    6: 'ear',
-    7: 'eyes',
+    2: 'belly',
+    3: 'modak',
+    4: 'trunk',
+    5: 'lotus',
+    6: 'eyes',
+    7: 'ear',
     8: 'tusk',
   };
 

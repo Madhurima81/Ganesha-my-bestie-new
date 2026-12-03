@@ -142,6 +142,12 @@
   transition: opacity 560ms ease, transform 560ms ease, filter 260ms ease, left 600ms ease, top 600ms ease, width 600ms ease;
 }
 
+/* Collected feather / mango spin as they fly, like the Modak flowers (iPad QA 2026-12-03):
+   one turn to the centre, another on to the animal. `rotate` leaves the other transforms alone. */
+.eyes-hidden-target.clue-target img { transition: rotate 900ms ease-in-out; }
+.eyes-hidden-target.clue-target.centered img { rotate: 360deg; }
+.eyes-hidden-target.clue-target.carried img { rotate: 720deg; }
+
 .distractor-target {
   z-index: 11;
   opacity: 0.6;

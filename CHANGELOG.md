@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-03] - iPad QA: Modak, Pond, music level, scene 3
+**Touched:** FlowerJourneyGame2, GarlandGame3 (in b7395518 / hint pilot commits), pond lotus art + layout + VakratundaLeafWater, ambience.js + bg-ambient-soft.mp3 (in 0d50cb32); InnerMandala, CleanGameWelcomeScreen, EyesPopUpGame, SymbolMountainSceneV3
+**Changed:** Mandala hides the zone badge and keeps symbols on earned petals; Pond banks reach the mud, bud upright, hold centred on bud, no ghost frames; calm music 18 dB quieter for iPad; peacock jump removed, feather/mango spin, tusk picture plays only on the card.
+**Open:** iPad check of mango spin, tusk card, profile Mandala, music level. Nest game wording awaiting the owner. mountain-pond-09/10/11 not recorded. Modak double "Press and hold" hand. 0d50cb32 also committed parked work (opening modal pilot, loose docs/tools); review before pushing.
+
 ## [2026-12-03] - Hint pilot extended to the Tusk nest game
 **Touched:** lib/beatPlayer/BeatPlayerGame.jsx and .css, docs/HINT_PILOT_PLAN.md
 **Changed:** with ?hints=two the nest game gives two reminders 7s apart, then stays quiet. Default unchanged.

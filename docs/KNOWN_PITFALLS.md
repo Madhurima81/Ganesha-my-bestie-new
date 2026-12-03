@@ -680,6 +680,9 @@ Object.keys(localStorage).filter(k => k.includes('final-scene')).map(k => [k, JS
 ## 78. Removing a setting's controls leaves its stored value stuck on devices
 The voice mute buttons were removed but a saved `ganesha_audio_enabled='false'` stayed, so that install was silent with no way back; the one-time reset was written but never called. When you remove a control, reset its stored value at startup and check the reset is actually called.
 
+## 79. iPad ignores `audio.volume`
+Music set to 6-10% played at full level on iPad, louder than the voice. Make the file itself quiet (see `bg-ambient-soft.mp3` and the gain in `ambience.js`); a volume setting only works on desktop/Android.
+
 ## Before you call a scene "done"
 1. `npm run check:css` — no new clashes. 2. `vite build` passes. 3. The scene's checklist
 (`http://localhost:5173/?unlockall=1`) passes, including Replay and "Continue from the completion modal".

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import './InnerMandala.css';
 import FreshAnimImg from '../animation/FreshAnimImg';
 import { installTapProbe } from '../../utils/tapProbe';
+import { SYMBOL_MOUNTAIN_STILLS } from '../../../zones/symbol-mountain/shared/symbolGifs';
 
 // Geometry from mandala-latest-plain.svg (Inkscape export, viewBox 0 0 14.816666 14.816667)
 // Two rings only: OUTER = 8 shloka words, MIDDLE = 8 symbols. Inner daisy removed.
@@ -60,6 +61,9 @@ const MIDDLE_PETAL_TOKEN_POSITIONS = {
   7: { x: '34.7%', y: '49.8%' },
   8: { x: '39.1%', y: '38.3%' },
 };
+
+// Which symbol lives on which middle petal (the order the scenes award them).
+const MIDDLE_PETAL_SYMBOLS = ['mooshika', 'belly', 'modak', 'trunk', 'lotus', 'eyes', 'ears', 'tusk'];
 
 const SYMBOL_STAGGER_MS = 850;
 const SYMBOL_CENTER_DELAY_MS = 260;
@@ -340,6 +344,22 @@ export default function InnerMandala({
         )}
 
         <div className="mandala-token-layer" aria-hidden="true">
+          {/* Petals earned earlier keep their symbol, so the child can tell which is which. */}
+          {MIDDLE_PETAL_SYMBOLS.map((name, index) => {
+            const petalId = index + 1;
+            if (!isActive(symbolPetalStates[petalId])) return null;
+            if (earnedSymbols.some((s) => s?.ring === 'middle' && s.petalId === petalId)) return null;
+            const position = MIDDLE_PETAL_TOKEN_POSITIONS[petalId];
+            return (
+              <img
+                key={`kept-${name}`}
+                src={SYMBOL_MOUNTAIN_STILLS[name]}
+                alt=""
+                className="mandala-earned-symbol is-kept"
+                style={{ '--target-x': position.x, '--target-y': position.y }}
+              />
+            );
+          })}
           {earnedSymbols.map((symbol, index) => {
             const petalId = symbol?.petalId;
             const position = symbol.ring === 'middle'

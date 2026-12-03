@@ -1229,21 +1229,7 @@ const SymbolMountainSceneContent = ({
 
               {sceneState.ganeshaComplete && !sceneState.discoveredSymbols?.tusk && (
                 <>
-                  <img
-                    src={symbolTuskColored}
-                    alt=""
-                    className={tuskTransforming ? 'tusk-final-transform' : ''}
-                    style={{
-                      position: 'absolute',
-                      left: '50%',
-                      top: '53%',
-                      transform: 'translate(-50%, -50%)',
-                      width: 'clamp(80px, 12vw, 160px)',
-                      zIndex: 14,
-                      pointerEvents: 'none',
-                      opacity: tuskTransforming ? 1 : 0
-                    }}
-                  />
+                  {/* Golden burst only: the tusk picture plays once, on the reveal card (iPad QA 2026-12-03). */}
                   {showGoldenAura && (
                     <div
                       className="golden-burst"

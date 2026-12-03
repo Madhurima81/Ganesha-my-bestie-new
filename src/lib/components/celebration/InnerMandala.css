@@ -507,3 +507,6 @@
 
 /* No zone badge over the Mandala moment, in any scene (iPad QA 2026-12-03). */
 body:has(.inner-mandala-overlay) .zone-badge-button { visibility: hidden; }
+
+/* Symbols earned earlier sit still on their petals (iPad QA 2026-12-03). */
+.mandala-earned-symbol.is-kept { animation: none; left: var(--target-x); top: var(--target-y); opacity: 1; transform: translate(-50%, -50%) scale(0.74); }
