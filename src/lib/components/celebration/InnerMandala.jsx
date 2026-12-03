@@ -3,6 +3,14 @@ import './InnerMandala.css';
 import FreshAnimImg from '../animation/FreshAnimImg';
 import { installTapProbe } from '../../utils/tapProbe';
 import { SYMBOL_MOUNTAIN_STILLS } from '../../../zones/symbol-mountain/shared/symbolGifs';
+import plain_mooshika from '../../../zones/symbol-mountain/shared/images/icons/symbol-mooshika-new.webp';
+import plain_belly from '../../../zones/symbol-mountain/shared/images/icons/symbol-belly-new-opt.webp';
+import plain_modak from '../../../zones/symbol-mountain/shared/images/icons/symbol-modak-new.webp';
+import plain_trunk from '../../../zones/symbol-mountain/shared/images/icons/symbol-trunk-new-opt.webp';
+import plain_lotus from '../../../zones/symbol-mountain/shared/images/icons/symbol-lotus-new-opt.webp';
+import plain_eyes from '../../../zones/symbol-mountain/shared/images/icons/symbol-eyes-new.webp';
+import plain_ears from '../../../zones/symbol-mountain/shared/images/icons/symbol-ears-new-opt.webp';
+import plain_tusk from '../../../zones/symbol-mountain/shared/images/icons/symbol-tusk-new.webp';
 
 // Geometry from mandala-latest-plain.svg (Inkscape export, viewBox 0 0 14.816666 14.816667)
 // Two rings only: OUTER = 8 shloka words, MIDDLE = 8 symbols. Inner daisy removed.
@@ -65,6 +73,18 @@ const MIDDLE_PETAL_TOKEN_POSITIONS = {
 // Which symbol lives on which middle petal (the order the scenes award them).
 const MIDDLE_PETAL_SYMBOLS = ['mooshika', 'belly', 'modak', 'trunk', 'lotus', 'eyes', 'ears', 'tusk'];
 
+// Symbols without their extras: the small profile Mandala was too congested with the full stills (iPad QA).
+const PLAIN_SYMBOL_STILLS = {
+  mooshika: plain_mooshika,
+  belly: plain_belly,
+  modak: plain_modak,
+  trunk: plain_trunk,
+  lotus: plain_lotus,
+  eyes: plain_eyes,
+  ears: plain_ears,
+  tusk: plain_tusk,
+};
+
 const SYMBOL_STAGGER_MS = 850;
 const SYMBOL_CENTER_DELAY_MS = 260;
 const SYMBOL_TRAVEL_MS = 1500;
@@ -94,6 +114,7 @@ export default function InnerMandala({
   justEarnedPetal = null,
   justEarnedPetals = null,
   earnedSymbols = [],
+  plainSymbols = false, // kept petals show the plain symbol art (profile page)
   onEarnedPetalReveal,
   waitForVoice = false, // onEarnedPetalReveal(petal, index, done) must call done() when its line ends
 }) {
@@ -353,7 +374,7 @@ export default function InnerMandala({
             return (
               <img
                 key={`kept-${name}`}
-                src={SYMBOL_MOUNTAIN_STILLS[name]}
+                src={(plainSymbols ? PLAIN_SYMBOL_STILLS : SYMBOL_MOUNTAIN_STILLS)[name]}
                 alt=""
                 className="mandala-earned-symbol is-kept"
                 style={{ '--target-x': position.x, '--target-y': position.y }}

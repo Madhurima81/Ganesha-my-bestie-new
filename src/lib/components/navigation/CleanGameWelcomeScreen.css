@@ -1880,12 +1880,15 @@
 
 /* Welcome screen only - make the chosen explorer readable in the mandala
    (InnerMandala.css is shared with gameplay mandalas, so override here). */
+/* Monkey / avatar sits inside the centre circle, symbols a size down (iPad QA 2026-12-03). */
 .profile-mandala .mandala-avatar-slot {
-  width: 24%;
-  height: 24%;
-  top: calc(50% - 6px);
+  width: 14%;
+  height: 14%;
+  top: 49%;
   overflow: visible;
 }
+.profile-mandala .inner-mandala .mandala-avatar-slot { translate: 0 0; }
+.profile-mandala .mandala-earned-symbol.is-kept { transform: translate(-50%, -50%) scale(0.62); }
 
 .profile-mandala .mandala-avatar-slot img {
   width: 100%;
@@ -1895,8 +1898,8 @@
 
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
   .profile-mandala .mandala-avatar-slot {
-    width: 27%;
-    height: 27%;
+    width: 16%;
+    height: 16%;
   }
 }
 

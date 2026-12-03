@@ -16,7 +16,8 @@
 
 import { isAmbientOn, subscribeSoundPrefs } from '../utils/soundPrefs';
 
-const MAP_SRC = '/audio/ambient/map%20ambient%20sound.mp3';
+// 8 dB quieter than the original map track (owner, 2026-12-03); iPad ignores audio.volume, so the file carries it.
+const MAP_SRC = '/audio/ambient/map-ambient-soft.mp3';
 const CALM_SRC = '/audio/music/bg-ambient.mp3';
 // iPad ignores audio.volume, so the calm track played at full level, louder than the voice (QA 2026-12-03).
 // A copy 18 dB quieter is played instead; where volume does work, the gain puts the old levels back.

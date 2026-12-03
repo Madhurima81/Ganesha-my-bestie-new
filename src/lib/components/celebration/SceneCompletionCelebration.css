@@ -1631,8 +1631,10 @@ transition:
   width: clamp(64px, 7.2vw, 88px);
   height: clamp(64px, 7.2vw, 88px);
   border: 3px solid #F6C83F !important;
-  box-shadow: 0 0 0 4px rgba(246, 200, 63, 0.22), 0 6px 14px rgba(115, 84, 15, 0.18);
+  box-shadow: 0 0 0 2px rgba(246, 200, 63, 0.18), 0 4px 8px rgba(115, 84, 15, 0.14);
 }
+/* room between the circles so their halos don't run together */
+.game-modal-card--closing .game-modal-icons { gap: clamp(24px, 3.2vw, 40px); }
 
 /* sparkle burst as each symbol lands */
 .game-modal-card--closing .game-modal-icon-item { position: relative; }
@@ -1666,8 +1668,8 @@ transition:
   animation: iconAppear 0.7s cubic-bezier(0.22, 1, 0.36, 1) 1.1s both, closeLifeTapMe 2.2s 3s ease-in-out infinite;
 }
 @keyframes closeLifeTapMe {
-  0%, 100% { scale: 1; box-shadow: 0 0 0 4px rgba(246, 200, 63, 0.22), 0 6px 14px rgba(115, 84, 15, 0.18); }
-  50% { scale: 1.08; box-shadow: 0 0 0 10px rgba(246, 200, 63, 0.12), 0 6px 18px rgba(255, 193, 7, 0.55); }
+  0%, 100% { scale: 1; box-shadow: 0 0 0 2px rgba(246, 200, 63, 0.18), 0 4px 8px rgba(115, 84, 15, 0.14); }
+  50% { scale: 1.08; box-shadow: 0 0 0 5px rgba(246, 200, 63, 0.1), 0 4px 10px rgba(255, 193, 7, 0.28); }
 }
 
 /* primary button glow (drop-shadow keeps its 3D edge) */
@@ -1708,6 +1710,7 @@ transition:
 /* phone landscape: keep the whole card on screen with the extra label */
 @media (orientation: landscape) and (max-height: 500px) {
   .game-modal-card--closing .game-modal-icons-label { margin: 0 0 2px; font-size: 12px; line-height: 1.1; }
+  .game-modal-card--closing .game-modal-icons { gap: 16px; }
   .game-modal-card--closing .game-modal-icons .game-modal-icon-circle {
     width: clamp(42px, 13dvh, 56px);
     height: clamp(42px, 13dvh, 56px);

@@ -5,6 +5,11 @@
 **Changed:** the ring drawn on livelier taps stayed visible over screen transitions (Madhurima, iPad); removed. Squish and bounce stay.
 **Open:** iPad check.
 
+## [2026-12-03] - Softer map and home ambience
+**Touched:** ambience.js, public/audio/ambient/map-ambient-soft.mp3 (new)
+**Changed:** map/home bed is 8 dB quieter (baked into the file for iPad).
+**Open:** checked on iPad by Madhurima.
+
 ## [2026-12-03] - Pond reminders use the recorded voice
 **Touched:** public/audio/mountain-pond-33/34.mp3, vo-manifest.json, script.csv, voClipMap.generated.js, PondSceneSimplifiedV4.jsx, docs/HINT_PILOT_PLAN.md
 **Changed:** pilot reminders play the second sentence cut from the existing recordings ("Press and hold to move it." / "Gently move them aside."), no TTS.
@@ -13,7 +18,7 @@
 ## [2026-12-03] - Profile Mandala sizes, closing-screen circles
 **Touched:** CleanGameWelcomeScreen.css, SceneCompletionCelebration.css
 **Changed:** profile avatar sits inside the centre circle and symbols are a size smaller; closing-screen halo roughly halved with more space between circles.
-**Open:** iPad check; not committed.
+**Open:** checked on iPad by Madhurima.
 
 ## [2026-12-03] - Hint pilot after first iPad check
 **Touched:** hintPilot.js, NewModakSceneV7.jsx, FlowerJourneyGame2.jsx/.css, GarlandGame3.jsx, PondSceneSimplifiedV4.jsx, BeatPlayerGame.jsx, docs/HINT_PILOT_PLAN.md
@@ -23,7 +28,7 @@
 ## [2026-12-03] - Second iPad pass: ear game, profile Mandala, garland tap hand
 **Touched:** EarsSoundMatchGame.jsx/.css, three ear_*_loud audio files, InnerMandala.jsx, CleanGameWelcomeScreen.jsx, GarlandGame3.jsx
 **Changed:** elephant/cow jump removed; wind, water drip and grass baked louder (iPad ignores volume); profile Mandala uses plain symbols; garland tap hand plays twice, then again with each hint instead of looping.
-**Open:** iPad check of all four; not committed. Owner's nest wording and closing-modal screenshot still awaited.
+**Open:** checked on iPad by Madhurima.
 
 ## [2026-12-03] - Read-along on all 16 "Say with me" cards (8 symbols, 8 shloka words)
 **Touched:** AffirmationCard.jsx, readAlongTimings.js, ProgressPopup.jsx, readAlong.test.js (new)

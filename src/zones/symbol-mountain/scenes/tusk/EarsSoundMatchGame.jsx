@@ -28,10 +28,10 @@ import cowHungryImg from './assets/images-opt/margin35/ears-game-v2/cow_hungry_b
 import cowEatingGrassImg from './assets/images-opt/margin35/ears-game-v2/cow_eating_grass.webp';
 import cowHappyChewingImg from './assets/images-opt/margin35/success-gifs/cow_happy_chewing-anim.webp';
 import useFreshAnimSrc from '../../../../lib/hooks/useFreshAnimSrc';
-import soundWaterDrip from './assets/audio/ear_water_drip.wav';
-import soundGrassRustle from './assets/audio/ear_grass_rustle.wav';
+import soundWaterDrip from './assets/audio/ear_water_drip_loud.wav';
+import soundGrassRustle from './assets/audio/ear_grass_rustle_loud.wav';
 import soundBirdAmbient from './assets/audio/ear_bird_forest_ambient.wav';
-import decoyWind from './assets/audio/dragon-studio-wind-gust-386158.mp3';
+import decoyWind from './assets/audio/ear_wind_loud.mp3';
 import decoyRustle from './assets/audio/dragon-studio-dry-grass-rustling-478361.mp3';
 import { ANIMAL_POSITIONS } from './animalPositions';
 import { sfx } from '../../../../lib/audio/sfx';
@@ -1114,7 +1114,7 @@ const EarsSoundMatchGame = ({
       <img className="ears-game-bg" src={bgImg} alt="" draggable={false} />
 
       <PoseImage
-        className={`ears-story-sprite ${elephantOpacityClass} ${elephantSolved ? 'ears-sprite-cheer' : ''} ${debugMode && selectedDebugKey === 'elephantSprite' ? 'is-debug-selected' : ''}`}
+        className={`ears-story-sprite ${elephantOpacityClass} ${debugMode && selectedDebugKey === 'elephantSprite' ? 'is-debug-selected' : ''}`}
         src={elephantFrame}
         alt=""
         draggable={false}
@@ -1122,7 +1122,7 @@ const EarsSoundMatchGame = ({
         onPointerDown={(e) => startDebugDrag(e, 'elephantSprite')}
       />
       <PoseImage
-        className={`ears-story-sprite ${cowOpacityClass} ${cowSolved ? 'ears-sprite-cheer' : ''} ${debugMode && selectedDebugKey === 'cowSprite' ? 'is-debug-selected' : ''}`}
+        className={`ears-story-sprite ${cowOpacityClass} ${debugMode && selectedDebugKey === 'cowSprite' ? 'is-debug-selected' : ''}`}
         src={cowFrame}
         alt=""
         draggable={false}

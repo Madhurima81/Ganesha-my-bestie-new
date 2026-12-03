@@ -649,6 +649,7 @@ const CleanGameWelcomeScreen = ({
                     showAsOverlay={false}
                     allowTapToSkip={false}
                     message=""
+                    plainSymbols
                     shlokaPetalStates={buildPetalStates(culturalProgress.chants, 'awakened')}
                     symbolPetalStates={getMiddlePetalStatesFromKeys(completedSymbolKeys)}
                     onPetalClick={hasMandalaCollection ? handleMandalaPetalTap : undefined}
