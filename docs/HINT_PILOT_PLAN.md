@@ -88,3 +88,6 @@ Same switch, in `BeatPlayerGame.jsx`. For each item: "Add the ... to the nest." 
 
 ## Added: Shloka River, Mahakaya Rescue
 Same switch and timing, clock starts when the instruction (or "Keep adding logs") ends. Log 1: "Drag the log into the water.", then "Put the log here." Logs 2-4: "Drag the next log.", then "Put the log here." A drag no longer clears the hint. Hand rules unchanged.
+
+## Added: Shloka River, Suryakoti and Samaprabha
+Same switch and timing; the clock starts when the intro ends. Each situation says its line twice: "Rub the glowing spot.", "Keep rubbing." / "Almost there!", "Press and hold on the shadow.", "Keep holding.", "Look for another part of the shadow." A brief touch no longer restarts the clock. Samaprabha "next part": pulse at reminder 1, exact area at reminder 2.

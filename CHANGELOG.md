@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-03] - Hint pilot: Suryakoti and Samaprabha
+**Touched:** SuryakotiGame.jsx, SamaprabhaGame.jsx/.css, SuryakotiBankSimplified.jsx, docs/HINT_PILOT_PLAN.md
+**Changed:** behind the pilot switch: two reminders then quiet; clock waits for the intro; brief touches no longer restart it.
+**Open:** Not checked: Samaprabha intro gating in the full scene, later patches and clues, Continue, sidebar, Play Again, iPad.
+
 ## [2026-12-03] - Hint pilot: Mahakaya Rescue
 **Touched:** MahakayaRescueGame.jsx/.css, docs/HINT_PILOT_PLAN.md
 **Changed:** behind the pilot switch: two reminders then quiet; clock starts after the instruction ends; a missed drop keeps the hint.

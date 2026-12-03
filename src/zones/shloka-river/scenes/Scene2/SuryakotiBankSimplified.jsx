@@ -47,6 +47,7 @@ import { getCompletionModal, getDiscoveryContent } from '../../../../lib/config/
 
 import SuryakotiGame from './components/SuryakotiGame';
 import SamaprabhaGame from './components/SamaprabhaGame';
+import { HINT_PILOT } from '../../../../lib/utils/hintPilot';
 
 import ganeshaHeadphones from './assets/images/ganesha_with_headphones.webp';
 import riverBackground from './assets/images/saurakoti-bg.webp';
@@ -726,7 +727,8 @@ const SuryakotiBankContent = ({
     if (sceneState?.phase === PHASES.SURYAKOTI_GAME && sceneState?.welcomeShown) {
       setCurrentPhase('suryakotiGame');
       if (isAudioOn && !suryaIntroPlayedRef.current) {
-        setSuryaIntroComplete(true);
+        setSuryaIntroComplete(!HINT_PILOT); // pilot: the reminder clock starts when the intro ends
+        if (HINT_PILOT) window.setTimeout(() => setSuryaIntroComplete(true), 10000); // safety net
         setSuryaIntroVoStarted(false);
         // "Played" is marked when the timer FIRES, not before it is scheduled: StrictMode (dev) cleans up
         // and re-runs this effect, and a flag set up front would stop the second run from ever speaking.
@@ -772,7 +774,8 @@ const SuryakotiBankContent = ({
         return undefined;
       }
       if (isAudioOn && !samaIntroPlayedRef.current) {
-        setSamaIntroComplete(true);
+        setSamaIntroComplete(!HINT_PILOT); // pilot: the reminder clock starts when the intro ends
+        if (HINT_PILOT) window.setTimeout(() => setSamaIntroComplete(true), 10000); // safety net
         setSamaIntroVoStarted(false);
         // ~500ms wait: speech at the very first instant after mount is silent on Continue. Flag set when
         // the timer fires (StrictMode re-runs this effect).

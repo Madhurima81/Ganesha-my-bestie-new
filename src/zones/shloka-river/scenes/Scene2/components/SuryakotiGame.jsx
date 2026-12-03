@@ -2,6 +2,7 @@ import PoseImage, { usePreloadPoses } from '../../../../../lib/components/animat
 import { useState, useEffect, useRef, useCallback } from 'react';
 import SyllableHighlight from '../../../shared/SyllableHighlight';
 import useRepeatedHintCycle from '../../../../../lib/hooks/useRepeatedHintCycle';
+import { HINT_PILOT, PILOT_FIRST_MS, PILOT_GAP_MS } from '../../../../../lib/utils/hintPilot';
 import useWarmSanskritAudio from '../../../../../lib/hooks/useWarmSanskritAudio';
 import GestureDemo from '../../../../../lib/components/feedback/GestureDemo';
 import usePausableTimers from '../../../../../lib/hooks/usePausableTimers';
@@ -153,7 +154,8 @@ export default function SuryakotiGame({
     // Gated on the instruction VO (introComplete), not on the teaching
     // gesture finishing — the gesture and VO can overlap; teaching disappears
     // as soon as the child actually starts scratching (see onPointerDown).
-    enabled: isActive && !isPaused && phase === 'play' && introComplete && !isRubbing,
+    // Pilot: a touch does not switch the clock off; only real rubbing progress restarts it.
+    enabled: isActive && !isPaused && phase === 'play' && introComplete && (HINT_PILOT || !isRubbing),
     stageKey: phase === 'play' ? `rub-zone-${activeZone}` : phase,
     // GMB Hint Standard v1 — flat 10s/18s/26s from VO end or last interaction.
     initialDelay: 10000,
@@ -161,6 +163,8 @@ export default function SuryakotiGame({
     pulseInterval: 1800,
     level2Delay: 18000,
     level3Delay: 26000,
+    // Pilot: level 2 = reminder 1, level 3 = reminder 2 (the gap counts from the end of line 1).
+    ...(HINT_PILOT ? { initialDelay: PILOT_FIRST_MS, pulseCountBeforeEscalation: 0, level2Delay: PILOT_FIRST_MS, level3Delay: PILOT_FIRST_MS + PILOT_GAP_MS } : {}),
     paused: handPaused,
   });
 
@@ -181,7 +185,7 @@ export default function SuryakotiGame({
   const lastHintVoRef = useRef('');
   const continuationCuePlayedRef = useRef(false);
   useEffect(() => {
-    if (phase !== 'play' || hintLevel !== 2 || isPaused || knowsHow) return;
+    if (HINT_PILOT || phase !== 'play' || hintLevel !== 2 || isPaused || knowsHow) return;
 
     const voiceKey = 'surya_hint_rub';
     const onceKey = `${activeZone}-${voiceKey}`;
@@ -197,7 +201,31 @@ export default function SuryakotiGame({
   // WHOLE game is ~75% done (3 of the 4 patches finished, counting this patch's progress toward its
   // completion target), otherwise "Keep rubbing." — and never repeated until the child rubs again (hintLevel returns to 0, which re-arms it).
   const lastReminderRef = useRef(false);
+  // Pilot: two spoken reminders, the same line twice, whether or not the child knows how yet.
+  const pilotStageRef = useRef(activeZone);
   useEffect(() => {
+    if (!HINT_PILOT) return;
+    if (pilotStageRef.current !== activeZone) { // level still belongs to the previous patch
+      pilotStageRef.current = activeZone;
+      if (hintLevel > 0) return;
+    }
+    if (hintLevel < 2 || phase !== 'play' || isPaused || isRubbing) return; // never talk over a rub
+    const onceKey = `${activeZone}-${hintLevel}`;
+    if (lastHintVoRef.current === onceKey) return;
+    lastHintVoRef.current = onceKey;
+    const overall = clearedCountRef.current / Math.max(gridRef.current.length, 1);
+    const voiceKey = !knowsHow ? 'surya_hint_rub' : overall >= 0.75 ? 'surya_hint_almost' : 'surya_hint_keep';
+    stopVoice?.();
+    if (hintLevel === 2) {
+      if (playSceneLine) markLevel2VoiceStarted();
+      playSceneLine?.(voiceKey, markLevel2VoiceEnded);
+    } else {
+      playSceneLine?.(voiceKey);
+    }
+  }, [activeZone, hintLevel, isPaused, isRubbing, knowsHow, phase, playSceneLine, stopVoice, markLevel2VoiceStarted, markLevel2VoiceEnded]);
+
+  useEffect(() => {
+    if (HINT_PILOT) return;
     if (hintLevel === 0) { lastReminderRef.current = false; return; }
     if (phase !== 'play' || !knowsHow || isPaused || lastReminderRef.current) return;
     lastReminderRef.current = true;
@@ -389,6 +417,7 @@ export default function SuryakotiGame({
       setSpotHasProgress(true);
       setRemainingCueVersion((version) => version + 1);
       markContinuousProgress();
+      if (HINT_PILOT) lastHintVoRef.current = ''; // real progress: reminders may be spoken again
     }
 
     let next = activeZoneRef.current;
@@ -746,7 +775,7 @@ export default function SuryakotiGame({
         <div className={`surya-dark-wrap ${canvasReady ? 'is-ready' : ''}`} style={{ pointerEvents: phase === 'play' && !isPaused ? 'auto' : 'none' }}>
           {/* L1 only: a soft area glow suggests where progress is most useful.
               Free rubbing still clears darkness anywhere on the canvas. */}
-          {phase === 'play' && canvasReady && !completedRef.current && hintLevel >= 3 && knowsHow && (
+          {phase === 'play' && canvasReady && !completedRef.current && hintLevel >= (HINT_PILOT ? 2 : 3) && knowsHow && (
             <div
               key={`surya-band-${activeZone}`}
               className="surya-band-glow"
@@ -759,7 +788,7 @@ export default function SuryakotiGame({
               }}
             />
           )}
-          {phase === 'play' && canvasReady && !completedRef.current && hintLevel === 1 && !knowsHow && (
+          {phase === 'play' && canvasReady && !completedRef.current && (hintLevel === 1 || (HINT_PILOT && hintLevel >= 2)) && !knowsHow && (
             <div
               key={`surya-rub-zone-${activeZone}-${remainingCueVersion}`}
               className="surya-rub-hint"
@@ -807,7 +836,7 @@ export default function SuryakotiGame({
 
         {/* L2 — a short scratch, not the full demo: shows the kind of action
             without giving the whole answer away. VO carries "rub"/"keep rubbing". */}
-        {phase === 'play' && hintLevel === 2 && initialTeachingDone && !knowsHow && (
+        {phase === 'play' && hintLevel === 2 && initialTeachingDone && !knowsHow && !(HINT_PILOT && isRubbing) && (
           <GestureDemo
             key={`surya-partial-${activeZone}`}
             type="scratch"
@@ -822,7 +851,7 @@ export default function SuryakotiGame({
         )}
 
         {/* L3 rescue demo — every spot, one full pass */}
-        {phase === 'play' && hintLevel >= 3 && initialTeachingDone && !knowsHow && (
+        {phase === 'play' && hintLevel >= 3 && initialTeachingDone && !knowsHow && !(HINT_PILOT && isRubbing) && (
           <GestureDemo
             key={`surya-rescue-${activeZone}`}
             type="scratch"

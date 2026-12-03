@@ -590,3 +590,8 @@
   .sama-truth-layer.is-new { animation: samaTruthFound 0.48s ease-out; }
   .sama-animal.is-relieved:not(.is-walking) { animation: none; }
 }
+
+/* Hint pilot: the target pulse stops after 3. */
+:root[data-hint-pilot] .sama-hold-target.is-hint {
+  animation-iteration-count: 3;
+}

@@ -4,6 +4,7 @@ import SyllableHighlight from '../../../shared/SyllableHighlight';
 import GestureDemo from '../../../../../lib/components/feedback/GestureDemo';
 import { holdWhile } from '../../../../../lib/utils/pressFeel';
 import useRepeatedHintCycle from '../../../../../lib/hooks/useRepeatedHintCycle';
+import { HINT_PILOT, PILOT_FIRST_MS, PILOT_GAP_MS } from '../../../../../lib/utils/hintPilot';
 import useWarmSanskritAudio from '../../../../../lib/hooks/useWarmSanskritAudio';
 import usePausableTimers from '../../../../../lib/hooks/usePausableTimers';
 import './SamaprabhaGame.css';
@@ -396,16 +397,20 @@ export default function SamaprabhaGame({
       : { initialDelay: 12000, pulseCountBeforeEscalation: 1, level2Delay: 25000, level3Delay: NEVER_MS };
 
   const hintStageKey = phase === 'play' ? `clue-${lit}` : phase;
+  // Pilot: only a hold that has really started switches the clock off; a brief touch leaves it running.
+  const holdStopsClock = HINT_PILOT ? isHoldingClue && holdProgress >= HELD_CLUE_PROGRESS : isHoldingClue;
 
   // clueVoComplete gates the ladder on each clue's own reveal VO ("That's a branch!" etc.)
   // finishing, not just the game's intro VO. A child holding a shadow must never get an idle
   // hint while the progress ring is filling.
   const { hintLevel, markInteraction, markLevel2VoiceStarted, markLevel2VoiceEnded } = useRepeatedHintCycle({
-    enabled: isActive && !isPaused && phase === 'play' && introComplete && clueVoComplete && !isHoldingClue,
+    enabled: isActive && !isPaused && phase === 'play' && introComplete && clueVoComplete && !holdStopsClock,
     stageKey: hintStageKey,
     pulseInterval: 1800,
     paused: handPaused,
     ...hintTiming,
+    // Pilot: same for all three states - level 2 = reminder 1, level 3 = reminder 2.
+    ...(HINT_PILOT ? { initialDelay: PILOT_FIRST_MS, pulseCountBeforeEscalation: 0, level2Delay: PILOT_FIRST_MS, level3Delay: PILOT_FIRST_MS + PILOT_GAP_MS } : {}),
   });
 
   // Visual cue on the current shadow area: pulse (teach L1 / find L1), exact region held quietly
@@ -414,26 +419,27 @@ export default function SamaprabhaGame({
   if (hintMode === 'find' && hintLevel >= 2) targetHintClass = 'is-region';
   else if (hintMode === 'keep' && hintLevel >= 1) targetHintClass = 'is-keep';
   else if (hintLevel >= 1) targetHintClass = 'is-hint';
+  if (HINT_PILOT && hintMode === 'find') targetHintClass = hintLevel >= 3 ? 'is-region' : hintLevel >= 1 ? 'is-hint' : '';
 
   // Hint VO per state: teach speaks at L2, find/keep speak once at their single pulse (L1).
   useEffect(() => {
     if (!isActive || isPaused || phase !== 'play') return;
     const speakLevel = hintMode === 'teach' ? 2 : 1;
-    if (hintLevel !== speakLevel) return;
+    if (HINT_PILOT ? hintLevel < 2 || isHoldingClue : hintLevel !== speakLevel) return; // never talk over a touch
 
     const voiceKey = HINT_VO[hintMode];
-    const onceKey = `${lit}-${voiceKey}`;
+    const onceKey = HINT_PILOT ? `${lit}-${voiceKey}-${hintLevel}` : `${lit}-${voiceKey}`;
     if (lastHintVoKeyRef.current === onceKey) return;
 
     lastHintVoKeyRef.current = onceKey;
     stopVoice?.();
-    if (hintMode === 'teach') {
+    if (HINT_PILOT ? hintLevel === 2 : hintMode === 'teach') {
       if (playSceneLine) markLevel2VoiceStarted();
       playSceneLine?.(voiceKey, markLevel2VoiceEnded, { replayOnReturn: false });
     } else {
       playSceneLine?.(voiceKey, undefined, { replayOnReturn: false });
     }
-  }, [hintLevel, hintMode, isActive, isPaused, lit, phase, playSceneLine, stopVoice, markLevel2VoiceStarted, markLevel2VoiceEnded]);
+  }, [hintLevel, hintMode, isActive, isHoldingClue, isPaused, lit, phase, playSceneLine, stopVoice, markLevel2VoiceStarted, markLevel2VoiceEnded]);
 
   useEffect(() => {
     lastHintVoKeyRef.current = null;
@@ -572,7 +578,7 @@ export default function SamaprabhaGame({
     setBeamPos(point);
     stopHoldDrain();
     setHoldProgressValue(resumeFrom);
-    markInteraction();
+    if (!HINT_PILOT) markInteraction();
 
     const tick = (now) => {
       if (isPausedRef.current || holdingClueIndexRef.current !== litRef.current) {
@@ -582,7 +588,10 @@ export default function SamaprabhaGame({
 
       const progress = Math.min(resumeFrom + (now - holdStartedAtRef.current) / HOLD_MS, 1);
       setHoldProgressValue(progress);
-      if (progress >= HELD_CLUE_PROGRESS) setHeldClue(clueIndex);
+      if (progress >= HELD_CLUE_PROGRESS) {
+        setHeldClue(clueIndex);
+        if (HINT_PILOT) lastHintVoKeyRef.current = null; // a real hold: reminders may be spoken again
+      }
       if (progress >= LEARNED_HOLD_PROGRESS) hasLearnedHoldRef.current = true;
 
       if (progress >= 1) {
