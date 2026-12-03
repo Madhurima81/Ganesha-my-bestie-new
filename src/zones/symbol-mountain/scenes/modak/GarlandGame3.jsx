@@ -59,7 +59,7 @@ const GARLAND_SLOTS = [
 
 const LAYOUT = {
   ganesha: { l: 50, t: 29 },
-  mooshika: { l: 30, t: 50 },
+  mooshika: { l: 13, t: 72 },
   workspace: { l: 50, t: 72 },
 };
 
@@ -479,6 +479,29 @@ export default function GarlandGame3({ isActive = true, isPaused = false, isAudi
   const liveSlots = GARLAND_SLOTS;
   const placedIds = useMemo(() => new Set(placedFlowers.map((item) => item.id)), [placedFlowers]);
 
+  // Tap hand: on the next loose flower before the first tap, and again with every build hint.
+  // It hides while a flower is threading. Position is measured, as flowers sit inside the workspace.
+  const nextFlowerId = FLOWERS.find((flower) => !placedIds.has(flower.id))?.id;
+  const wantTapHand = isBuild && isActive && !isPaused && flowersArrived && !threadingFlower && !!nextFlowerId
+    && (placedFlowers.length === 0 || buildHintLevel >= 2);
+  const [tapHandPoint, setTapHandPoint] = useState(null);
+  useEffect(() => {
+    if (!wantTapHand) { setTapHandPoint(null); return undefined; }
+    // wait for the flowers to finish flying out of the basket before measuring
+    const timer = setTimeout(() => {
+      const scene = sceneRef.current;
+      const flower = scene?.querySelector(`[data-flower-id="${nextFlowerId}"]`);
+      if (!flower) return;
+      const s = scene.getBoundingClientRect();
+      const f = flower.getBoundingClientRect();
+      setTapHandPoint({
+        x: ((f.left + f.width / 2 - s.left) / s.width) * 100,
+        y: ((f.top + f.height / 2 - s.top) / s.height) * 100,
+      });
+    }, 1100);
+    return () => clearTimeout(timer);
+  }, [wantTapHand, nextFlowerId]);
+
   const buildIntroStartedRef = useRef(builtAtMount);
 
   // Resumed at the carry step: replay the carry instruction once and start the
@@ -688,7 +711,9 @@ export default function GarlandGame3({ isActive = true, isPaused = false, isAudi
           y: carryFrom.y + (carryTarget.y - carryFrom.y) * 0.52,
         };
         const carryGestureTarget = carryPartialTarget;
-        const showCarryGesture = isReady && !garlandPosition.active && carryTeachingGesture;
+        // Hint hand: with every spoken hint and after a missed drop, repeating until the garland is touched.
+        const carryHintHand = effectiveGarlandHintLevel >= 2 || garlandFailedDropsRef.current > 0;
+        const showCarryGesture = isReady && !garlandPosition.active && (carryTeachingGesture || carryHintHand);
         return (
           <GestureDemo
             type="drag"
@@ -697,10 +722,15 @@ export default function GarlandGame3({ isActive = true, isPaused = false, isAudi
             active={!isPaused && showCarryGesture}
             idleDelay={150}
             replayKey={effectiveGarlandHintLevel}
+            iterations={carryHintHand ? 99 : 2}
             zIndex={30}
           />
         );
       })()}
+
+      {tapHandPoint && wantTapHand && (
+        <GestureDemo type="tap" anchor="fingertip" from={tapHandPoint} to={tapHandPoint} active idleDelay={0} iterations={99} zIndex={30} />
+      )}
 
       {/* GANESHA */}
       <div
@@ -738,7 +768,7 @@ export default function GarlandGame3({ isActive = true, isPaused = false, isAudi
         <div ref={workspaceRef} className="g3g-workspace" style={{ left: `${LAYOUT.workspace.l}%`, top: `${LAYOUT.workspace.t}%` }}>
           {isBuild && (
             <>
-              <img src={garlandString} alt="" className={`g3g-string${placedFlowers.length > 0 ?` g3g-string--wiggle-${placedFlowers.length % 2 ? 'a' : 'b'}` : ''}`} />
+              <img src={garlandString} alt="" className="g3g-string" />
 
               {placedFlowers.map((flower, index) => (
                 <img
@@ -756,6 +786,7 @@ export default function GarlandGame3({ isActive = true, isPaused = false, isAudi
                 return (
                   <button
                     key={flower.id}
+                    data-flower-id={flower.id}
                     type="button"
                     className={`g3g-loose-flower ${isThreading ? 'is-threading' : ''} ${flowersArrived ? 'has-arrived' : ''} ${buildHintLevel === 1 ? 'g3g-build-hint-l1' : ''} ${buildHintLevel === 2 ? 'g3g-build-hint-l2' : ''} ${buildHintLevel >= 3 && flower.id === firstRemainingFlowerId ? 'g3g-build-hint-example' : ''}`}
                     style={{ left: `${x}%`, top: `${y}%`, '--flower-delay': isThreading ? '0ms' : `${index * 70}ms` }}
@@ -775,7 +806,7 @@ export default function GarlandGame3({ isActive = true, isPaused = false, isAudi
             <div className="g3g-completed-garland-stage">
               <button
                 type="button"
-                className={`g3g-completed-garland ${effectiveGarlandHintLevel === 1 ? 'g3g-hint-nudge' : ''}`}
+                className={`g3g-completed-garland ${effectiveGarlandHintLevel === 1 ? 'g3g-hint-nudge' : ''} ${garlandPosition.active ? 'g3g-completed-garland--carried' : ''}`}
                 data-gmb-drag=""
                 onPointerDown={startGarlandDrag}
                 onPointerMove={moveGarland}

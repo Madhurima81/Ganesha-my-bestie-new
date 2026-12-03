@@ -80,11 +80,13 @@ const MARSH_STOPS = [
 ];
 const MARSH_HIT_RX = 11;
 const MARSH_HIT_RY = 9;
+const FLOWER_FLIGHT_MS = 900;
+// Fractions of the bush box. Wider than the bush so a swipe can start and end outside it.
 const BUSH_SWIPE_ZONE = {
-  left: 0.18,
-  top: 0.16,
-  width: 0.68,
-  height: 0.78,
+  left: -0.6,
+  top: -0.05,
+  width: 2.2,
+  height: 1.15,
 };
 const BRANCH_PULL_POLYGON = [
   { x: 0.045, y: 0.53 },
@@ -569,11 +571,30 @@ export default function FlowerJourneyGame2({
     }
   }, [phase]);
 
+  // Teaching hand brought back for the bush and branch: after any miss, and with every spoken hint
+  // (level 2+). It repeats until the child touches the item (QA 2026-12-03: one showing was not enough
+  // for children who don't yet know the words "swipe" / "pull").
+  const [handAfterMiss, setHandAfterMiss] = useState(false);
+  const [handTouching, setHandTouching] = useState(false);
+  // Always listening, so a very quick tap can't lift before the listener exists.
+  useEffect(() => {
+    const release = () => setHandTouching(false);
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+    return () => {
+      window.removeEventListener('pointerup', release);
+      window.removeEventListener('pointercancel', release);
+    };
+  }, []);
+  useEffect(() => { setHandAfterMiss(false); setHandTouching(false); }, [phase]);
+  const hintHand = !handTouching && (handAfterMiss || effectiveHintLevel >= 2);
+
   // First mistake: normal feedback only. Later misses promote visual help.
   const registerFailedAttempt = useCallback(() => {
     if (!WORKING_PHASES.includes(phase)) return;
     const next = (failureCountsRef.current[phase] || 0) + 1;
     failureCountsRef.current[phase] = next;
+    setHandAfterMiss(true);
     if (next === 2) setForcedHintLevel((level) => Math.max(level, 2));
     if (next >= 3) setForcedHintLevel(3);
   }, [phase]);
@@ -743,6 +764,8 @@ export default function FlowerJourneyGame2({
   const [marshIntroDone, setMarshIntroDone] = useState(false);
   const [marshTeachingReady, setMarshTeachingReady] = useState(false);
   const [marshExiting, setMarshExiting] = useState(false);
+  // Each safe stone is a fresh mini-round: a hand brought back by a miss goes away after a good jump.
+  useEffect(() => { setHandAfterMiss(false); }, [marshStep]);
   const [marshExitPos, setMarshExitPos] = useState(null);
   const marshMooshikaRef = useRef(null);
   const layoutRef = useRef(null);
@@ -872,28 +895,32 @@ export default function FlowerJourneyGame2({
     return () => { cancelled = true; clearTimeout(introTimer); };
   }, [phase, isActive, wait, speakAsync, armIdleHints, pTimeout, cancelTimer]);
 
-  const flyFlowerToBasket = useCallback(({ src, startX, startY, delay = 0 }) => {
+  const flyFlowerToBasket = useCallback(({ el, src, delay = 0 }) => {
     const basket = basketTargetRef.current;
     if (!basket) return;
     const rect = basket.getBoundingClientRect();
     const endX = rect.left + rect.width / 2;
     const endY = rect.top + rect.height / 2;
+    const from = el.getBoundingClientRect();
+    const startX = from.left + from.width / 2;
+    const startY = from.top + from.height / 2;
+    const size = from.width;
+    // The flyer replaces the picked flower: hide the original at take-off.
+    pTimeout(() => { el.style.visibility = 'hidden'; }, delay);
     const midX = (startX + endX) / 2;
     const midY = (startY + endY) / 2 - 55;
     const id = `${Date.now()}-${Math.random()}`;
-    setFlyingFlowers((prev) => [...prev, { id, src, startX, startY, endX, endY, midX, midY, delay }]);
+    setFlyingFlowers((prev) => [...prev, { id, src, size, startX, startY, endX, endY, midX, midY, delay }]);
     pTimeout(() => {
       setFlyingFlowers((prev) => prev.filter((f) => f.id !== id));
-    }, 900 + delay);
+    }, FLOWER_FLIGHT_MS + delay);
   }, [pTimeout]);
 
   const collectChallengeFlowers = useCallback(({ firstEl, secondEl, newFlowerCount }) => {
     if (!firstEl || !secondEl) { setFlowerCount(newFlowerCount); return; }
-    const r1 = firstEl.getBoundingClientRect();
-    const r2 = secondEl.getBoundingClientRect();
-    flyFlowerToBasket({ src: flowerPink, startX: r1.left + r1.width / 2, startY: r1.top + r1.height / 2, delay: 0 });
-    flyFlowerToBasket({ src: flowerCream, startX: r2.left + r2.width / 2, startY: r2.top + r2.height / 2, delay: 120 });
-    pTimeout(() => setFlowerCount(newFlowerCount), 760);
+    flyFlowerToBasket({ el: firstEl, src: flowerPink, delay: 0 });
+    flyFlowerToBasket({ el: secondEl, src: flowerCream, delay: 120 });
+    pTimeout(() => setFlowerCount(newFlowerCount), FLOWER_FLIGHT_MS + 120);
   }, [flyFlowerToBasket, pTimeout]);
 
   const bushFlowerOneRef = useRef(null);
@@ -916,8 +943,11 @@ export default function FlowerJourneyGame2({
       return;
     }
     e.preventDefault();
+    // Keep receiving the release even when the swipe ends outside the zone.
+    e.currentTarget.setPointerCapture?.(e.pointerId);
     silenceIntroVO();
     setBushTeachingReady(false);
+    setHandTouching(true);
     bushSwipeStartRef.current = { x: e.clientX, y: e.clientY };
   }, [phase, isPaused, pointInsideBushSwipeZone, silenceIntroVO]);
 
@@ -938,7 +968,10 @@ export default function FlowerJourneyGame2({
     const meaningfulSwipe = totalDistance >= 15;
     // Only a LEFT-TO-RIGHT swipe opens the bush (QA 2026-12-02): the hand hint shows left -> right,
     // so a right-to-left swipe must not work. A long leftward swipe springs back (wrongWay).
-    const successfulSwipe = horizontalEnough && dx >= 55;
+    // The wider zone must not let a swipe entirely beside the bush open it.
+    const box = e.currentTarget.getBoundingClientRect();
+    const crossesBush = start.x <= box.left + box.width * 0.75 && e.clientX >= box.left + box.width * 0.25;
+    const successfulSwipe = horizontalEnough && dx >= 55 && crossesBush;
     const wrongWay = horizontalEnough && dx <= -55;
 
     // Tiny tap / accidental movement: do nothing, don't reset the clock.
@@ -1086,6 +1119,7 @@ export default function FlowerJourneyGame2({
     e.preventDefault();
     silenceIntroVO();
     setBranchTeachingReady(false);
+    setHandTouching(true);
     e.currentTarget.setPointerCapture?.(e.pointerId);
     branchMeaningfulPullRef.current = false;
     branchWrongDirectionRef.current = false;
@@ -1259,9 +1293,8 @@ export default function FlowerJourneyGame2({
 
   const flyOneFlowerToBasket = useCallback((el, src, newFlowerCount) => {
     if (!el) { setFlowerCount(newFlowerCount); return; }
-    const r = el.getBoundingClientRect();
-    flyFlowerToBasket({ src, startX: r.left + r.width / 2, startY: r.top + r.height / 2, delay: 0 });
-    pTimeout(() => setFlowerCount(newFlowerCount), 600);
+    flyFlowerToBasket({ el, src });
+    pTimeout(() => setFlowerCount(newFlowerCount), FLOWER_FLIGHT_MS);
   }, [flyFlowerToBasket, pTimeout]);
 
   const handleMarshPointerEnd = useCallback((e) => {
@@ -1484,6 +1517,18 @@ export default function FlowerJourneyGame2({
                 title="swipe zone: bush"
               />
             )}
+            {isBushPhase && !bushOpenState && (
+              <span
+                className="fjg2-bush-swipepad"
+                style={{
+                  left: `${BUSH_SWIPE_ZONE.left * 100}%`,
+                  top: `${BUSH_SWIPE_ZONE.top * 100}%`,
+                  width: `${BUSH_SWIPE_ZONE.width * 100}%`,
+                  height: `${BUSH_SWIPE_ZONE.height * 100}%`,
+                }}
+                aria-hidden="true"
+              />
+            )}
             <PoseImage src={bushOpenState ? bushOpen : bushClosed} alt="" />
           </button>
 
@@ -1643,17 +1688,10 @@ export default function FlowerJourneyGame2({
             const target = marshStopsLive[marshStep] || from;
             const isTeaching = marshStep === 0 && (teachingGesture || marshTeachingReady) && effectiveHintLevel < 2;
 
-            // L2 shows direction but stops short; L3 / teaching reaches the
-            // actual next safe spot.
-            let to = target;
-            if (!isTeaching && effectiveHintLevel === 2) {
-              to = {
-                x: from.x + (target.x - from.x) * 0.55,
-                y: from.y + (target.y - from.y) * 0.55,
-              };
-            }
-
-            const showDemo = !isPaused && !marshDrag.active && isTeaching;
+            // Teaching and hints both drag all the way to the next safe stone.
+            const to = target;
+            const hasNextStone = marshStep < marshStopsLive.length && !marshExiting;
+            const showDemo = !isPaused && !marshDrag.active && hasNextStone && (isTeaching || hintHand);
 
             return (
               <GestureDemo
@@ -1662,8 +1700,8 @@ export default function FlowerJourneyGame2({
                 to={{ x: to.x, y: to.y }}
                 active={showDemo}
                 idleDelay={0}
-                replayKey={effectiveHintLevel}
-                iterations={2}
+                replayKey={`${marshStep}:${effectiveHintLevel}`}
+                iterations={hintHand ? 99 : 2}
                 zIndex={30}
               />
             );
@@ -1703,10 +1741,10 @@ export default function FlowerJourneyGame2({
         type="drag"
         from={{ x: LAYOUT.bush.l - 6, y: LAYOUT.bush.t }}
         to={{ x: LAYOUT.bush.l + 6, y: LAYOUT.bush.t }}
-        active={!isPaused && isBushPhase && !bushOpenState && bushTeachingReady}
+        active={!isPaused && isBushPhase && !bushOpenState && (bushTeachingReady || hintHand)}
         idleDelay={0}
         replayKey={effectiveHintLevel}
-        iterations={2}
+        iterations={hintHand ? 99 : 2}
         zIndex={30}
       />
       {/* pull-down and hold are two separate animations with no compound
@@ -1725,13 +1763,14 @@ export default function FlowerJourneyGame2({
         type="pull-down-hold"
         from={{ x: 78.9, y: 57.2 }}
         to={{ x: 78.9, y: 72.2 }}
-        active={!isPaused && isBranchPhase && !branchComplete && branchTeachingReady}
+        active={!isPaused && isBranchPhase && !branchComplete && (branchTeachingReady || hintHand)}
         idleDelay={0}
         replayKey={effectiveHintLevel}
         // A hold-type gesture already shows the full press → ring → release
         // cycle in one pass (~3s) — playing it twice looks like two separate
-        // presses instead of one sustained hold, so keep this at 1.
-        iterations={1}
+        // presses instead of one sustained hold, so keep the teaching showing at 1.
+        // As a hint it repeats until the child touches the branch.
+        iterations={hintHand ? 99 : 1}
         zIndex={30}
       />
 
@@ -1947,6 +1986,8 @@ export default function FlowerJourneyGame2({
               '--end-x': `${f.endX}px`,
               '--end-y': `${f.endY}px`,
               '--delay': `${f.delay}ms`,
+              '--duration': `${FLOWER_FLIGHT_MS}ms`,
+              width: `${f.size}px`,
             }}
           />
         ))}
