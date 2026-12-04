@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-04] - Light orbs in Samaprabha
+**Touched:** SamaprabhaGame.jsx, SyllableBubble.css
+**Changed:** each syllable rises as a pale blue-white orb from the revealed shadow; the word floats above the fawn.
+**Open:** iPad check.
+
 ## [2026-12-04] - Golden orbs in Suryakoti
 **Touched:** SuryakotiGame.jsx, SyllableBubble.css
 **Changed:** each syllable rises as a gold orb above the rubbed spot; the word floats from the sun.

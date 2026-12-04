@@ -51,6 +51,13 @@
   box-shadow: 0 0 18px 6px rgba(255, 210, 90, 0.55);
 }
 
+/* Samaprabha: an orb of cool, even light for the dusk scene. */
+.gmb-syllable-bubble.is-glow {
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.96) 0 46%, rgba(222, 240, 255, 0.9) 74%, rgba(170, 212, 255, 0.72) 100%);
+  border-color: rgba(235, 247, 255, 0.95);
+  box-shadow: 0 0 18px 6px rgba(180, 220, 255, 0.55);
+}
+
 @keyframes gmbBubbleFade {
   0%, 100% { opacity: 0; }
   10%, 85% { opacity: 1; }

@@ -8,6 +8,7 @@ import { HINT_PILOT, PILOT_FIRST_MS, PILOT_GAP_MS } from '../../../../../lib/uti
 import useWarmSanskritAudio from '../../../../../lib/hooks/useWarmSanskritAudio';
 import usePausableTimers from '../../../../../lib/hooks/usePausableTimers';
 import './SamaprabhaGame.css';
+import '../../../shared/SyllableBubble.css';
 
 import bgImg from '../assets/images/Samaprabha/samaprabha-bg.webp';
 import fawnWorriedImg from '../assets/images-opt/Samaprabha/fawn-worried-blink.webp'; // worried fawn, blinks (2.5 s rest)
@@ -294,6 +295,8 @@ export default function SamaprabhaGame({
   // Set once the child has meaningfully held a shadow (clue 1) — from then on, never show the hand.
   const hasLearnedHoldRef = useRef(seedClues > 0);
   const [revealPulse, setRevealPulse] = useState(null);
+  // The syllable or word being spoken, shown as an orb of soft light.
+  const [orb, setOrb] = useState(null);
   const [clueVoComplete, setClueVoComplete] = useState(true);
   const stageRef = useRef(null);
   const syllableSeqRef = useRef({ queue: [], busy: false });
@@ -741,6 +744,7 @@ export default function SamaprabhaGame({
     setAnimalState('worried');
     setBeamPos(START_BEAM);
     setRevealPulse(null);
+    setOrb(null);
     pointerIdRef.current = null;
     firstInteractionSentRef.current = false;
     hasLearnedHoldRef.current = false;
@@ -842,12 +846,16 @@ export default function SamaprabhaGame({
       playSceneLine('scene11_sama_done', finish, { stripLeadingText: 'Samaprabha' });
     };
 
-    if (playWord) playWord('samaprabha', afterWord);
+    if (playWord) {
+      const fawn = activeLayout.fawnStart; // floats up from the happy fawn
+      setOrb({ text: 'Samaprabha', id: 'word', x: fawn.l + 4, y: fawn.t - 12 });
+      playWord('samaprabha', afterWord);
+    }
     else afterWord();
 
     // Pausable, so the sidebar can't let it complete the game behind the panel.
     voFallbackRef.current = pausableAfter(10000, finish);
-  }, [cancelPausable, pausableAfter, playSceneLine, playWord]);
+  }, [activeLayout.fawnStart, cancelPausable, pausableAfter, playSceneLine, playWord]);
 
   useEffect(() => {
     if (!isActiveRef.current || phase !== 'done' || doneAnnouncedRef.current) return;
@@ -1113,12 +1121,26 @@ export default function SamaprabhaGame({
               };
               stopVoice?.(); // clears only English/TTS; nothing Sanskrit is playing here
               watchdog = pausableAfter(3500, finish);
+              // Rises from the shadow just revealed, clear of the syllable row.
+              const clue = CLUES[next.index];
+              setOrb({ text: next.syllable, id: next.index, x: clue.cx, y: Math.max(30, clue.cy - 10) });
               if (playSyllable) playSyllable(next.syllable, finish);
               else finish();
             };
             pump();
           }}
         />
+
+        {orb && (
+          <div
+            key={`orb-${orb.id}`}
+            className={`gmb-syllable-bubble is-glow${orb.id === 'word' ? ' is-word' : ''}`}
+            style={{ left: `${orb.x}%`, top: `${orb.y}%` }}
+            aria-hidden="true"
+          >
+            {orb.text}
+          </div>
+        )}
 
         <Animal
           animalState={effAnimalState}
