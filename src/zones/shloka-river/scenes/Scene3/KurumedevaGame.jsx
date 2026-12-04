@@ -8,6 +8,7 @@ import usePausableTimers from '../../../../lib/hooks/usePausableTimers';
 import { getLineCue } from '../../../../lib/config/content/voiceCues';
 import GestureDemo from '../../../../lib/components/feedback/GestureDemo';
 import './KurumedevaGame.css';
+import '../../shared/SyllableBubble.css';
 
 import bgImg from './assets/images/nirvighnam/bg.webp';
 
@@ -377,6 +378,8 @@ export default function KurumedevaGame({
   const [beaverPos, setBeaverPos] = useState(BEAVER_PATH[0]);
   const [litCount, setLitCount] = useState(resumeAtCrossing ? SYLLABLES.length : (seedRounds > 0 ? SYLLABLES_LIT_AFTER_STEP[seedRounds - 1] : 0));
   const [tappedId, setTappedId] = useState(null);
+  // The syllable or word being spoken, shown as a water bubble.
+  const [bubble, setBubble] = useState(null);
   // Finished rounds: a helper who has helped watches from the bank; one not yet asked stays idle.
   const [friendImgStates, setFriendImgStates] = useState(() => FRIENDS.map((_, i) => {
     if (resumeAtCrossing) return 'watching';
@@ -657,6 +660,7 @@ export default function KurumedevaGame({
       setBeaverPos(BEAVER_PATH[0]);
       setLitCount(0);
       setTappedId(null);
+      setBubble(null);
       setFriendImgStates(FRIENDS.map(() => 'idle'));
       setFriendPositions(FRIENDS.map((friend) => ({ l: friend.l, t: friend.t })));
       setHelpTokenPos(HELP_TOKEN_HOME);
@@ -1060,7 +1064,10 @@ export default function KurumedevaGame({
         }, { stripLeadingText: 'Kurumedeva' });
       };
       const startWord = () => {
-        if (playWord) playWord('kurumedeva', afterWord);
+        if (playWord) {
+          setBubble({ text: 'Kurumedeva', id: 'word', x: PLANK_SLOTS[1].l, y: PLANK_SLOTS[1].t - 24 });
+          playWord('kurumedeva', afterWord);
+        }
         else afterWord();
       };
       // The last syllable "deva" starts the moment the final plank lands; the full word (which stops
@@ -1458,10 +1465,24 @@ export default function KurumedevaGame({
               } else release();
             };
             safeAfter(3500, finish); // watchdog if the clip never reports its end
+            // Kuru, me, deva rise from left to right along the bridge being built.
+            const slot = PLANK_SLOTS[index];
+            setBubble({ text: syllable, id: index, x: slot.l, y: slot.t - 12 });
             if (playSyllable) playSyllable(syllable, finish);
             else finish();
           }}
         />
+
+        {bubble && (
+          <div
+            key={`bubble-${bubble.id}`}
+            className={`gmb-syllable-bubble${bubble.id === 'word' ? ' is-word' : ''}`}
+            style={{ left: `${bubble.x}%`, top: `${bubble.y}%` }}
+            aria-hidden="true"
+          >
+            {bubble.text}
+          </div>
+        )}
 
         {/* Production copy removed — VO + gesture + visual cue (help-bubble
             wiggle, glow) carry the hint ladder. Kept as a debug-only readout,

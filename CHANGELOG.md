@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-04] - Water bubbles in Kurumedeva
+**Touched:** KurumedevaGame.jsx
+**Changed:** Kuru, me, deva rise left to right along the bridge; the word floats above its middle.
+**Open:** iPad check.
+
 ## [2026-12-04] - Water bubbles in Nirvighnam
 **Touched:** NirvighnamGame.jsx
 **Changed:** each syllable rises from the cleared obstacle's spot; the word floats over the nest.
