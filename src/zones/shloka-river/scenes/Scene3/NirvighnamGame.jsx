@@ -9,6 +9,7 @@ import { getLineCue } from '../../../../lib/config/content/voiceCues';
 import { logSceneEvent } from '../../../../lib/utils/sceneEventLog';
 import GestureDemo from '../../../../lib/components/feedback/GestureDemo';
 import './NirvighnamGame.css';
+import '../../shared/SyllableBubble.css';
 
 import sharedSceneBg from './assets/images-opt/saurakoti-bg-opt.webp';
 import turtleSadImg from './assets/images-opt/nirvighnam/turtle-sad-blink.webp'; // sad turtle, blinks (2.5 s rest)
@@ -209,6 +210,8 @@ export default function NirvighnamGame({
   const [phase, setPhase] = useState('play');
   const [cleared, setCleared] = useState(() => OBSTACLE_ORDER.slice(0, seedCount));
   const [litCount, setLitCount] = useState(seedCount);
+  // The syllable or word being spoken, shown as a water bubble.
+  const [bubble, setBubble] = useState(null);
   const [turtlePos, setTurtlePos] = useState(() => loadDebugLayout().turtleStart);
   const [isSwimming, setIsSwimming] = useState(false);
   const [dragging, setDragging] = useState(null);
@@ -475,6 +478,7 @@ export default function NirvighnamGame({
       setPhase('play');
       setCleared([]);
       setLitCount(0);
+      setBubble(null);
       setTurtlePos(activeLayout.turtleStart);
       setIsSwimming(false);
       setDragging(null);
@@ -854,7 +858,11 @@ export default function NirvighnamGame({
       }, { stripLeadingText: 'Nirvighnam' });
     };
 
-    if (playWord) playWord('nirvighnam', afterWord);
+    if (playWord) {
+      // Floats up over the nest the turtle is heading to.
+      setBubble({ text: 'Nirvighnam', id: 'word', x: activeLayout.nest.l + 4, y: activeLayout.nest.t - 10 });
+      playWord('nirvighnam', afterWord);
+    }
     else afterWord();
 
     // Pausable, so the sidebar can't let it complete the game behind the panel.
@@ -864,7 +872,7 @@ export default function NirvighnamGame({
         completeAfterSuccess();
       }
     });
-  }, [cancelPausable, completeAfterSuccess, pausableAfter, playSceneLine, playWord]);
+  }, [activeLayout.nest, cancelPausable, completeAfterSuccess, pausableAfter, playSceneLine, playWord]);
 
   useEffect(() => {
     if (!isActiveRef.current || phase !== 'swim' || doneAnnouncedRef.current) return;
@@ -1109,6 +1117,14 @@ export default function NirvighnamGame({
               };
               rawStopVoice?.(); // clears only English/TTS; nothing Sanskrit is playing here
               watchdog = pausableAfter(3500, finishSyllable);
+              // Rises from the spot in the river this obstacle just left.
+              const spot = obstacles[index];
+              setBubble({
+                text: next.syllable,
+                id: index,
+                x: Math.min(92, Math.max(8, spot.l)),
+                y: Math.max(30, spot.t - 10),
+              });
               if (playSyllable) playSyllable(next.syllable, finishSyllable);
               else finishSyllable();
             };
@@ -1145,6 +1161,17 @@ export default function NirvighnamGame({
             pump();
           }}
         />
+
+        {bubble && (
+          <div
+            key={`bubble-${bubble.id}`}
+            className={`gmb-syllable-bubble${bubble.id === 'word' ? ' is-word' : ''}`}
+            style={{ left: `${bubble.x}%`, top: `${bubble.y}%` }}
+            aria-hidden="true"
+          >
+            {bubble.text}
+          </div>
+        )}
 
         <div
           className="nirv-layer nirv-nest"

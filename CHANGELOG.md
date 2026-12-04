@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-04] - Water bubbles in Nirvighnam
+**Touched:** NirvighnamGame.jsx
+**Changed:** each syllable rises from the cleared obstacle's spot; the word floats over the nest.
+**Open:** iPad check.
+
 ## [2026-12-04] - Light orbs in Samaprabha
 **Touched:** SamaprabhaGame.jsx, SyllableBubble.css
 **Changed:** each syllable rises as a pale blue-white orb from the revealed shadow; the word floats above the fawn.
