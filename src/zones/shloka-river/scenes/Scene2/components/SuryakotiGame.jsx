@@ -7,6 +7,7 @@ import useWarmSanskritAudio from '../../../../../lib/hooks/useWarmSanskritAudio'
 import GestureDemo from '../../../../../lib/components/feedback/GestureDemo';
 import usePausableTimers from '../../../../../lib/hooks/usePausableTimers';
 import './SuryakotiGame.css';
+import '../../../shared/SyllableBubble.css';
 
 import sharedSceneBg from '../assets/images-opt/saurakoti-bg-opt.webp';
 import sunImg from '../assets/images/Suryakoti/sun-zip-opt.webp';
@@ -85,6 +86,9 @@ export default function SuryakotiGame({
   const [spotHasProgress, setSpotHasProgress] = useState(false);
   const [remainingCueVersion, setRemainingCueVersion] = useState(0);
   const canvasRef = useRef(null);
+  // The syllable or word being spoken, shown as a golden orb of light.
+  const [orb, setOrb] = useState(null);
+  const lastRubRef = useRef({ x: 50, y: 50 }); // % of the canvas: where the finger last rubbed
   // Bounded in-order syllable sequence (same principle as Vakratunda/Mahakaya): each syllable
   // starts from the previous one's onEnded, so fast rubbing can't cut one off; the one-time
   // "keep rubbing" English line is held until the sequence is idle.
@@ -342,6 +346,7 @@ export default function SuryakotiGame({
       setBunnyHopping(false);
       setPhase('play');
       setLitCount(0);
+      setOrb(null);
     } else {
       // Recover how far the player had gotten from the restored cleared cells.
       let lit = 0;
@@ -396,6 +401,7 @@ export default function SuryakotiGame({
     if (!ctx) return;
 
     const radius = cv.width * SCRATCH_R;
+    lastRubRef.current = { x: (x / cv.width) * 100, y: (y / cv.height) * 100 };
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, Math.PI * 2);
     ctx.fill();
@@ -544,7 +550,10 @@ export default function SuryakotiGame({
       }, { stripLeadingText: 'Suryakoti' });
     };
 
-    if (playWord) playWord('suryakoti', afterWord);
+    if (playWord) {
+      setOrb({ text: 'Suryakoti', id: 'word', x: 65, y: 34 }); // floats out from the sun
+      playWord('suryakoti', afterWord);
+    }
     else afterWord();
 
     // iOS Safari can silently drop utterance onend/onerror — don't hang.
@@ -728,12 +737,31 @@ export default function SuryakotiGame({
               };
               stopVoice?.(); // clears only English/TTS; nothing Sanskrit is playing here
               watchdog = pausableAfter(3500, finish);
+              // Above the finger so it isn't hidden, and clear of the syllable row and the screen edges.
+              const rub = lastRubRef.current;
+              setOrb({
+                text: next.syllable,
+                id: next.index,
+                x: Math.min(92, Math.max(8, rub.x)),
+                y: Math.min(88, Math.max(30, rub.y - 14)),
+              });
               if (playSyllable) playSyllable(next.syllable, finish);
               else finish();
             };
             pump();
           }}
         />
+
+        {orb && (
+          <div
+            key={`orb-${orb.id}`}
+            className={`gmb-syllable-bubble is-sun${orb.id === 'word' ? ' is-word' : ''}`}
+            style={{ left: `${orb.x}%`, top: `${orb.y}%` }}
+            aria-hidden="true"
+          >
+            {orb.text}
+          </div>
+        )}
 
         <div className="surya-reveal-layer">
           <svg className="surya-reveal-svg" viewBox="0 0 100 100" preserveAspectRatio="none">

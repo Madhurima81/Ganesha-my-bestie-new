@@ -1,9 +1,19 @@
 # CHANGELOG.md
 
+## [2026-12-04] - Golden orbs in Suryakoti
+**Touched:** SuryakotiGame.jsx, SyllableBubble.css
+**Changed:** each syllable rises as a gold orb above the rubbed spot; the word floats from the sun.
+**Open:** iPad check.
+
+## [2026-12-03] - Bubbles appear with the voice
+**Touched:** SyllableBubble.css
+**Changed:** pop-in took ~0.4-0.5s on clips under a second; now visible in ~0.1s and leaves sooner.
+**Open:** iPad check.
+
 ## [2026-12-03] - Softer purple bubbles; the words Vakratunda and Mahakaya float too (MahakayaRescueGame.jsx)
 **Touched:** SyllableBubble.css, VakratundaRescueGame.jsx
 **Changed:** bubbles are smaller, lighter and lavender with title-purple text; a word bubble rises over the frog family.
-**Open:** iPad check; not committed.
+**Open:** iPad check.
 
 ## [2026-12-03] - Hint pilot: Nirvighnam and Kurumedeva
 **Touched:** NirvighnamGame.jsx/.css, KurumedevaGame.jsx/.css, NirvighnamChantSimplified.jsx, river-nirvighnam-28.mp3, vo-manifest.json, script.csv, voClipMap.generated.js, docs/HINT_PILOT_PLAN.md
@@ -13,7 +23,7 @@
 ## [2026-12-03] - Vakratunda syllable water bubbles (also Mahakaya: bubbles rise from each log; style in shared/SyllableBubble.css)
 **Touched:** VakratundaRescueGame.jsx/.css
 **Changed:** each spoken syllable rises from its lily pad as a water bubble and fades, timed to the audio.
-**Open:** iPad check; not committed.
+**Open:** iPad check.
 
 ## [2026-12-03] - Hint pilot: Suryakoti and Samaprabha
 **Touched:** SuryakotiGame.jsx, SamaprabhaGame.jsx/.css, SuryakotiBankSimplified.jsx, docs/HINT_PILOT_PLAN.md
@@ -23,7 +33,7 @@
 ## [2026-12-03] - Branch drop on the bank, still pond rock, ripples only on the river
 **Touched:** scene3LayoutConfig.js, PondSceneSimplifiedV4.jsx, MahakayaRescueGame.css; NirvighnamGame.css filter-off block confirmed working on iPad
 **Changed:** branch target moved from the water to the right bank (saved debug-layout key bumped to v4 in NirvighnamGame.jsx so old values cannot override it); removed the throbbing hold effect from the pond rock; Mahakaya and Vakratunda water ripples masked to the river.
-**Open:** iPad check; not committed.
+**Open:** iPad check.
 
 ## [2026-12-03] - TEST 2: Nirvighnam obstacles without CSS filters
 **Touched:** NirvighnamGame.css
@@ -43,7 +53,7 @@
 ## [2026-12-03] - Scene no longer flashes before the opening screen
 **Touched:** OpeningModal.jsx/.css (shared)
 **Changed:** removed the overlay's 0.4s fade-in and preload the zone backgrounds (Madhurima, iPad: Modak, Pond, Shloka River).
-**Open:** iPad check; not committed. If a flash remains, check scenes that set their first phase after the first paint.
+**Open:** iPad check. If a flash remains, check scenes that set their first phase after the first paint.
 
 ## [2026-12-03] - Map Ganesha keeps pointing
 **Touched:** src/pages/CleanMapZone.jsx

@@ -21,16 +21,17 @@
   pointer-events: none;
   user-select: none;
   translate: -50% -50%;
-  animation: gmbBubbleRise 2s ease-out forwards;
+  animation: gmbBubbleRise 1.4s ease-out forwards;
 }
 
+/* Fully visible within ~0.1s: the clips are under a second, so a slow pop-in reads as late. */
 @keyframes gmbBubbleRise {
-  0% { opacity: 0; transform: translateY(0) scale(0.2); }
-  18% { opacity: 1; transform: translate(0, -55%) scale(1.05, 0.96); }
-  32% { transform: translate(5%, -70%) scale(0.95, 1.05); }
-  55% { transform: translate(-5%, -85%) scale(1.03, 0.98); }
-  82% { opacity: 1; transform: translate(3%, -100%) scale(1); }
-  100% { opacity: 0; transform: translate(0, -115%) scale(1.1); }
+  0% { opacity: 0; transform: translateY(0) scale(0.6); }
+  7% { opacity: 1; transform: translate(0, -40%) scale(1.06, 0.95); }
+  25% { transform: translate(5%, -60%) scale(0.96, 1.04); }
+  50% { transform: translate(-5%, -75%) scale(1.02, 0.99); }
+  70% { opacity: 1; transform: translate(3%, -88%) scale(1); }
+  100% { opacity: 0; transform: translate(0, -110%) scale(1.08); }
 }
 
 /* The whole word: same bubble, stretched to fit, a little longer on screen. */
@@ -40,7 +41,14 @@
   padding: 0.25em 0.8em;
   border-radius: 999px;
   white-space: nowrap;
-  animation-duration: 2.8s;
+  animation-duration: 2s;
+}
+
+/* Suryakoti: an orb of sunlight instead of water. */
+.gmb-syllable-bubble.is-sun {
+  background: radial-gradient(circle at 50% 50%, rgba(255, 253, 240, 0.95) 0 46%, rgba(255, 232, 160, 0.88) 74%, rgba(255, 205, 90, 0.7) 100%);
+  border-color: rgba(255, 244, 200, 0.9);
+  box-shadow: 0 0 18px 6px rgba(255, 210, 90, 0.55);
 }
 
 @keyframes gmbBubbleFade {
