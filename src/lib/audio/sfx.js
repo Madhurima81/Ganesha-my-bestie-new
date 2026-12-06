@@ -47,6 +47,8 @@ export const ROLES = {
   animalElephant: { src: '/audio/sound-elephant.webm', vol: 0.7, priority: 0, fallback: () => {} },
   animalMonkey:   { src: '/audio/sound-monkey.webm',   vol: 0.7, priority: 0, fallback: () => {} },
   animalPeacock:  { src: '/audio/sound-peacock.webm',  vol: 0.7, priority: 0, fallback: () => {} },
+  // Press-and-hold swell (singing bowl, CC0). Started and stopped with sfx.hold(), never sfx.play().
+  holdCalm:    { src: `${SFX_DIR}sfx-hold-bowl.mp3`,      vol: 0.5,  priority: 0, fallback: () => {} },
   frogHop:     { src: `${ROLE2_DIR}sfx-frog-hop.mp3`,     vol: 0.35, priority: 0, fallback: synthTap },
   // The file runs 3.0s; the cue is capped to 1.1s with a natural 0.45s fade so the full word never plays under it.
   frogReunion: { src: `${ROLE2_DIR}sfx-frog-reunion.mp3`, vol: 0.40, priority: 1, fallback: synthChime, maxMs: 1100, fadeMs: 450 },
@@ -134,6 +136,38 @@ function play(name, volumeOverride) {
   if (def.priority > 0) _last = { priority: def.priority, at: now, howl: id !== null ? howl : null, id };
 }
 
+// A sound that lasts while the child keeps holding. Starts after delayMs (so a tap makes no sound),
+// swells from quiet to the role's level, and returns stop(), which fades it out. Also stops if the app
+// is hidden. Nothing is queued: if the file is not loaded yet, this hold is simply silent.
+const HOLD_FADE_OUT_MS = 150;
+function hold(name, { delayMs = 300, swellMs = 1200 } = {}) {
+  const role = resolve(name);
+  if (!role || !isSfxOn() || _sanskritEl) return () => {};
+  const def = ROLES[role];
+  const howl = getHowl(role);
+  let id = null;
+  let stopped = false;
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    clearTimeout(timer);
+    document.removeEventListener('visibilitychange', onHidden);
+    if (id === null) return;
+    try { howl.fade(howl.volume(id), 0, HOLD_FADE_OUT_MS, id); } catch { /* already gone */ }
+    setTimeout(() => { try { howl.stop(id); } catch { /* already gone */ } }, HOLD_FADE_OUT_MS + 40);
+  };
+  const onHidden = () => { if (document.hidden) stop(); };
+  const timer = setTimeout(() => {
+    if (_ready[role] !== true || _sanskritEl) return;
+    const vol = level(def);
+    id = howl.play();
+    howl.volume(vol * 0.3, id);
+    howl.fade(vol * 0.3, vol, swellMs, id);
+  }, delayMs);
+  document.addEventListener('visibilitychange', onHidden);
+  return stop;
+}
+
 // Register a syllable/word <audio>. Listens to the element's own events, so every way it can end
 // (finished, paused by stopVoice, errored, source cleared) releases the guard.
 function guardAudio(audio) {
@@ -150,6 +184,7 @@ function guardAudio(audio) {
 
 export const sfx = {
   play,
+  hold,
   guardAudio,
   preload: (roles = Object.keys(ROLES)) => roles.forEach((r) => { const k = resolve(r); if (k) getHowl(k); }),
   setVoiceActive: (on) => { _voiceActive = !!on; },

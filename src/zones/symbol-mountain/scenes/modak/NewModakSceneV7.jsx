@@ -39,6 +39,7 @@ import { Analytics } from '../../../../lib/services/analytics';
 import useVoiceGuidance from '../../../../lib/hooks/useVoiceGuidance';
 import usePauseAwareTimeout from '../../../../lib/hooks/usePauseAwareTimeout';
 import useSidebarPause from '../../../../lib/hooks/useSidebarPause';
+import { sfx } from '../../../../lib/audio/sfx';
 import { getLineCue } from '../../../../lib/config/content/voiceCues';
 import useResumeCountdown from '../../../../lib/hooks/useResumeCountdown';
 import ResumeCountdown from '../../../../lib/components/feedback/ResumeCountdown';
@@ -743,6 +744,7 @@ const NewModakSceneMVPContent = ({
   const mushikaDartTimerRef = useRef(null);
   const mushikaHoldStartRef = useRef(null);
   const mushikaHoldRafRef = useRef(null);
+  const mushikaHoldSoundRef = useRef(null); // stop() of the hold swell
   const mushikaDartIndexRef = useRef(0);
   const calmRevealFiredRef = useRef(false);
   // Tracks whether the current hold has actually become meaningful
@@ -768,7 +770,11 @@ const NewModakSceneMVPContent = ({
       cancelAnimationFrame(mushikaHoldRafRef.current);
       mushikaHoldRafRef.current = null;
     }
+    // Every way a hold ends (lift, slide off, settle, unmount) passes through here.
+    mushikaHoldSoundRef.current?.();
+    mushikaHoldSoundRef.current = null;
   }, []);
+  useEffect(() => { sfx.preload(['holdCalm']); }, []);
 
   const scheduleNextMushikaDart = useCallback(() => {
     if (
@@ -882,6 +888,7 @@ const NewModakSceneMVPContent = ({
     setIntroGesture(false);
     mushikaMeaningfulHoldRef.current = false;
     mushikaHoldStartRef.current = performance.now();
+    mushikaHoldSoundRef.current = sfx.hold('holdCalm');
     sceneActions.updateState({ mooshikaVisible: true, mushikaHolding: true, holdProgress: 0 });
     mushikaHoldRafRef.current = requestAnimationFrame(tickMushikaHold);
   };
