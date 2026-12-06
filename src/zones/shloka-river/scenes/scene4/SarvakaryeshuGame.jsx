@@ -6,6 +6,7 @@ import useWarmSanskritAudio from '../../../../lib/hooks/useWarmSanskritAudio';
 import usePausableTimers from '../../../../lib/hooks/usePausableTimers';
 import { logSceneEvent } from '../../../../lib/utils/sceneEventLog';
 import './SarvakaryeshuGame.css';
+import '../../shared/SyllableBubble.css';
 
 import bgImg from './assets/images/sarvakaryeshu-bg.webp';
 
@@ -264,6 +265,8 @@ export default function SarvakaryeshuGame({
   const [flyingPower, setFlyingPower] = useState(null);
   const [imageHit, setImageHit] = useState(false);
   const [activeSyllableHit, setActiveSyllableHit] = useState(null);
+  // The syllable or word being spoken, shown as a water bubble over the picture.
+  const [bubble, setBubble] = useState(null);
 
   const timersRef = useRef([]);
   // Freezes with the sidebar and resumes with the remaining time (see hook).
@@ -361,6 +364,7 @@ export default function SarvakaryeshuGame({
       setShowAfter(false);
       setCanPick(false);
       setLitCount(0);
+      setBubble(null);
       setPhase('play');
       setGuidanceMessage('');
       setGuidedPowerId(null);
@@ -484,6 +488,7 @@ export default function SarvakaryeshuGame({
     // Pausable, so the sidebar can't let it complete the game behind the panel.
     const voFallback = pausableAfter(9000, finish);
     safeAfter(500, () => {
+      setBubble({ text: 'Sarvakaryeshu', id: 'word' });
       playWord?.('sarvakaryeshu', () => {
         // On a Continue the line can be dropped (it "ends" at once without being heard): if it reports
         // done in well under a second, say it once more before handing off.
@@ -578,6 +583,7 @@ export default function SarvakaryeshuGame({
       stopSceneVoice?.();
       lastSyllableDoneRef.current = false;
       logSceneEvent('sarvakaryeshu', 'syllable:started', { key: AUDIO[syllableIndex - 1] });
+      setBubble({ text: AUDIO[syllableIndex - 1], id: syllableIndex });
       playSyllable?.(AUDIO[syllableIndex - 1], () => {
         lastSyllableDoneRef.current = true;
         logSceneEvent('sarvakaryeshu', 'syllable:finished', { key: AUDIO[syllableIndex - 1] });
@@ -666,6 +672,17 @@ export default function SarvakaryeshuGame({
         <div className="sarva-boat" aria-hidden="true">
           <img src={boatImg} alt="" draggable={false} />
         </div>
+
+{bubble && (
+          <div
+            key={`bubble-${bubble.id}`}
+            className={`gmb-syllable-bubble${bubble.id === 'word' ? ' is-word' : ''}`}
+            style={{ left: '50%', top: '34%', zIndex: 60 }}
+            aria-hidden="true"
+          >
+            {bubble.text}
+          </div>
+        )}
 
         <div className="sarva-syllable-wrap" ref={syllableWrapRef}>
           <SyllableHighlight

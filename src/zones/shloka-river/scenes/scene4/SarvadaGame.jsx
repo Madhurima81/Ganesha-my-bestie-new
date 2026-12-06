@@ -5,6 +5,7 @@ import useRepeatedHintCycle from '../../../../lib/hooks/useRepeatedHintCycle';
 import useWarmSanskritAudio from '../../../../lib/hooks/useWarmSanskritAudio';
 import { logSceneEvent } from '../../../../lib/utils/sceneEventLog';
 import './SarvadaGame.css';
+import '../../shared/SyllableBubble.css';
 
 import morningBg from './assets/images/sarvada/morning.webp';
 import afternoonBg from './assets/images/sarvada/afternoon.webp';
@@ -186,6 +187,8 @@ export default function SarvadaGame({
   );
   const [showMemory, setShowMemory] = useState(false);
   const [litCount, setLitCount] = useState(seedTimes);
+  // The syllable or word being spoken, shown as a water bubble over the picture.
+  const [bubble, setBubble] = useState(null);
   const [gamePhase, setGamePhase] = useState('intro');
   const [flash, setFlash] = useState(false);
   const [findMode, setFindMode] = useState(false);
@@ -365,6 +368,7 @@ export default function SarvadaGame({
       setPhaseIndex(0);
       setShowMemory(false);
       setLitCount(0);
+      setBubble(null);
       setGamePhase('intro');
       setFlash(false);
       setFindMode(false);
@@ -510,6 +514,7 @@ export default function SarvadaGame({
         // line itself), then hand off. Fallback timer covers muted
         // audio / missing callbacks.
         const playFinalWord = () => {
+          setBubble({ text: 'Sarvada', id: 'word' });
           playWord?.('sarvada', () => {
             playSceneLine?.('scene14_success', finish);
           });
@@ -703,6 +708,17 @@ export default function SarvadaGame({
         imageStyle={{ height: '100%', objectFit: 'cover' }}
       />
 
+{bubble && (
+        <div
+          key={`bubble-${bubble.id}`}
+          className={`gmb-syllable-bubble${bubble.id === 'word' ? ' is-word' : ''}`}
+          style={{ left: '50%', top: '34%', zIndex: 60 }}
+          aria-hidden="true"
+        >
+          {bubble.text}
+        </div>
+      )}
+
       <div className="sarvada-syl-wrap">
         <SyllableHighlight
           syllables={SYLLABLES}
@@ -712,6 +728,7 @@ export default function SarvadaGame({
             stopSceneVoice?.();
             lastSyllableDoneRef.current = false;
             logSceneEvent('sarvada', 'syllable:started', { key: syllable });
+            setBubble({ text: syllable, id: syllable });
             playSyllable?.(syllable, () => {
               lastSyllableDoneRef.current = true;
               logSceneEvent('sarvada', 'syllable:finished', { key: syllable });

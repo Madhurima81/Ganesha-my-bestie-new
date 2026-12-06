@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## [2026-12-04] - Water bubbles in Sarvakaryeshu and Sarvada
+**Touched:** SarvakaryeshuGame.jsx, SarvadaGame.jsx
+**Changed:** each syllable and the full word rise as a bubble over the picture.
+**Open:** iPad check.
+
+## [2026-12-04] - Trial: press-and-hold sound on Calm Mooshika
+**Touched:** sfx.js, sfxNames.js, NewModakSceneV7.jsx, sfxHold.test.js, sfx-hold-bowl.mp3
+**Changed:** New `sfx.hold()` (starts after 0.3 s, swells, fades on lift); singing bowl plays while Mooshika is held. Trial, Modak beat 1 only.
+**Open:** Judge by ear on the iPad before using it anywhere else.
+
 ## [2026-12-04] - Water bubbles in Kurumedeva
 **Touched:** KurumedevaGame.jsx
 **Changed:** Kuru, me, deva rise left to right along the bridge; the word floats above its middle.
