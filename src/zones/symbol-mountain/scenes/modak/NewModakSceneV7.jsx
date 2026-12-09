@@ -499,7 +499,6 @@ const NewModakSceneMVPContent = ({
   const { countdownValue } = useResumeCountdown(RESUME_DELAY_MS / 1000);
 
   const playUiTap = playTap;
-  const playDiscovery = useCallback(() => playSfx('discovery'), [playSfx]);
   const playRevealBloom = useCallback(() => playSfx('revealBloom'), [playSfx]);
   const playCelebrationSfx = useCallback(() => playSfx('celebration'), [playSfx]);
 
@@ -801,7 +800,6 @@ const NewModakSceneMVPContent = ({
     mushikaHoldStartRef.current = null;
     stopVoice();
     if (idleHintsEnabled) stopIdleTimer();
-    playDiscovery();
     triggerMiniGesture('thumbsup', 'anchored', 1500, MINI_GESTURE_ANCHORS.calm);
     setShowSparkle('mooshika-calm');
     // The calming GIF plays once Mooshika has finished walking to his settled spot.
@@ -850,7 +848,7 @@ const NewModakSceneMVPContent = ({
       safeSetTimeout(showMooshikaReveal, Math.max(CALM_REVEAL_GAP_MS, gifDoneIn));
     });
     safeSetTimeout(showMooshikaReveal, CALM_REVEAL_FALLBACK_MS);
-  }, [clearMushikaDartTimer, clearMushikaHoldLoop, expectReveal, idleHintsEnabled, playDiscovery, playRevealBloom, playVoice, safeSetTimeout, sceneActions, showRevealOnce, stopIdleTimer, stopVoice, triggerMiniGesture]);
+  }, [clearMushikaDartTimer, clearMushikaHoldLoop, expectReveal, idleHintsEnabled, playRevealBloom, playVoice, safeSetTimeout, sceneActions, showRevealOnce, stopIdleTimer, stopVoice, triggerMiniGesture]);
 
   const tickMushikaHold = useCallback(() => {
     if (!mushikaHoldStartRef.current) return;

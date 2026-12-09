@@ -39,7 +39,7 @@ Interactions and timings were read from `NewModakSceneV7.jsx`, `FlowerJourneyGam
 ### M2. Mooshika settles
 1. **Child:** completes the hold; thumbs-up and sparkle.
 2. **Feel:** a gentle "yes". One soft exhale of light.
-3. **Type:** **already in the app** (`discovery`, then `revealBloom` as he walks). Keep; review only whether two in a row is too much.
+3. **Type:** **already in the app** (`revealBloom` when the reveal card appears). DECIDED 2026-12-09: the `discovery` sparkle is removed, bloom only.
 4. **Length / intensity:** as now / moment.
 5. **Start / stop:** on completion. The hum resolves into it.
 6. **Repeat:** once.
@@ -221,9 +221,9 @@ The wobble after the second jump stays voice and picture only.
 
 ## Decisions needed
 1. DECIDED (Madhurima, 2026-12-03): the same flower bell every time, not rising.
-2. C3: may the voice start 0.6 s after the bell? (small timing change)
-3. M2 already plays two sounds back to back. Keep both?
-4. Is it right that Moment sounds are allowed under speech at lower volume?
+2. PRINCIPLE (Madhurima, 2026-12-09): sounds belong to the moment of the ACTION (flower landing in the basket, garland dropped), not to voice lines. Where a voice line plays, no sound is added for it. Anything that would land on top of a voice line is skipped or moved to the action moment.
+3. ONE SOUND PER ACTION (Madhurima, 2026-12-09). A hold is one action and its result is the next; a recording layered into one finished sound counts as one. Never two sounds stacked on the same moment.
+4. C3 and M2 to be re-checked against that principle (voice timing is not changed to fit a sound).
 
 ## Build order after approval
 1. Shared engine: new sound roles, a start/stop hold sound, and the speech signal from Flower Journey and Garland.
