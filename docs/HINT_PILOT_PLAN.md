@@ -94,3 +94,9 @@ Same switch and timing; the clock starts when the intro ends. Each situation say
 
 ## Added: Shloka River, Nirvighnam and Kurumedeva
 Same switch and timing; the clock waits for the intro, question or plank instruction to end. Rock: "Press and hold the rock to move it." (river-nirvighnam-28). Ask Elephant and Ask Monkey: the same line twice, no helper named or glowed (a wrong drop still glows). First plank: "toward the bridge", then "onto the glowing place"; planks 2-3: "toward the bridge" twice.
+
+## Added: Shloka River, Sarvakaryeshu and Sarvada
+- Sarvakaryeshu: wait = reminder 1 the short question, reminder 2 the "Think of" clue, then quiet. Waiting never shows the answer. 2+ wrong picks keep today's help (clue, then "Remember?" and the glow).
+- Sarvada: reminder 1 = clue + broad glow, reminder 2 = clue + exact ring (the only help for a stuck child).
+- New recordings: river-sarvakaryeshu-11/12/14/15/17/18/20/21. Questions cut from the card intros: -10, -16, -47.
+

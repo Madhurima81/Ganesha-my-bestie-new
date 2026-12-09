@@ -2,6 +2,7 @@ import PoseImage, { usePreloadPoses } from '../../../../lib/components/animation
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import SyllableHighlight from '../../shared/SyllableHighlight';
 import useRepeatedHintCycle from '../../../../lib/hooks/useRepeatedHintCycle';
+import { HINT_PILOT, PILOT_FIRST_MS, PILOT_GAP_MS } from '../../../../lib/utils/hintPilot';
 import useWarmSanskritAudio from '../../../../lib/hooks/useWarmSanskritAudio';
 import usePausableTimers from '../../../../lib/hooks/usePausableTimers';
 import { logSceneEvent } from '../../../../lib/utils/sceneEventLog';
@@ -301,12 +302,16 @@ export default function SarvakaryeshuGame({
   const { hintLevel, markInteraction, markWrongAttempt, markLevel2VoiceStarted, markLevel2VoiceEnded } = useRepeatedHintCycle({
     enabled: isActive && !isPaused && phase === 'play' && canPick,
     stageKey: isActive ? `card-${cardIndex}` : null,
-    initialDelay: 10000,
-    pulseCountBeforeEscalation: 1,
+    initialDelay: HINT_PILOT ? PILOT_FIRST_MS : 10000,
+    pulseCountBeforeEscalation: HINT_PILOT ? 0 : 1,
     pulseInterval: 1800,
-    level2Delay: 18000,
-    level3Delay: 26000,
+    level2Delay: HINT_PILOT ? PILOT_FIRST_MS : 18000,
+    level3Delay: HINT_PILOT ? PILOT_FIRST_MS + PILOT_GAP_MS : 26000,
   });
+  // Hint pilot: picks that were wrong on this card. 2+ wrong picks keep today's help (clue, then "Remember?" + glow);
+  // waiting alone speaks two reminders (the question, then the clue) and NEVER reveals the answer.
+  const wrongPicksRef = useRef(0);
+  useEffect(() => { wrongPicksRef.current = 0; }, [cardIndex]);
 
   // L1 is visual-only (all options make one neutral lift — see sarva-options
   // below). Only L2 (a meaning clue) and L3 (the final clue, which reveals
@@ -318,7 +323,9 @@ export default function SarvakaryeshuGame({
     }
 
     const situation = cards[cardIndex];
-    const hintVoiceKey = `scene13_hint_${situation.id}_${hintLevel}`;
+    const fromWrongPicks = !HINT_PILOT || wrongPicksRef.current >= 2;
+    const keyLevel = fromWrongPicks ? hintLevel : hintLevel - 1;
+    const hintVoiceKey = `scene13_hint_${situation.id}_${keyLevel}`;
     if (lastHintVoiceKeyRef.current === hintVoiceKey) return;
 
     lastHintVoiceKeyRef.current = hintVoiceKey;
@@ -328,7 +335,9 @@ export default function SarvakaryeshuGame({
         hintVoiceKey,
         // L3 is the final rescue — reveal the correct symbol the instant
         // the clue finishes, not after a further guessed delay.
-        hintLevel === 3 ? () => setGuidedPowerId(situation.correct) : markLevel2VoiceEnded,
+        hintLevel === 3
+          ? (fromWrongPicks ? () => setGuidedPowerId(situation.correct) : undefined)
+          : markLevel2VoiceEnded,
         {
           replayOnReturn: false,
           minDelayAfterVoiceMs: 5000,
@@ -532,6 +541,7 @@ export default function SarvakaryeshuGame({
     if (!correct) {
       setIsCorrect(null);
       setGuidanceMessage('Try another symbol.');
+      wrongPicksRef.current += 1;
       // A wrong symbol is a genuine attempt: it never clears a visible hint (so it cannot keep
       // postponing the clues), and a 2nd wrong pick earns L2 help early.
       markWrongAttempt();

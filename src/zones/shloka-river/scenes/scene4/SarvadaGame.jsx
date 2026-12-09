@@ -2,6 +2,7 @@ import PoseImage, { preparePose, usePreloadPoses } from '../../../../lib/compone
 import { useState, useEffect, useRef, useCallback } from 'react';
 import SyllableHighlight from '../../shared/SyllableHighlight';
 import useRepeatedHintCycle from '../../../../lib/hooks/useRepeatedHintCycle';
+import { HINT_PILOT, PILOT_FIRST_MS, PILOT_GAP_MS } from '../../../../lib/utils/hintPilot';
 import useWarmSanskritAudio from '../../../../lib/hooks/useWarmSanskritAudio';
 import { logSceneEvent } from '../../../../lib/utils/sceneEventLog';
 import './SarvadaGame.css';
@@ -237,26 +238,32 @@ export default function SarvadaGame({
   //   L1 (~12s) = one meaning clue (VO) + the broad search-area glow
   //   L2 (~25s) = broad glow off, exact ring on (no VO) and it stays until found
   // The hook may reach L3 at 40s; L2 and L3 render identically.
-  const { hintLevel, markInteraction } = useRepeatedHintCycle({
+  const { hintLevel: cycleLevel, markInteraction, markLevel2VoiceStarted, markLevel2VoiceEnded } = useRepeatedHintCycle({
     enabled: isActive && !isPaused && findMode && findVoComplete && !symbolFound && !afterVoPlaying && !showDebugPanel,
     stageKey: isActive && findMode ? `find-${phaseIndex}` : null,
-    initialDelay: 12000,
-    pulseCountBeforeEscalation: 1,
+    initialDelay: HINT_PILOT ? PILOT_FIRST_MS : 12000,
+    pulseCountBeforeEscalation: HINT_PILOT ? 0 : 1,
     pulseInterval: 1400,
-    level2Delay: 25000,
-    level3Delay: 40000,
+    level2Delay: HINT_PILOT ? PILOT_FIRST_MS : 25000,
+    level3Delay: HINT_PILOT ? PILOT_FIRST_MS + PILOT_GAP_MS : 40000,
   });
+  // Hint pilot: reminder 1 (cycle level 2) = clue + broad glow, reminder 2 (level 3) = clue again + exact ring,
+  // so they behave like the old L1 / L2. Nothing happens before reminder 1.
+  const hintLevel = HINT_PILOT ? Math.max(0, cycleLevel - 1) : cycleLevel;
 
   // The clue is spoken once, at L1 only.
   useEffect(() => {
-    if (!isActive || !findMode || symbolFound || hintLevel !== 1) return undefined;
+    if (!isActive || !findMode || symbolFound || !(hintLevel === 1 || (HINT_PILOT && hintLevel === 2))) return undefined;
 
+    // Pilot: the same clue is spoken at both reminders, so the once-key carries the level.
     const hintVoiceKey = PHASES_CONFIG[phaseIndex].hintVoKey;
-    if (lastHintVoiceKeyRef.current === hintVoiceKey) return undefined;
+    const onceKey = `${hintVoiceKey}:${hintLevel}`;
+    if (lastHintVoiceKeyRef.current === onceKey) return undefined;
 
-    lastHintVoiceKeyRef.current = hintVoiceKey;
+    lastHintVoiceKeyRef.current = onceKey;
     const timerId = window.setTimeout(() => {
-      playSceneLine?.(hintVoiceKey, undefined, { replayOnReturn: false });
+      if (HINT_PILOT) markLevel2VoiceStarted();
+      playSceneLine?.(hintVoiceKey, HINT_PILOT ? markLevel2VoiceEnded : undefined, { replayOnReturn: false });
     }, 120);
     return () => window.clearTimeout(timerId);
   }, [findMode, symbolFound, hintLevel, isActive, phaseIndex, playSceneLine, afterVoPlaying]);

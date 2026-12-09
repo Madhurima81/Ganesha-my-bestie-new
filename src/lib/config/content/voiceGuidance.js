@@ -293,7 +293,7 @@ export const VOICE_SCRIPTS = {
         text: "Remember? Mooshika helps us start small."
       },
       scene13_hint_trunk_1: {
-        text: "Which symbol helps us be strong and gentle?"
+        text: "Which symbol can help?"
       },
       scene13_hint_trunk_2: {
         text: "Think of a symbol that can be strong and gentle."
@@ -311,7 +311,7 @@ export const VOICE_SCRIPTS = {
         text: "Remember? The Eyes help us focus on what matters."
       },
       scene13_hint_tusk_1: {
-        text: "Which symbol reminds us broken things can still help?"
+        text: "Which symbol can help?"
       },
       scene13_hint_tusk_2: {
         text: "Think of a symbol that shows something broken can still be useful."

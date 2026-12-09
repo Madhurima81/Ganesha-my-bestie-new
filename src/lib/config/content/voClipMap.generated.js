@@ -130,6 +130,7 @@ export const VO_CLIP_BY_TEXT = {
  "gently move them aside.": "mountain-pond-34",
  "drag to the next safe spot.": "mountain-modak-49",
  "press and hold the rock to move it.": "river-nirvighnam-28",
+ "which symbol can help?": "river-sarvakaryeshu-47",
  "the lotus needs water to bloom. let's help the water reach it.": "mountain-pond-01",
  "the rock is blocking the stream. press and hold to move it.": "mountain-pond-02",
  "keep holding.": "river-bank-10",
