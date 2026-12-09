@@ -17,6 +17,7 @@ import usePausableTimers from '../../../../lib/hooks/usePausableTimers';
 import { getLineCue } from '../../../../lib/config/content/voiceCues';
 import { attachSpeechCue, startCueTimer } from '../../../../lib/utils/speechCue';
 import { getVoClipUrl, playVoClip } from '../../../../lib/audio/voClip';
+import { sfx } from '../../../../lib/audio/sfx';
 import './FlowerJourneyGame2.css';
 
 import forestBackground from './assets/images/modak-fj-bg.webp';
@@ -758,6 +759,7 @@ export default function FlowerJourneyGame2({
   const [branchHolding, setBranchHolding] = useState(false);
   const branchDragRef = useRef({ active: false, startY: 0 });
   const branchHoldTimerRef = useRef(null);
+  const branchHoldSoundRef = useRef(null); // stop() of the hold swell (same sound as calming Mooshika)
   // Same per-error-type tiering as Bush — wrong direction (pulling up) vs.
   // correct direction but released too early are tracked separately.
   const branchWrongDirCountRef = useRef(0);
@@ -1097,8 +1099,12 @@ export default function FlowerJourneyGame2({
 
   const clearBranchHold = useCallback(() => {
     if (branchHoldTimerRef.current) { clearTimeout(branchHoldTimerRef.current); branchHoldTimerRef.current = null; }
+    // Every way the hold ends (finish, lift, slip below the bar) passes through here.
+    branchHoldSoundRef.current?.();
+    branchHoldSoundRef.current = null;
     setBranchHolding(false);
   }, []);
+  useEffect(() => { sfx.preload(['holdCalm']); return () => { branchHoldSoundRef.current?.(); branchHoldSoundRef.current = null; }; }, []);
 
   const finishBranchChallenge = useCallback(() => {
     if (branchCompletedRef.current) return;
@@ -1164,6 +1170,7 @@ export default function FlowerJourneyGame2({
       if (progress < 0.55) clearBranchHold();
     } else if (progress >= 0.72) {
       branchHoldTimerRef.current = setTimeout(finishBranchChallenge, 900);
+      branchHoldSoundRef.current = sfx.hold('holdCalm', { delayMs: 0, swellMs: 700 });
       setBranchHolding(true);
     }
   }, [finishBranchChallenge, clearBranchHold, resetIdleBaseline]);
