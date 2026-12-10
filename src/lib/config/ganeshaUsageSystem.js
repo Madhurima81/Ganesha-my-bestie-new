@@ -10,6 +10,7 @@ export const GANESHA_POSE_ASSETS = {
   // Blinking GIFs (2.5 s rest on eyes-open between blinks): closing modal + loading, opening modal, end of the intro story.
   sitModakBlink: '/images/ganesha-poses/sit-modak-blink-anim.webp',
   standPointBlink: '/images/ganesha-poses/stand-point-blink-anim.webp',
+  standPointRightBlink: '/images/ganesha-poses/stand-point-right-blink-anim.webp', // opening screens: points at the card
   standNamasteBlink: '/images/ganesha-poses/stand-namaste-blink-anim.webp'
 };
 

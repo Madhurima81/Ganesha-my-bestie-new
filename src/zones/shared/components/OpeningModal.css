@@ -866,3 +866,8 @@
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
   .game-modal-overlay .game-modal-card:not(:has(.game-modal-icons)) .game-modal-subtitle::after { display: none; } /* phones: no spare height */
 }
+
+/* The opening picture already points right (at the card), so it must not be mirrored. */
+.game-modal-character img.game-modal-ganesha[src*="point-right-blink"] {
+  transform: none !important;
+}

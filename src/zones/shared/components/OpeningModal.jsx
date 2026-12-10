@@ -379,7 +379,7 @@ const OpeningModal = ({
   if (!hasContent || !visible) return null;
 
   // Same standing Ganesha in every zone's opening modal.
-  const openingGaneshaAsset = GANESHA_POSE_ASSETS.standPointBlink;
+  const openingGaneshaAsset = GANESHA_POSE_ASSETS.standPointRightBlink;
 
   return (
     <ModalShell
