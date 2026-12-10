@@ -90,6 +90,7 @@ const BUSH_SWIPE_ZONE = {
   width: 2.2,
   height: 1.15,
 };
+const BUSH_LINE_AFTER_RUSTLE_MS = 900; // the rustle is capped at 1.0 s and fading by then
 const BRANCH_PULL_POLYGON = [
   { x: 0.045, y: 0.53 },
   { x: 0.18, y: 0.52 },
@@ -923,6 +924,7 @@ export default function FlowerJourneyGame2({
     setFlyingFlowers((prev) => [...prev, { id, src, size, startX, startY, endX, endY, midX, midY, delay }]);
     pTimeout(() => {
       setFlyingFlowers((prev) => prev.filter((f) => f.id !== id));
+      sfx.play('flowerDrop'); // the flower has landed in the basket
     }, FLOWER_FLIGHT_MS + delay);
   }, [pTimeout]);
 
@@ -1022,9 +1024,11 @@ export default function FlowerJourneyGame2({
     // First correct swipe succeeds.
     setEmotion(null);
     setBushOpenState(true);
+    sfx.play('bushRustle');
     onFlowersUpdateRef.current?.(2); // saved the moment the bush is solved, not when the flowers land
     setEmotion('pleased');
-    speakAsync(VO.bushSuccess).then((ok) => { if (ok !== false) onSuccessDoneRef.current?.(2); });
+    // The rustle is heard first, then the line (the sound never sits under Ganesha's voice).
+    safeTimeout(() => speakAsync(VO.bushSuccess).then((ok) => { if (ok !== false) onSuccessDoneRef.current?.(2); }), BUSH_LINE_AFTER_RUSTLE_MS);
     safeTimeout(() => {
       setEmotion(null);
       setEmotionTraces((prev) => ({ ...prev, bush: 'pleased' }));
@@ -1104,7 +1108,7 @@ export default function FlowerJourneyGame2({
     branchHoldSoundRef.current = null;
     setBranchHolding(false);
   }, []);
-  useEffect(() => { sfx.preload(['holdCalm']); return () => { branchHoldSoundRef.current?.(); branchHoldSoundRef.current = null; }; }, []);
+  useEffect(() => { sfx.preload(['holdCalm', 'bushRustle', 'flowerDrop']); return () => { branchHoldSoundRef.current?.(); branchHoldSoundRef.current = null; }; }, []);
 
   const finishBranchChallenge = useCallback(() => {
     if (branchCompletedRef.current) return;

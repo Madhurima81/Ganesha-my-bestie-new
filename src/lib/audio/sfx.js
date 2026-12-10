@@ -49,6 +49,10 @@ export const ROLES = {
   animalPeacock:  { src: '/audio/sound-peacock.webm',  vol: 0.7, priority: 0, fallback: () => {} },
   // Press-and-hold swell (singing bowl, CC0). Started and stopped with sfx.hold(), never sfx.play().
   holdCalm:    { src: `${SFX_DIR}sfx-hold-bowl.mp3`,      vol: 0.5,  priority: 0, fallback: () => {} },
+  // Modak bush swipe: a hand through leaves (1.4 s file, capped to 1.0 s with a soft fade). Interaction sound, never a reward.
+  bushRustle:  { src: `${SFX_DIR}sfx-bush-rustle.mp3`,     vol: 0.5,  priority: 0, fallback: () => {}, maxMs: 1000, fadeMs: 250 },
+  // A flower landing in the basket: only the first prominent part of the recording (0.32 s). Same sound for every flower.
+  flowerDrop:  { src: `${SFX_DIR}sfx-flower-drop.mp3`,     vol: 0.5,  priority: 0, fallback: () => {} },
   frogHop:     { src: `${ROLE2_DIR}sfx-frog-hop.mp3`,     vol: 0.35, priority: 0, fallback: synthTap },
   // The file runs 3.0s; the cue is capped to 1.1s with a natural 0.45s fade so the full word never plays under it.
   frogReunion: { src: `${ROLE2_DIR}sfx-frog-reunion.mp3`, vol: 0.40, priority: 1, fallback: synthChime, maxMs: 1100, fadeMs: 450 },
@@ -63,7 +67,7 @@ const VO_DUCK_FACTOR = 0.7;
 
 // Sanskrit safety net: while a syllable/word is being spoken, small effects must not land on top of it.
 // They are DROPPED, never held or replayed afterwards (a late "place" or error cue would be confusing).
-const DROP_DURING_SANSKRIT = new Set(['tap', 'select', 'idleHint', 'softWrong', 'place', 'animalCow', 'animalElephant', 'animalMonkey', 'animalPeacock']);
+const DROP_DURING_SANSKRIT = new Set(['bushRustle', 'flowerDrop', 'tap', 'select', 'idleHint', 'softWrong', 'place', 'animalCow', 'animalElephant', 'animalMonkey', 'animalPeacock']);
 // Reward effects are skipped during Sanskrit so pronunciation stays clear.
 const REWARD_DURING_SANSKRIT = new Set(['correct', 'discovery', 'bloom', 'powerUnlock', 'emotionalGlow', 'celebration', 'zoneComplete', 'frogReunion']);
 let _sanskritEl = null;       // the <audio> currently speaking a syllable/word
