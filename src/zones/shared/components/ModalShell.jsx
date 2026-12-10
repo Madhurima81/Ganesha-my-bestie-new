@@ -56,6 +56,7 @@ const ModalShell = ({
   subtitle,
   icons,                 // ReactNode(s) for the .game-modal-icons row
   iconsLabel = null,     // optional small heading above the icon row (closing modal: "You earned")
+  showIcons = true,      // opening modal turns this off: symbols are discovered in play, not previewed
   contentClassName = '',
   cardClassName = '',
   fitTitle = false,      // closing modal: keep the title on one line
@@ -63,6 +64,7 @@ const ModalShell = ({
 }) => {
   const titleRef = useRef(null);
   useFitTitleOnOneLine(titleRef, fitTitle, title);
+  const hasIcons = React.Children.toArray(icons).length > 0;
   const content = (
     <div className={`game-modal-content ${contentClassName}`.trim()} data-gmb-lively="" style={withOverlay ? undefined : style}>
       <div className="game-modal-character">
@@ -82,8 +84,8 @@ const ModalShell = ({
         <span className="game-modal-lotus-top" aria-hidden="true" />
         <h1 className="game-modal-title" ref={titleRef}>{title}</h1>
         <p className="game-modal-subtitle">{subtitle}</p>
-        {iconsLabel && <p className="game-modal-icons-label">{iconsLabel}</p>}
-        <div className="game-modal-icons">{icons}</div>
+        {showIcons && iconsLabel && <p className="game-modal-icons-label">{iconsLabel}</p>}
+        {showIcons && hasIcons && <div className="game-modal-icons">{icons}</div>}
         {children}
       </div>
     </div>

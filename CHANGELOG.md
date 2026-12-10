@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-10] - Opening screens without symbol icons
+**Touched:** ModalShell.jsx, OpeningModal.jsx, OpeningModal.css
+**Changed:** all opening screens hide the icons and the Suryakoti word buttons; wavy line; bigger title, line, button and Ganesha on tablet. Closing screens unchanged.
+**Open:** iPad check.
+
 ## [2026-12-09] - Hint pilot: Shloka River scene 4 (Sarvakaryeshu, Sarvada)
 **Touched:** SarvakaryeshuGame.jsx, SarvadaGame.jsx, voiceGuidance.js, SarvakaryeshuChantSimplified.jsx, script.csv, voClipMap.generated.js, vo-manifest.json, river-sarvakaryeshu-10/11/12/14/15/16/17/18/20/21/47.mp3
 **Changed:** Waiting speaks two reminders (10s, then 8s after the first ends): the short question (cut from the card intros), then the "Think of" clue, then quiet. Waiting never reveals the answer. 2+ wrong picks keep the old help (clue, then "Remember?" and the glow). Sarvada: reminder 1 = clue + broad glow, reminder 2 = clue + exact ring. Trunk/Tusk `_1` text is now "Which symbol can help?" (clip 47, cut from -06).

@@ -825,3 +825,44 @@
   .open-preview-word, .open-preview-word__ear { animation: none; }
 }
 .open-preview-word:disabled { opacity: 1; color: var(--modal-text-primary, #2E7D32); }
+
+/* Opening card without icons (2026-12-10, owner's mock): the words, button and Ganesha take the space.
+   The closing card always has its trophy row, so none of this reaches it. Tablet / desktop only. */
+@media (min-width: 768px) and (min-height: 501px) {
+  .game-modal-overlay .game-modal-card:not(:has(.game-modal-icons)) .game-modal-title {
+    font-size: clamp(36px, 3.55vw, 48px) !important;
+  }
+  .game-modal-overlay .game-modal-card:not(:has(.game-modal-icons)) .game-modal-subtitle {
+    font-size: clamp(23px, 2.35vw, 30px) !important;
+    margin-bottom: 36px !important;
+  }
+  .game-modal-overlay .game-modal-card:not(:has(.game-modal-icons)) button {
+    font-size: clamp(28px, 2.8vw, 36px) !important;
+    min-height: 76px; /* 76 so it stays >= 60 after the short-iPad card zoom */
+    min-width: 280px;
+  }
+  .game-modal-overlay .game-modal-card:not(:has(.game-modal-icons)) .game-modal-lotus-top {
+    opacity: 0.85;
+  }
+  .game-modal-overlay .game-modal-content:not(:has(.game-modal-icons)) .game-modal-character img.game-modal-ganesha {
+    max-width: 240px;
+    max-height: 62vh;
+  }
+}
+
+/* The wavy dotted line under the opening line (the icon row used to carry it). */
+.game-modal-overlay .game-modal-card:not(:has(.game-modal-icons)) .game-modal-subtitle::after {
+  content: '';
+  display: block;
+  width: min(340px, 36vw);
+  height: 18px;
+  margin: 14px auto 0;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 18' preserveAspectRatio='none'><path d='M0 9 Q10 1 20 9 T40 9 T60 9 T80 9' fill='none' stroke='%23E5B25B' stroke-opacity='0.75' stroke-width='2.4' stroke-linecap='round' stroke-dasharray='1.2 8'/></svg>") center / 80px 18px repeat-x;
+  pointer-events: none;
+}
+@media (min-width: 768px) and (min-height: 501px) {
+  .game-modal-overlay .game-modal-card:not(:has(.game-modal-icons)) .game-modal-subtitle { margin-bottom: 24px !important; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .game-modal-overlay .game-modal-card:not(:has(.game-modal-icons)) .game-modal-subtitle::after { display: none; } /* phones: no spare height */
+}

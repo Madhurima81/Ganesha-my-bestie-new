@@ -387,6 +387,7 @@ const OpeningModal = ({
       character={{ src: openingGaneshaAsset, alt: 'Ganesha' }}
       title={content.title}
       subtitle={content.description}
+      showIcons={false}
       icons={content.icons?.map((iconKey, index) => {
         const iconValue = PUBLIC_ICON_MAP[iconKey] || iconKey;
         const label = content.iconLabels?.[index] || iconKey;
