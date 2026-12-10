@@ -17,6 +17,7 @@ import usePausableTimers from '../../../../lib/hooks/usePausableTimers';
 import { getLineCue } from '../../../../lib/config/content/voiceCues';
 import { attachSpeechCue, startCueTimer } from '../../../../lib/utils/speechCue';
 import { getVoClipUrl, playVoClip } from '../../../../lib/audio/voClip';
+import { sfx } from '../../../../lib/audio/sfx';
 import './GarlandGame3.css';
 
 import flowerPink from './assets/images/fj-flower-coral.webp';
@@ -580,6 +581,8 @@ export default function GarlandGame3({ isActive = true, isPaused = false, isAudi
     return () => cancelTimer(t);
   }, [isBuild, flowersArrived, isActive, after, cancelTimer]);
 
+  useEffect(() => { sfx.preload(['flowerDrop', 'templeBell']); }, []);
+
   const threadFlower = (flower) => {
     if (!isBuild || !isActive || isPaused || !flowersArrived
       || threadingLock.current || placedIds.has(flower.id) || placedFlowers.length >= FLOWERS.length) return;
@@ -594,6 +597,7 @@ export default function GarlandGame3({ isActive = true, isPaused = false, isAudi
   useEffect(() => {
     if (!threadingFlower || !isBuild || !isActive) return;
     const timer = after(650, () => {
+      sfx.play('flowerDrop'); // the flower joins the garland: same soft chime as the basket
       setPlacedFlowers((current) => [...current, threadingFlower]);
       setThreadingFlower(null);
       threadingLock.current = false;
@@ -700,7 +704,8 @@ export default function GarlandGame3({ isActive = true, isPaused = false, isAudi
     garlandFailedDropsRef.current = 0;
     setGarlandPosition((prev) => ({ ...prev, active: false }));
     setPhase(PHASES.OFFERED);
-    speak(VO.offered);
+    sfx.play('templeBell');
+    after(1000, () => speak(VO.offered)); // the bell strikes first, then the line
     // Matches the original pre-rework "modak above Mooshika" beat: a short
     // pause after the offering lands, then the golden Modak glows above
     // Mooshika for a moment before the real symbol reveal card takes over.

@@ -82,7 +82,8 @@ const MARSH_STOPS = [
 ];
 const MARSH_HIT_RX = 11;
 const MARSH_HIT_RY = 9;
-const FLOWER_FLIGHT_MS = 900;
+const FLOWER_FLIGHT_MS = 1500;  // long enough to watch each flower spin into the basket
+const FLOWER_GAP_MS = 450;      // so two flowers land (and chime) one after the other
 // Fractions of the bush box. Wider than the bush so a swipe can start and end outside it.
 const BUSH_SWIPE_ZONE = {
   left: -0.6,
@@ -90,7 +91,13 @@ const BUSH_SWIPE_ZONE = {
   width: 2.2,
   height: 1.15,
 };
-const BUSH_LINE_AFTER_RUSTLE_MS = 900; // the rustle is capped at 1.0 s and fading by then
+// Bush and branch success order (owner, 2026-12-10): leaf sound -> each flower's drop sound -> short pause -> line.
+const COLLECT_AFTER_MS = 900;  // the leaf sound is over or fading by then
+const LINE_AFTER_LANDING_MS = 250;
+const MARSH_LINE_AFTER_STEP_MS = 900;   // the step sound first, then the line
+const MARSH_FLOWER_AFTER_STEP_MS = 400; // so its drop sound lands after the step has faded
+const LEAVE_AFTER_LINE_MS = 600;
+const LEAVE_FALLBACK_MS = 8000; // moves on even if the line never reports an end
 const BRANCH_PULL_POLYGON = [
   { x: 0.045, y: 0.53 },
   { x: 0.18, y: 0.52 },
@@ -742,6 +749,7 @@ export default function FlowerJourneyGame2({
   const [bushOpenState, setBushOpenState] = useState(startBeat >= 1);
   const [bushSpringing, setBushSpringing] = useState(false);
   const bushSwipeStartRef = useRef(null);
+  const bushSolvedRef = useRef(false);
   // Per-error-type tiered feedback counters — 1st occurrence of a given
   // mistake gets a corrective VO, 2nd is physical-only, 3rd repeats the VO
   // and re-shows the teaching gesture. Two distinct error types for Bush
@@ -760,7 +768,6 @@ export default function FlowerJourneyGame2({
   const [branchHolding, setBranchHolding] = useState(false);
   const branchDragRef = useRef({ active: false, startY: 0 });
   const branchHoldTimerRef = useRef(null);
-  const branchHoldSoundRef = useRef(null); // stop() of the hold swell (same sound as calming Mooshika)
   // Same per-error-type tiering as Bush — wrong direction (pulling up) vs.
   // correct direction but released too early are tracked separately.
   const branchWrongDirCountRef = useRef(0);
@@ -931,8 +938,8 @@ export default function FlowerJourneyGame2({
   const collectChallengeFlowers = useCallback(({ firstEl, secondEl, newFlowerCount }) => {
     if (!firstEl || !secondEl) { setFlowerCount(newFlowerCount); return; }
     flyFlowerToBasket({ el: firstEl, src: flowerPink, delay: 0 });
-    flyFlowerToBasket({ el: secondEl, src: flowerCream, delay: 120 });
-    pTimeout(() => setFlowerCount(newFlowerCount), FLOWER_FLIGHT_MS + 120);
+    flyFlowerToBasket({ el: secondEl, src: flowerCream, delay: FLOWER_GAP_MS });
+    pTimeout(() => setFlowerCount(newFlowerCount), FLOWER_FLIGHT_MS + FLOWER_GAP_MS);
   }, [flyFlowerToBasket, pTimeout]);
 
   const bushFlowerOneRef = useRef(null);
@@ -948,6 +955,31 @@ export default function FlowerJourneyGame2({
     return clientX >= left && clientX <= right && clientY >= top && clientY <= bottom;
   }, []);
 
+  // A solved bush / branch: the flowers fly and land (each with its drop sound), a short pause, Ganesha's
+  // line, then the next phase. The fallback moves on even if the line never reports an end.
+  const collectThenSpeak = useCallback(({ trace, flowers, line, nextPhase }) => {
+    let left = false;
+    const leave = () => {
+      if (left) return;
+      left = true;
+      setPhase(nextPhase);
+    };
+    safeTimeout(() => {
+      setEmotion(null);
+      setEmotionTraces((prev) => ({ ...prev, ...trace }));
+      // Refs are read now, not at the swipe: the bush flowers only exist once the bush has opened.
+      collectChallengeFlowers({ firstEl: flowers.firstRef.current, secondEl: flowers.secondRef.current, newFlowerCount: flowers.newFlowerCount });
+      // The second flower lands FLOWER_FLIGHT_MS + FLOWER_GAP_MS after take-off.
+      safeTimeout(() => {
+        safeTimeout(leave, LEAVE_FALLBACK_MS);
+        speakAsync(line).then((ok) => {
+          if (ok !== false) onSuccessDoneRef.current?.(flowers.newFlowerCount);
+          safeTimeout(leave, LEAVE_AFTER_LINE_MS);
+        });
+      }, FLOWER_FLIGHT_MS + FLOWER_GAP_MS + LINE_AFTER_LANDING_MS);
+    }, COLLECT_AFTER_MS);
+  }, [safeTimeout, collectChallengeFlowers, speakAsync]);
+
   const handleBushPointerDown = useCallback((e) => {
     if (phase !== PHASES.FLOWER_BUSH || isPaused) return;
     if (!pointInsideBushSwipeZone(e.clientX, e.clientY, e.currentTarget)) {
@@ -960,14 +992,25 @@ export default function FlowerJourneyGame2({
     silenceIntroVO();
     setBushTeachingReady(false);
     setHandTouching(true);
-    bushSwipeStartRef.current = { x: e.clientX, y: e.clientY };
+    bushSwipeStartRef.current = { x: e.clientX, y: e.clientY, rustled: false };
   }, [phase, isPaused, pointInsideBushSwipeZone, silenceIntroVO]);
+
+  // The rustle belongs to the swipe itself: it starts as soon as the finger is moving left to right.
+  const handleBushPointerMove = useCallback((e) => {
+    const start = bushSwipeStartRef.current;
+    if (!start || start.rustled || bushSolvedRef.current) return;
+    const dx = e.clientX - start.x;
+    if (dx >= 25 && dx > Math.abs(e.clientY - start.y)) {
+      start.rustled = true;
+      sfx.play('bushRustle');
+    }
+  }, []);
 
   const handleBushPointerUp = useCallback((e) => {
     if (phase !== PHASES.FLOWER_BUSH || isPaused) return;
     const start = bushSwipeStartRef.current;
     bushSwipeStartRef.current = null;
-    if (!start) return;
+    if (!start || bushSolvedRef.current) return;
 
     const dx = e.clientX - start.x;
     const dy = e.clientY - start.y;
@@ -1023,19 +1066,19 @@ export default function FlowerJourneyGame2({
 
     // First correct swipe succeeds.
     setEmotion(null);
+    bushSolvedRef.current = true;
     setBushOpenState(true);
-    sfx.play('bushRustle');
+    if (!start.rustled) sfx.play('bushRustle'); // a flick too quick to send any move events
     onFlowersUpdateRef.current?.(2); // saved the moment the bush is solved, not when the flowers land
     setEmotion('pleased');
-    // The rustle is heard first, then the line (the sound never sits under Ganesha's voice).
-    safeTimeout(() => speakAsync(VO.bushSuccess).then((ok) => { if (ok !== false) onSuccessDoneRef.current?.(2); }), BUSH_LINE_AFTER_RUSTLE_MS);
-    safeTimeout(() => {
-      setEmotion(null);
-      setEmotionTraces((prev) => ({ ...prev, bush: 'pleased' }));
-      collectChallengeFlowers({ firstEl: bushFlowerOneRef.current, secondEl: bushFlowerTwoRef.current, newFlowerCount: 2 });
-      safeTimeout(() => setPhase(PHASES.FLOWER_BRANCH), 2200);
-    }, 1350);
-  }, [phase, isPaused, resetIdleBaseline, registerFailedAttempt, safeTimeout, speak, speakAsync, collectChallengeFlowers]);
+
+    collectThenSpeak({
+      trace: { bush: 'pleased' },
+      flowers: { firstRef: bushFlowerOneRef, secondRef: bushFlowerTwoRef, newFlowerCount: 2 },
+      line: VO.bushSuccess,
+      nextPhase: PHASES.FLOWER_BRANCH,
+    });
+  }, [phase, isPaused, resetIdleBaseline, registerFailedAttempt, safeTimeout, speak, collectThenSpeak]);
 
   const branchFlowerOneRef = useRef(null);
   const branchFlowerTwoRef = useRef(null);
@@ -1103,12 +1146,9 @@ export default function FlowerJourneyGame2({
 
   const clearBranchHold = useCallback(() => {
     if (branchHoldTimerRef.current) { clearTimeout(branchHoldTimerRef.current); branchHoldTimerRef.current = null; }
-    // Every way the hold ends (finish, lift, slip below the bar) passes through here.
-    branchHoldSoundRef.current?.();
-    branchHoldSoundRef.current = null;
     setBranchHolding(false);
   }, []);
-  useEffect(() => { sfx.preload(['holdCalm', 'bushRustle', 'flowerDrop']); return () => { branchHoldSoundRef.current?.(); branchHoldSoundRef.current = null; }; }, []);
+  useEffect(() => { sfx.preload(['bushRustle', 'flowerDrop', 'branchMove', 'marshStep']); }, []);
 
   const finishBranchChallenge = useCallback(() => {
     if (branchCompletedRef.current) return;
@@ -1119,14 +1159,13 @@ export default function FlowerJourneyGame2({
     branchCompletedRef.current = true;
     onFlowersUpdateRef.current?.(4); // saved the moment the branch is solved
     setEmotion('relieved');
-    speakAsync(VO.branchSuccess).then((ok) => { if (ok !== false) onSuccessDoneRef.current?.(4); });
-    safeTimeout(() => {
-      setEmotion(null);
-      setEmotionTraces((prev) => ({ ...prev, branch: 'relieved' }));
-      collectChallengeFlowers({ firstEl: branchFlowerOneRef.current, secondEl: branchFlowerTwoRef.current, newFlowerCount: 4 });
-      safeTimeout(() => setPhase(PHASES.FLOWER_MARSH), 2200);
-    }, 1350);
-  }, [clearBranchHold, collectChallengeFlowers, safeTimeout, speak, speakAsync]);
+    collectThenSpeak({
+      trace: { branch: 'relieved' },
+      flowers: { firstRef: branchFlowerOneRef, secondRef: branchFlowerTwoRef, newFlowerCount: 4 },
+      line: VO.branchSuccess,
+      nextPhase: PHASES.FLOWER_MARSH,
+    });
+  }, [clearBranchHold, collectThenSpeak]);
 
   const handleBranchPointerDown = useCallback((e) => {
     if (phase !== PHASES.FLOWER_BRANCH || branchComplete || isPaused) return;
@@ -1154,6 +1193,7 @@ export default function FlowerJourneyGame2({
     // Only a real pull resets the timer — touching the branch does not.
     if (!branchMeaningfulPullRef.current && progress >= 0.18) {
       branchMeaningfulPullRef.current = true;
+      sfx.play('branchMove'); // the branch is heard as soon as it is pulled (once per pull)
       resetIdleBaseline(false, true);
       // Intro disappointment has done its job.
       setEmotion(null);
@@ -1174,7 +1214,6 @@ export default function FlowerJourneyGame2({
       if (progress < 0.55) clearBranchHold();
     } else if (progress >= 0.72) {
       branchHoldTimerRef.current = setTimeout(finishBranchChallenge, 900);
-      branchHoldSoundRef.current = sfx.hold('holdCalm', { delayMs: 0, swellMs: 700 });
       setBranchHolding(true);
     }
   }, [finishBranchChallenge, clearBranchHold, resetIdleBaseline]);
@@ -1316,6 +1355,7 @@ export default function FlowerJourneyGame2({
     pTimeout(() => setFlowerCount(newFlowerCount), FLOWER_FLIGHT_MS);
   }, [flyFlowerToBasket, pTimeout]);
 
+  const marshStepRef = useRef(0);
   const handleMarshPointerEnd = useCallback((e) => {
     const position = marshLandingFromEvent(e);
     if (!position) return;
@@ -1332,12 +1372,16 @@ export default function FlowerJourneyGame2({
 
     if ((dx * dx) + (dy * dy) <= 1) {
       const nextStep = marshStep + 1;
+      sfx.play('marshStep');
+      marshStepRef.current = nextStep;
+      // Skipped if the child has already made the next jump.
+      const sayAfterStep = (line) => safeTimeout(() => { if (marshStepRef.current === nextStep) speak(line); }, MARSH_LINE_AFTER_STEP_MS);
       // After the FIRST jump only: say what to do next (the 2nd jump has its own wobble line).
-      if (nextStep === 1) speak(VO.marshKeepGoing);
+      if (nextStep === 1) sayAfterStep(VO.marshKeepGoing);
       if (nextStep === 2) {
         setMarshWobble(true);
         setEmotion('worried');
-        speak(VO.marshWobble);
+        sayAfterStep(VO.marshWobble);
         safeTimeout(() => setMarshWobble(false), 700);
       }
       setMarshStep(nextStep);
@@ -1363,7 +1407,7 @@ export default function FlowerJourneyGame2({
       }
 
       if (nextStep === 3) {
-        safeTimeout(() => flyOneFlowerToBasket(marshFlowerOneRef.current, flowerPink, 5), 100);
+        safeTimeout(() => flyOneFlowerToBasket(marshFlowerOneRef.current, flowerPink, 5), MARSH_FLOWER_AFTER_STEP_MS);
       }
       if (nextStep === 4) {
         safeTimeout(async () => {
@@ -1380,7 +1424,7 @@ export default function FlowerJourneyGame2({
           if (ok !== false) onSuccessDoneRef.current?.(6);
           await wait(700);
           setPhase(PHASES.BELLY_RECOGNITION);
-        }, 100);
+        }, MARSH_FLOWER_AFTER_STEP_MS);
       }
       return;
     }
@@ -1522,6 +1566,7 @@ export default function FlowerJourneyGame2({
             className={`fjg2-bush ${bushSpringing ? 'fjg2-bush--springing' : ''} ${bushOpenState ? 'fjg2-bush--open' : ''} ${isBushPhase && bushIntroDone && effectiveHintLevel >= 1 ? 'fjg2-bush--hint-l1' : ''} ${isBushPhase && bushIntroDone && effectiveHintLevel >= 3 ? 'fjg2-bush--hint-l3' : ''}`}
             data-gmb-swipe=""
             onPointerDown={isBushPhase ? handleBushPointerDown : undefined}
+            onPointerMove={isBushPhase ? handleBushPointerMove : undefined}
             onPointerUp={isBushPhase ? handleBushPointerUp : undefined}
             onPointerCancel={() => { bushSwipeStartRef.current = null; }}
             disabled={!isBushPhase}
@@ -1616,7 +1661,8 @@ export default function FlowerJourneyGame2({
             {branchHolding && !branchComplete && (
               <span className="fjg2-branch-hold-ring" aria-hidden="true" />
             )}
-            {!branchComplete && flowerCount < 4 && (
+            {/* kept until they land: the flight starts from these two (hidden at take-off) */}
+            {flowerCount < 4 && (
               <>
                 <img
                   ref={branchFlowerOneRef} src={flowerPink} alt="" className="fjg2-branch-flower"

@@ -415,12 +415,12 @@
   height: auto;
   pointer-events: none;
   /* both: during the delay the flower waits at its start point, not at the top-left corner */
-  animation: fjg2FlowerToBasket var(--duration, 900ms) ease-in-out var(--delay) both;
+  animation: fjg2FlowerToBasket var(--duration, 1500ms) ease-in-out var(--delay) both;
 }
 @keyframes fjg2FlowerToBasket {
   0% { opacity: 1; transform: translate(calc(var(--start-x) - 50%), calc(var(--start-y) - 50%)) scale(1) rotate(0deg); }
-  50% { opacity: 1; transform: translate(calc(var(--mid-x) - 50%), calc(var(--mid-y) - 50%)) scale(1.3) rotate(180deg); }
-  100% { opacity: 1; transform: translate(calc(var(--end-x) - 50%), calc(var(--end-y) - 50%)) scale(.6) rotate(360deg); }
+  50% { opacity: 1; transform: translate(calc(var(--mid-x) - 50%), calc(var(--mid-y) - 50%)) scale(1.3) rotate(360deg); }
+  100% { opacity: 1; transform: translate(calc(var(--end-x) - 50%), calc(var(--end-y) - 50%)) scale(.6) rotate(720deg); }
 }
 
 /* ---------------------------------------------------------

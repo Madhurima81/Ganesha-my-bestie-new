@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-10] - Modak sound effects, second pass
+**Touched:** FlowerJourneyGame2.jsx/.css, GarlandGame3.jsx, sfx.js, sfxNames.js, public/audio/sfx/
+**Changed:** soft chime as flowers land (basket and garland), branch sound on pull (no bowl there), muddy step in the marsh, temple bell when the garland reaches Ganesha, shorter bush rustle; lines follow the sounds; flowers fly 1.5 s with two spins. Fixed bush/branch flowers not flying (refs read before the flowers rendered / flowers removed on success).
+**Open:** judge by ear and on the iPad; marsh not rechecked in the harness.
+
 ## [2026-12-10] - Opening screens without symbol icons
 **Touched:** ModalShell.jsx, OpeningModal.jsx, OpeningModal.css
 **Changed:** all opening screens hide the icons and the Suryakoti word buttons; wavy line; bigger title, line, button and Ganesha on tablet. Closing screens unchanged.
