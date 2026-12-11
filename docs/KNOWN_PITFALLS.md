@@ -683,6 +683,10 @@ The voice mute buttons were removed but a saved `ganesha_audio_enabled='false'` 
 ## 79. iPad ignores `audio.volume`
 Music set to 6-10% played at full level on iPad, louder than the voice. Make the file itself quiet (see `bg-ambient-soft.mp3` and the gain in `ambience.js`); a volume setting only works on desktop/Android.
 
+## 80. A wrong-answer replay and the idle hint run on top of each other (every sound twice)
+- **Symptom (Ear listening game):** a wrong tap said "Listen again" and replayed all three sounds; the idle clock kept running, so its own "replay all three" hint fired during that replay, cut it and started over.
+- **Rules:** when a wrong answer speaks or replays something, stop the idle-hint clock until it has ENDED, then count from zero, and mark the hint level the replay already covered as used. Add a fallback timer in case the end is never reported. Check every wrong-answer path against every timed hint level.
+
 ## Before you call a scene "done"
 1. `npm run check:css` — no new clashes. 2. `vite build` passes. 3. The scene's checklist
 (`http://localhost:5173/?unlockall=1`) passes, including Replay and "Continue from the completion modal".

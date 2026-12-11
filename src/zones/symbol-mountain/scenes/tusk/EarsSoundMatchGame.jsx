@@ -190,6 +190,8 @@ const NEXT_ROUND_DELAY_MS = 2000;
 const HINT_REPLAY_MS = 10000;
 const HINT_TEXT_MS = 18000;
 const HINT_TARGET_MS = 26000;
+// Safety net: if the wrong-tap replay is cut and never reports its end, the hint clock still restarts.
+const WRONG_REPLAY_FALLBACK_MS = 15000;
 // Repeated wrong choices accelerate help instead of resetting the clock.
 const WRONG_COUNT_FOR_L2 = 2;
 const WRONG_COUNT_FOR_L3 = 3;
@@ -872,14 +874,17 @@ const EarsSoundMatchGame = ({
   // L1: replay all three sources once (memory aid, no VO, no reveal) — a
   // dedicated replay, not a full round restart (no prompt VO, no phase
   // change, doesn't touch the choosing clock).
-  const playHintReplayAll = useCallback((targetRound) => {
+  const playHintReplayAll = useCallback((targetRound, onDone) => {
     if (!isActive || !targetRound) return;
     const runId = runIdRef.current;
     const zoneIds = ['left', 'center', 'right'];
     let index = 0;
     const playNext = () => {
       if (runId !== runIdRef.current || index >= zoneIds.length) {
-        if (runId === runIdRef.current) setActiveZoneId(null);
+        if (runId === runIdRef.current) {
+          setActiveZoneId(null);
+          onDone?.();
+        }
         return;
       }
       const zoneId = zoneIds[index];
@@ -1044,8 +1049,7 @@ const EarsSoundMatchGame = ({
       schedule(() => setWrongZoneId(null), 520);
 
       // A wrong choice is exploration, not a mistake to punish — help
-      // escalates with repeated wrong choices and never resets the choosing
-      // clock: 1st = "Listen again." + all three sounds (no answer given),
+      // escalates with repeated wrong choices: 1st = "Listen again." + all three sounds (no answer given),
       // 2nd = clue + target sound, 3rd = exact source glows (no voice).
       wrongCountRef.current += 1;
       if (wrongCountRef.current >= WRONG_COUNT_FOR_L3) {
@@ -1053,7 +1057,17 @@ const EarsSoundMatchGame = ({
       } else if (wrongCountRef.current >= WRONG_COUNT_FOR_L2) {
         triggerHintL2(round);
       } else {
-        speak(VO_TEXTS.neutral, () => playHintReplayAll(round));
+        // The replay below IS the "play all three" hint: stop the idle clock while it plays (the
+        // automatic hint used to start on top of it, so the sounds were heard twice), and count again
+        // from its end.
+        const runId = runIdRef.current;
+        const restartClock = () => {
+          if (runId === runIdRef.current && !chooseStartedAtRef.current) chooseStartedAtRef.current = Date.now();
+        };
+        hintStageRef.current = Math.max(hintStageRef.current, 1);
+        chooseStartedAtRef.current = null;
+        speak(VO_TEXTS.neutral, () => playHintReplayAll(round, restartClock));
+        schedule(restartClock, WRONG_REPLAY_FALLBACK_MS);
       }
       return;
     }

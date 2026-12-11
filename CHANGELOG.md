@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-11] - Ear game: wrong tap no longer doubles the sounds
+**Touched:** EarsSoundMatchGame.jsx, docs/KNOWN_PITFALLS.md
+**Changed:** the idle hint clock stops during the wrong-tap replay and counts again from its end; the automatic "play all three" no longer runs on top of it. Added KNOWN_PITFALLS 80.
+**Open:** compile-checked only, not played. Nirvighnam and Mahakaya: a wrong-drop line and a timed hint line could cut each other (rare, not fixed).
+
 ## [2026-12-11]
 **Touched:** sfx.js, sfxNames.js, FireworksCompletion.jsx, PondSceneSimplifiedV4.jsx, sfx-flowers-part.mp3
 **Changed:** Pond: new sound when the flowers part (replaces power unlock there). Fireworks sound is preloaded so the first play is not the synth stand-in.
