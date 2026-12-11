@@ -1148,7 +1148,7 @@ export default function FlowerJourneyGame2({
     if (branchHoldTimerRef.current) { clearTimeout(branchHoldTimerRef.current); branchHoldTimerRef.current = null; }
     setBranchHolding(false);
   }, []);
-  useEffect(() => { sfx.preload(['bushRustle', 'flowerDrop', 'branchMove', 'marshStep', 'flowersAll', 'bellyGlow']); }, []);
+  useEffect(() => { sfx.preload(['bushRustle', 'flowerDrop', 'branchMove', 'marshStep', 'bellyGlow']); }, []);
 
   const finishBranchChallenge = useCallback(() => {
     if (branchCompletedRef.current) return;
@@ -1460,10 +1460,6 @@ export default function FlowerJourneyGame2({
     (async () => {
       await wait(600);
       if (cancelled) return;
-      sfx.play('flowersAll'); // all six flowers are in: the bamboo chimes first, then the feelings line
-      await wait(1800);
-      if (cancelled) return;
-
       // All 6 emojis pop in one by one while VO.bellyReflection names them,
       // ~320ms apart so all six are up by ~2s into the line.
       // Each emoji lands when its word is spoken ("Mooshika felt" runs ~0.9s before

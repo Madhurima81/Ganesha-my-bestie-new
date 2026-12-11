@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { sfx } from '../../audio/sfx';
 
 /* ─────────────────────────────────────────────
    FireworksCompletion  –  subtle scene-end celebration
@@ -64,6 +65,8 @@ function useShells(show) {
 
   useEffect(() => {
     if (!show) { setShells([]); return; }
+    // Every scene's fireworks sound the same; a scene's own call at the same moment is dropped by the engine.
+    sfx.play('celebration');
 
     const make = (n = 4) =>
       Array.from({ length: n }, (_, i) => ({

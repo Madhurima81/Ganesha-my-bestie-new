@@ -35,24 +35,24 @@ export const ROLES = {
   softWrong:   { src: `${SFX_DIR}sfx-soft-wrong-2.wav`,     vol: 0.55, priority: 0, fallback: synthWrong },
   idleHint:    { src: `${SFX_DIR}sfx-idle-hint.wav`,      vol: 0.22, priority: 0, fallback: synthChime },
   transition:  { src: `${SFX_DIR}sfx-transition.wav`,     vol: 0.29, priority: 0, fallback: synthBloom },
-  correct:     { src: `${SFX_DIR}sfx-chime.mp3`,          vol: 0.42, priority: 1, fallback: synthChime },
+  correct:     { src: `${SFX_DIR}sfx-chime-handpan.mp3`,          vol: 0.42, priority: 1, fallback: synthChime },
   discovery:   { src: `${SFX_DIR}sfx-discovery.wav`,      vol: 0.30, priority: 2, fallback: synthSparkle },
   bloom:       { src: `${SFX_DIR}sfx-reveal-bloom.wav`,   vol: 0.41, priority: 2, fallback: synthBloom },
   powerUnlock: { src: `${SFX_DIR}sfx-power-unlock.mp3`,   vol: 0.47, priority: 3, fallback: synthGlow },
   emotionalGlow:{ src: `${SFX_DIR}sfx-emotional-glow.wav`, vol: 0.47, priority: 3, fallback: synthGlow },
-  celebration: { src: `${SFX_DIR}sfx-celebration.wav`,    vol: 0.43, priority: 4, fallback: synthTwinkle },
+  celebration: { src: `${SFX_DIR}sfx-celebration-gentle-loud.mp3`,    vol: 0.7, priority: 4, fallback: synthTwinkle },
   zoneComplete:{ src: `${SFX_DIR}sfx-celebration.wav`,    vol: 0.48, priority: 5, fallback: synthTwinkle },   // TODO own sound
   // Animal calls (recorded, 1.6-2.7s). Played when an animal is rescued / boards; never over Sanskrit (see DROP_DURING_SANSKRIT).
   animalCow:      { src: '/audio/sound-cow.webm',      vol: 0.7, priority: 0, fallback: () => {} },
   animalElephant: { src: '/audio/sound-elephant.webm', vol: 0.7, priority: 0, fallback: () => {} },
   animalMonkey:   { src: '/audio/sound-monkey.webm',   vol: 0.7, priority: 0, fallback: () => {} },
   animalPeacock:  { src: '/audio/sound-peacock.webm',  vol: 0.7, priority: 0, fallback: () => {} },
-  // Press-and-hold swell (singing bowl, CC0). Started and stopped with sfx.hold(), never sfx.play().
-  holdCalm:    { src: `${SFX_DIR}sfx-hold-bowl.mp3`,      vol: 0.5,  priority: 0, fallback: () => {} },
+  // Press-and-hold swell (soft continuous take #2). Started and stopped with sfx.hold(), never sfx.play().
+  holdCalm:    { src: `${SFX_DIR}sfx-hold-gentle.mp3`,      vol: 0.5,  priority: 0, fallback: () => {} },
   // Modak bush swipe: a hand through leaves (1.4 s file, capped to 0.6 s with a soft fade). Interaction sound, never a reward.
   bushRustle:  { src: `${SFX_DIR}sfx-bush-rustle.mp3`,     vol: 0.5,  priority: 0, fallback: () => {}, maxMs: 600, fadeMs: 200 },
-  // A flower landing in the basket: one hollow bamboo knock (0.45 s). Same sound for every flower.
-  flowerDrop:  { src: `${SFX_DIR}sfx-flower-bamboo.mp3`,     vol: 0.5,  priority: 0, fallback: () => {} },
+  // A flower landing in the basket: a delicate natural sound (0.55 s). Same sound for every flower.
+  flowerDrop:  { src: `${SFX_DIR}sfx-flower-natural.mp3`,     vol: 0.33,  priority: 0, fallback: () => {} },
   // Modak branch: heard as the child pulls it down (first two movements of the recording, 1.8 s).
   branchMove:  { src: `${SFX_DIR}sfx-branch-move.mp3`,     vol: 0.5,  priority: 0, fallback: () => {} },
   // Modak marsh: Mooshika lands on a safe spot (0.7 s of a wet, muddy step).
@@ -63,8 +63,10 @@ export const ROLES = {
   flowersAll:  { src: `${SFX_DIR}sfx-flowers-bamboo.mp3`,     vol: 0.5,  priority: 0, fallback: () => {} },
   // Modak natural set (bamboo, kalimba, breeze). No metallic sounds.
   bellyGlow:    { src: `${SFX_DIR}sfx-belly-breeze.mp3`,    vol: 0.5,  priority: 0, fallback: () => {} },
-  revealSoft:   { src: `${SFX_DIR}sfx-reveal-kalimba.mp3`,  vol: 0.5,  priority: 2, fallback: () => {} },
-  beforeMandala:{ src: `${SFX_DIR}sfx-before-mandala.mp3`,  vol: 0.55, priority: 4, fallback: () => {} },
+  revealSoft:   { src: `${SFX_DIR}sfx-reveal-onebeat-long.mp3`,  vol: 0.5,  priority: 2, fallback: () => {} },
+  revealCollect:{ src: `${SFX_DIR}sfx-reveal-collect.mp3`,  vol: 0.75, priority: 2, fallback: () => {} }, // tap to collect on a reveal card
+  garlandPetal: { src: `${SFX_DIR}sfx-garland-petal.mp3`,   vol: 0.5,  priority: 0, fallback: () => {} }, // game 3: a tapped flower joins the garland
+  beforeMandala:{ src: `${SFX_DIR}sfx-celebration-gentle-loud.mp3`,  vol: 0.7, priority: 4, fallback: () => {} },
   frogHop:     { src: `${ROLE2_DIR}sfx-frog-hop.mp3`,     vol: 0.35, priority: 0, fallback: synthTap },
   // The file runs 3.0s; the cue is capped to 1.1s with a natural 0.45s fade so the full word never plays under it.
   frogReunion: { src: `${ROLE2_DIR}sfx-frog-reunion.mp3`, vol: 0.40, priority: 1, fallback: synthChime, maxMs: 1100, fadeMs: 450 },
@@ -79,9 +81,9 @@ const VO_DUCK_FACTOR = 0.7;
 
 // Sanskrit safety net: while a syllable/word is being spoken, small effects must not land on top of it.
 // They are DROPPED, never held or replayed afterwards (a late "place" or error cue would be confusing).
-const DROP_DURING_SANSKRIT = new Set(['bushRustle', 'flowerDrop', 'branchMove', 'marshStep', 'flowersAll', 'templeBell', 'bellyGlow', 'tap', 'select', 'idleHint', 'softWrong', 'place', 'animalCow', 'animalElephant', 'animalMonkey', 'animalPeacock']);
+const DROP_DURING_SANSKRIT = new Set(['bushRustle', 'flowerDrop', 'branchMove', 'marshStep', 'flowersAll', 'templeBell', 'bellyGlow', 'garlandPetal', 'tap', 'select', 'idleHint', 'softWrong', 'place', 'animalCow', 'animalElephant', 'animalMonkey', 'animalPeacock']);
 // Reward effects are skipped during Sanskrit so pronunciation stays clear.
-const REWARD_DURING_SANSKRIT = new Set(['correct', 'discovery', 'bloom', 'powerUnlock', 'emotionalGlow', 'celebration', 'zoneComplete', 'frogReunion', 'revealSoft', 'beforeMandala']);
+const REWARD_DURING_SANSKRIT = new Set(['correct', 'discovery', 'bloom', 'powerUnlock', 'emotionalGlow', 'celebration', 'zoneComplete', 'frogReunion', 'revealSoft', 'revealCollect', 'beforeMandala']);
 let _sanskritEl = null;       // the <audio> currently speaking a syllable/word
 
 const _howls = {};
@@ -122,19 +124,26 @@ function play(name, volumeOverride) {
   const now = Date.now();
 
   if (_sanskritEl) {
-    if (DROP_DURING_SANSKRIT.has(role) || REWARD_DURING_SANSKRIT.has(role)) return;
+    if (DROP_DURING_SANSKRIT.has(role) || REWARD_DURING_SANSKRIT.has(role)) {
+      if (import.meta.env?.DEV) console.info(`[sfx] "${role}" skipped: Sanskrit audio playing`, _sanskritEl.currentSrc || _sanskritEl.src);
+      return;
+    }
   }
 
   if (def.priority === 0) {
     if (role === 'tap' && now - _lastTapAt < TAP_THROTTLE_MS) return; // double-fire guard
     if (role === 'tap') _lastTapAt = now;
   } else if (now - _last.at < REWARD_WINDOW_MS && _last.priority >= 0) {
-    if (def.priority <= _last.priority) return;                         // weaker reward: drop
+    if (def.priority <= _last.priority) {
+      if (import.meta.env?.DEV) console.info(`[sfx] "${role}" skipped: a stronger sound played just before`);
+      return;
+    }                         // weaker reward: drop
     try { _last.howl?.fade(_last.howl.volume(), 0, 80, _last.id); } catch { /* already done */ }
   }
 
   const vol = level(def, volumeOverride);
   const howl = getHowl(role);
+  if (import.meta.env?.DEV) console.info(`[sfx] play "${role}"`, def.src);
   let id = null;
   if (_ready[role] === true) {
     howl.volume(vol);
@@ -177,6 +186,7 @@ function hold(name, { delayMs = 300, swellMs = 1200 } = {}) {
     if (_ready[role] !== true || _sanskritEl) return;
     const vol = level(def);
     id = howl.play();
+    if (import.meta.env?.DEV) console.info(`[sfx] hold "${role}"`, def.src);
     howl.volume(vol * 0.3, id);
     howl.fade(vol * 0.3, vol, swellMs, id);
   }, delayMs);

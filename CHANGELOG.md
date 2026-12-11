@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-11] - Shared and Modak sounds, chosen by ear
+**Touched:** sfx.js, sfxNames.js, SymbolAutoReveal.jsx, FireworksCompletion.jsx, FlowerJourneyGame2.jsx, GarlandGame3.jsx, public/audio/sfx/
+**Changed:** new reveal (appear + collect), chime, flower landing, garland petal, Mooshika hold and celebration sounds; shared fireworks now play the celebration; chimes after the six flowers removed; dev-only [sfx] console log. Tap, reveal appear and hold are frozen (DECISIONS).
+**Open:** confirm chime, collect, flower, petal and celebration by ear; wrong-tap sound; Mahakaya reveal sound reported silent, not diagnosed.
+
 ## [2026-12-11] - Modak natural sound set
 **Touched:** sfx.js, sfxNames.js, FlowerJourneyGame2.jsx, NewModakSceneV7.jsx, public/audio/sfx/
 **Changed:** bamboo knock per flower, bamboo chimes when all six are in, breeze as the belly glows, kalimba on symbol reveals, new sound before the mandala. No metallic sounds.

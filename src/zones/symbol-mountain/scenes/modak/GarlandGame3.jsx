@@ -581,7 +581,7 @@ export default function GarlandGame3({ isActive = true, isPaused = false, isAudi
     return () => cancelTimer(t);
   }, [isBuild, flowersArrived, isActive, after, cancelTimer]);
 
-  useEffect(() => { sfx.preload(['flowerDrop', 'templeBell']); }, []);
+  useEffect(() => { sfx.preload(['garlandPetal', 'templeBell']); }, []);
 
   const threadFlower = (flower) => {
     if (!isBuild || !isActive || isPaused || !flowersArrived
@@ -597,7 +597,7 @@ export default function GarlandGame3({ isActive = true, isPaused = false, isAudi
   useEffect(() => {
     if (!threadingFlower || !isBuild || !isActive) return;
     const timer = after(650, () => {
-      sfx.play('flowerDrop'); // the flower joins the garland: same soft chime as the basket
+      sfx.play('garlandPetal'); // the flower joins the garland: same soft chime as the basket
       setPlacedFlowers((current) => [...current, threadingFlower]);
       setThreadingFlower(null);
       threadingLock.current = false;

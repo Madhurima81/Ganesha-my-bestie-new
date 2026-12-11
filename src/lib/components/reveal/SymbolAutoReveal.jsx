@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useGaneshaVoice } from "../../hooks/useGaneshaVoice";
-import { playCardRevealChime } from "../../services/AudioService";
+import { sfx } from "../../audio/sfx";
 import { getCollectionTarget } from "../../utils/collectionTarget";
 import { getGifDurationMs } from "../../utils/gifDuration";
 import useFreshAnimSrc from "../../hooks/useFreshAnimSrc";
@@ -77,6 +77,7 @@ export default function SymbolAutoReveal({
     // Step 1 -> icon already visible by default
     canScheduleHintRef.current = true;
     let cancelled = false;
+    sfx.play("revealSoft"); // shared discovery sound: heard as the card appears, before the GIF
     after(() => setPhase("card"), 380);
 
     // A play-once symbol GIF must finish before the card flips (it started playing at t=0).
@@ -188,7 +189,7 @@ export default function SymbolAutoReveal({
     if (stopVoiceOnTap) {
       stopSpokenVoice();
     }
-    playCardRevealChime();
+    sfx.play("revealCollect"); // warm organ as the symbol flies to the sidebar
     setPhase("fly");
     after(() => onComplete?.(), sidebarTargetRect ? 1150 : 260);
   };
