@@ -1084,7 +1084,9 @@ const EyesPopUpGame = ({
               top: `${pos.y}%`,
               width: `${sizeLayout.w}%`,
               ...(IS_PHONE && !isFound ? { minWidth: `${PHONE_MIN_TARGET_PX}px` } : {}),
-              zIndex: sizeLayout.z,
+              // In flight it must pass in front of everything: the monkey sits at z 15, above the
+              // mango's own z 13, so the mango used to slip behind the monkey and seem to vanish.
+              zIndex: isCentered || isCarried ? 30 : sizeLayout.z,
               aspectRatio: '1 / 1'
             }}
             onClick={(e) => handleTargetTap(target, e)}

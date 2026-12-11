@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-11] - Eye game mango flight, Flower Journey Mooshika size
+**Touched:** EyesPopUpGame.jsx, FlowerJourneyGame2.css
+**Changed:** the mango now flies in front of the monkey (it slipped behind and seemed to vanish); Mooshika keeps the marsh size in the belly-feelings scene instead of growing.
+**Open:** both checked by code and CSS check only, not played on screen.
+
 ## [2026-12-11] - Shared and Modak sounds, chosen by ear
 **Touched:** sfx.js, sfxNames.js, SymbolAutoReveal.jsx, FireworksCompletion.jsx, FlowerJourneyGame2.jsx, GarlandGame3.jsx, public/audio/sfx/
 **Changed:** new reveal (appear + collect), chime, flower landing, garland petal, Mooshika hold and celebration sounds; shared fireworks now play the celebration; chimes after the six flowers removed; dev-only [sfx] console log. Tap, reveal appear and hold are frozen (DECISIONS).
