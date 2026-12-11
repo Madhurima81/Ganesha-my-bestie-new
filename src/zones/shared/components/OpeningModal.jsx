@@ -10,6 +10,7 @@ import { getVoClipUrl, playVoClip, shouldSilenceTts } from '../../../lib/audio/v
 import { getGaneshaVoice, applyGaneshaVoice, prepareGaneshaText } from '../../../lib/audio/ganeshaVoiceProfile';
 import ProfilePillBtn from '../../../lib/components/shared/ProfilePillBtn';
 import ModalShell, { getModalThemeVars } from './ModalShell';
+import { sfx } from '../../../lib/audio/sfx';
 
 const CTA_POST_VO_GAP_MS = 5000;
 const CTA_FALLBACK_TOTAL_MS = 8000;
@@ -437,6 +438,7 @@ const OpeningModal = ({
           <ProfilePillBtn
             label={content.buttonText || "Let's Explore"}
             onClick={() => {
+              sfx.play('tap'); // every scene; a scene's own tap in onStart is throttled
               hintTriggeredRef.current = true;
               clearCtaHintTimers();
               setShowIdleCtaHint(false);

@@ -201,6 +201,7 @@ const SceneCompletionCelebration = ({
   // lock itself before its 700ms delay so the deferred handleAction still runs.
   const handleAction = (callback, skipComplete = false, alreadyLocked = false) => {
     if (!alreadyLocked && !acquireActionLock()) return;
+    if (!alreadyLocked) sfx.play('tap'); // locked callers (primary button) tapped on click already
     if (!skipComplete && onComplete && completionData) {
       onComplete(sceneId, completionData);
     }
@@ -227,6 +228,7 @@ const SceneCompletionCelebration = ({
 
   // The primary button: next adventure (or Home on a final scene). Shared by the classic and the shared-card layout.
   const handlePrimaryClick = () => {
+    sfx.play('tap');
     if (isFinalScene) {
       handleContinueWithAnimation(() => handleAction((primaryLabel && onContinue) || onHome || onContinue || handleExplore, false, true));
       return;
