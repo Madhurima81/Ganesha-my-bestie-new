@@ -1021,3 +1021,14 @@
     height: 120px;
   }
 }
+/* ========== OFFERING TO GANESHA ========== */
+.modak-cooking-container .cook-offer { display: flex; flex-direction: column; align-items: center; gap: 2vh; width: 100%; }
+.modak-cooking-container .cook-offer-ganesha { height: clamp(140px, 32vh, 320px); object-fit: contain; }
+.modak-cooking-container .cook-offer-ganesha.happy { animation: cookOfferHop 0.5s ease-out; }
+.modak-cooking-container .cook-offer-text { margin: 0; padding: 10px 22px; border-radius: 22px; background: #FFF3E0; color: #5D2E0F; font-family: 'Baloo 2', cursive; font-weight: 700; font-size: clamp(18px, 3vw, 30px); text-align: center; }
+.modak-cooking-container .cook-offer-plate { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.modak-cooking-container .cook-offer-modak { width: clamp(64px, 11vw, 120px); height: clamp(64px, 11vw, 120px); padding: 6px; border: 0; border-radius: 50%; background: rgba(255, 215, 0, 0.35); cursor: pointer; }
+.modak-cooking-container .cook-offer-modak img { width: 100%; height: 100%; object-fit: contain; }
+@keyframes cookOfferHop { 40% { transform: translateY(-14px) scale(1.06); } }
+
+.modak-cooking-container .clickable-item img { -webkit-user-drag: none; user-select: none; -webkit-touch-callout: none; }

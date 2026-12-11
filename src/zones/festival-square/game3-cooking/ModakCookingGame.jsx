@@ -37,6 +37,9 @@ import shapedModak from './assets/images/shaped-modak.png';
 import perfectModak from './assets/images/perfect-modak.png';
 import steamerLid from './assets/images/steamer-lid.png';
 import cookedModak from './assets/images/cooked-modak.png';
+import useCookingGesture from './useCookingGesture';
+import plainModak from '../../symbol-mountain/scenes/modak/assets/images/modak-1.png';
+import { sfx } from '../../../lib/audio/sfx';
 
 import ganeshaChef from './assets/images/ganesha-chef.png';
 import spoon from './assets/images/spoon.png';
@@ -129,57 +132,62 @@ class ErrorBoundary extends React.Component {
   }
 }
 
+const OFFERINGS = 5;
+
+const INITIAL_STATE = {
+  // Main phase
+  currentStep: STEPS.INTRODUCTION,
+  currentAction: 0,
+  completedSteps: [],
+  stars: 0,
+  gameStartTime: Date.now(),
+  completed: false,
+  showDoneButton: false,
+  offeredCount: 0,
+  welcomeShown: false,
+
+  // Sub-states for each phase
+  mixingState: {
+    coconutAdded: false,
+    jaggeryAdded: false,
+    stirred: false,
+    stirCount: 0
+  },
+  doughState: {
+    flourAdded: false,
+    waterAdded: false,
+    mixed: false,
+    mixCount: 0
+  },
+  shapingState: {
+    doughPlaced: false,
+    flattened: false,
+    shaped: false
+  },
+  fillingState: {
+    filled: false,
+    sealed: false
+  },
+  steamingState: {
+    inSteamer: false,
+    lidClosed: false,
+    steamed: false,
+    timeLeft: 8,
+    steamingStartedAt: null
+  },
+
+  // UI states
+  showStepComplete: false,
+  completedStepInfo: null
+};
+
 const ModakCookingGame = ({ onComplete, onNavigate, zoneId = 'festival-square', sceneId = 'game3' }) => {
   return (
     <ErrorBoundary>
       <SceneManager
         zoneId={zoneId}
         sceneId={sceneId}
-        initialState={{
-          // Main phase
-          currentStep: STEPS.INTRODUCTION,
-          currentAction: 0,
-          completedSteps: [],
-          stars: 0,
-          gameStartTime: Date.now(),
-          completed: false,
-          showDoneButton: false,
-          welcomeShown: false,
-
-          // Sub-states for each phase
-          mixingState: {
-            coconutAdded: false,
-            jaggeryAdded: false,
-            stirred: false,
-            stirCount: 0
-          },
-          doughState: {
-            flourAdded: false,
-            waterAdded: false,
-            mixed: false,
-            mixCount: 0
-          },
-          shapingState: {
-            doughPlaced: false,
-            flattened: false,
-            shaped: false
-          },
-          fillingState: {
-            filled: false,
-            sealed: false
-          },
-          steamingState: {
-            inSteamer: false,
-            lidClosed: false,
-            steamed: false,
-            timeLeft: 8,
-            steamingStartedAt: null
-          },
-
-          // UI states
-          showStepComplete: false,
-          completedStepInfo: null
-        }}
+        initialState={INITIAL_STATE}
       >
         {({ sceneState, sceneActions, isReload }) => (
           <ModakCookingGameContent
@@ -208,7 +216,7 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
   useEffect(() => { startIdleTimer(); return () => stopIdleTimer(); }, [startIdleTimer, stopIdleTimer]);
   useEffect(() => { setCurrentPhase(sceneState?.phase ?? null); }, [sceneState?.phase, setCurrentPhase]);
 
-  const { resetScene } = useSceneReset(sceneActions, 'festival-square', 'game3', getSceneResetConfig('game3'));
+  const { resetScene: resetSharedScene } = useSceneReset(sceneActions, 'festival-square', 'game3', getSceneResetConfig('game3'));
   const completionModalContent = getCompletionModal('festival-square', 'game3');
   const completionIcons = ['recipe-icon', 'cook-icon', 'serve-icon'];
 
@@ -227,6 +235,7 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
   const [isShaking, setIsShaking] = useState(false);
   const [showPauseMenu, setShowPauseMenu] = useState(false);
   const { countdownValue } = useResumeCountdown(3);
+  const gesture = useCookingGesture();
   const [showResumePopup, setShowResumePopup] = useState(false);
   const [resumeMessage, setResumeMessage] = useState('');
 
@@ -356,7 +365,7 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
           } else if (!sceneState.mixingState.jaggeryAdded) {
             message = "🍯 Add jaggery next!";
           } else {
-            message = `🥄 Stir ${sceneState.mixingState.stirCount}/3!`;
+            message = `🔄 Stir in circles ${sceneState.mixingState.stirCount}/3`;
           }
         }
         break;
@@ -368,7 +377,7 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
           } else if (!sceneState.doughState.waterAdded) {
             message = "💧 Add water next!";
           } else {
-            message = `🥄 Mix ${sceneState.doughState.mixCount}/3!`;
+            message = `🔄 Mix in circles ${sceneState.doughState.mixCount}/3`;
           }
         }
         break;
@@ -378,9 +387,9 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
           if (!sceneState.shapingState.doughPlaced) {
             message = "👆 Place dough on mat!";
           } else if (!sceneState.shapingState.flattened) {
-            message = "🙌 Flatten the dough!";
+            message = "🙌 Press and hold the dough!";
           } else {
-            message = "✋ Shape into a cup!";
+            message = "👆 Swipe up on the mould!";
           }
         }
         break;
@@ -441,7 +450,7 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
 
       case STEPS.COMPLETE:
         if (sceneState.showDoneButton) {
-          message = "🎉 Click 'All Done'!";
+          message = "🙏 Offer the modaks to Ganesha!";
         }
         break;
     }
@@ -474,7 +483,7 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
         } else if (!mixingState.jaggeryAdded) {
           updateHelper('jaggery-bowl', '🍯 Add jaggery!');
         } else if (!mixingState.stirred) {
-          updateHelper('spoon-tool', `🥄 Stir ${mixingState.stirCount}/3!`);
+          updateHelper('spoon-tool', `🔄 Stir in circles ${mixingState.stirCount}/3`);
         } else {
           hideHelper();
         }
@@ -486,7 +495,7 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
         } else if (!doughState.waterAdded) {
           updateHelper('water-pot', '💧 Add water!');
         } else if (!doughState.mixed) {
-          updateHelper('spoon-tool', `🥄 Mix ${doughState.mixCount}/3!`);
+          updateHelper('spoon-tool', `🔄 Mix in circles ${doughState.mixCount}/3`);
         } else {
           hideHelper();
         }
@@ -496,9 +505,9 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
         if (!shapingState.doughPlaced) {
           updateHelper('dough-ball', '👆 Place dough!');
         } else if (!shapingState.flattened) {
-          updateHelper('rolling-mat', '🙌 Flatten it!');
+          updateHelper('rolling-mat', '🙌 Press and hold!');
         } else if (!shapingState.shaped) {
-          updateHelper('wooden-mold', '✋ Shape cup!');
+          updateHelper('wooden-mold', '👆 Swipe up to shape!');
         } else {
           hideHelper();
         }
@@ -872,6 +881,30 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
     }
   };
 
+  // Start Over / Play Again: the shared reset only clears common flags, not the cooking steps.
+  const resetScene = () => {
+    timeoutsRef.current.forEach(id => clearTimeout(id));
+    clearInterval(steamTimerRef.current);
+    inputLockRef.current = false;
+    resetSharedScene();
+    sceneActions.updateState(INITIAL_STATE);
+    setMixingState(INITIAL_STATE.mixingState);
+    setDoughState(INITIAL_STATE.doughState);
+    setShapingState(INITIAL_STATE.shapingState);
+    setFillingState(INITIAL_STATE.fillingState);
+    setSteamingState(INITIAL_STATE.steamingState);
+    setShowSceneCompletion(false);
+    setShowResumePopup(false);
+  };
+
+  const offeredCount = sceneState.offeredCount || 0;
+  const offerModak = () => {
+    if (inputLockRef.current || offeredCount >= OFFERINGS) return;
+    lockInput(500);
+    sfx.play(offeredCount + 1 === OFFERINGS ? 'celebration' : 'tap');
+    sceneActions.updateState({ offeredCount: offeredCount + 1 });
+  };
+
   const completeGame = () => {
     sceneActions.updateState({ completed: true });
     const profileId = localStorage.getItem('activeProfileId');
@@ -1023,7 +1056,7 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
             <div
               id="spoon-tool"
               className={`clickable-item spoon-item ${mixingState.coconutAdded && mixingState.jaggeryAdded && !mixingState.stirred ? 'available' : 'inactive'}`}
-              onClick={handleStirClick}
+              {...gesture('circle', handleStirClick)}
             >
               <div className="golden-circle" />
               <img src={spoon} alt="Spoon" />
@@ -1073,7 +1106,7 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
             <div
               id="spoon-tool"
               className={`clickable-item spoon-item ${doughState.flourAdded && doughState.waterAdded && !doughState.mixed ? 'available' : 'inactive'}`}
-              onClick={handleDoughMixClick}
+              {...gesture('circle', handleDoughMixClick)}
             >
               <div className="golden-circle" />
               <img src={spoon} alt="Spoon" />
@@ -1110,7 +1143,7 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
                 }
                 alt="Shaping Surface"
                 className={`${shapingState.doughPlaced && !shapingState.flattened ? 'available clickable-item' : ''}`}
-                onClick={handleFlattenClick}
+                {...gesture('press', handleFlattenClick)}
               />
               {shapingState.doughPlaced && !shapingState.flattened && <div className="golden-circle large" />}
             </div>
@@ -1119,7 +1152,7 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
             <div
               id="wooden-mold"
               className={`clickable-item ${shapingState.flattened && !shapingState.shaped ? 'available' : 'inactive'}`}
-              onClick={handleShapeClick}
+              {...gesture('swipe', handleShapeClick)}
             >
               <div className="golden-circle" />
               <img src={woodenMold} alt="Mold" />
@@ -1217,14 +1250,24 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
       {/* COMPLETE */}
       {sceneState.currentStep === STEPS.COMPLETE && (
         <div className="completion-area">
-          <div className="final-modak-display">
-            <img src={cookedModak} alt="Cooked Modak" className="final-modak" />
-            <div className="modak-plate">
-              <img src={modaksOnPlate} alt="Modaks" />
+          <div className="cook-offer">
+            <img src={ganeshaChef} alt="Ganesha" className={`cook-offer-ganesha ${offeredCount ? 'happy' : ''}`} key={offeredCount} />
+            <p className="cook-offer-text" aria-live="polite">
+              {offeredCount >= OFFERINGS ? 'Ganesha loves your modaks!'
+                : offeredCount ? `${offeredCount} ${offeredCount === 1 ? 'modak' : 'modaks'} for Ganesha`
+                : 'Tap each modak to offer it to Ganesha'}
+            </p>
+            <div className="cook-offer-plate">
+              {Array.from({ length: OFFERINGS }, (_, n) => (
+                <button key={n} type="button" className="cook-offer-modak" aria-label="Offer a modak"
+                  style={{ visibility: n < offeredCount ? 'hidden' : 'visible' }} onClick={offerModak}>
+                  <img src={plainModak} alt="" />
+                </button>
+              ))}
             </div>
           </div>
 
-          {sceneState.showDoneButton && (
+          {sceneState.showDoneButton && offeredCount >= OFFERINGS && (
             <button className="done-cooking-button" onClick={completeGame}>
               🎉 All Done!
             </button>

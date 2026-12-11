@@ -349,7 +349,7 @@ function FestivalPianoContent({ sceneState, sceneActions, onComplete, onNavigate
     sceneActions.updateState({ completed: true, phase: 'complete', stars: 0 });
     const profileId = localStorage.getItem('activeProfileId');
     if (profileId) {
-      const result = { completed: true, stars: 0 };
+      const result = { completed: true, stars: 3 }; // 0 stars reads as corrupted progress
       ProgressManager.updateSceneCompletion(profileId, 'festival-square', 'game1', result);
       GameStateManager.saveGameState('festival-square', 'game1', result);
     }

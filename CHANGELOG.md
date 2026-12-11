@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-11] - Modak cooking: gestures and offering (branch festival-square-fixes)
+**Touched:** ModakCookingGame.jsx/.css, useCookingGesture.js, FestivalPianoGame.jsx
+**Changed:** circle to stir/mix, press-and-hold to flatten, swipe up to shape (3 taps also works); ends by offering 5 modaks to Ganesha; Start Over/Play Again now reset the cooking steps; piano saves 3 stars, not 0.
+**Open:** iPad check of the gestures. New text lines need voice. Existing setState-in-render warning from the steam timer.
+
 ## [2026-12-11] - Lotus Square: progress save, 3-2-1 countdown, mandap font (branch festival-square-fixes)
 **Touched:** FestivalPianoGame.jsx, ModakCookingGame.jsx, FestivalRangoliGame.jsx, MandapDecorationGame.jsx/.css
 **Changed:** piano and modak now save progress on completion; all four games show the 3-2-1 countdown on return (piano also stops and replays its tune); mandap uses Baloo 2.
