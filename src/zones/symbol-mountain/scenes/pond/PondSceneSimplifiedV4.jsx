@@ -1529,7 +1529,7 @@ const PondSceneContent = ({
 
     setReedsDragActive(false);
     setReedsProgress(1);
-    playGlow();
+    sfx.play('flowersPart');
     playChime();
     setWaterStage(2);
 

@@ -63,6 +63,10 @@ function SoftBurst({ x, y, color, delay }) {
 function useShells(show) {
   const [shells, setShells] = useState([]);
 
+  // Load the files before the fireworks start, else the first play is the synthesized stand-in.
+  // 'beforeMandala' is Modak's role for the same moment.
+  useEffect(() => { sfx.preload(['celebration', 'beforeMandala']); }, []);
+
   useEffect(() => {
     if (!show) { setShells([]); return; }
     // Every scene's fireworks sound the same; a scene's own call at the same moment is dropped by the engine.

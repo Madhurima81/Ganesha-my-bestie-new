@@ -71,6 +71,7 @@ export const ROLES = {
   rockMoves:    { src: `${SFX_DIR}sfx-rock-moves.mp3`,      vol: 0.6,  priority: 0, fallback: () => {} },
   flowerBrush:  { src: `${SFX_DIR}sfx-flower-brush.mp3`,    vol: 0.5,  priority: 0, fallback: () => {} }, // Pond: swiping the flowers
   lotusBloom:   { src: `${SFX_DIR}sfx-lotus-bloom.mp3`,     vol: 0.55, priority: 0, fallback: () => {} }, // Pond: the bud opens
+  flowersPart: { src: `${SFX_DIR}sfx-flowers-part.mp3`,    vol: 0.8,  priority: 3, fallback: synthGlow }, // Pond: the flowers have parted
   beforeMandala:{ src: `${SFX_DIR}sfx-celebration-gentle-loud.mp3`,  vol: 0.7, priority: 4, fallback: () => {} },
   frogHop:     { src: `${ROLE2_DIR}sfx-frog-hop.mp3`,     vol: 0.35, priority: 0, fallback: synthTap },
   // The file runs 3.0s; the cue is capped to 1.1s with a natural 0.45s fade so the full word never plays under it.
@@ -88,7 +89,7 @@ const VO_DUCK_FACTOR = 0.7;
 // They are DROPPED, never held or replayed afterwards (a late "place" or error cue would be confusing).
 const DROP_DURING_SANSKRIT = new Set(['bushRustle', 'flowerDrop', 'branchMove', 'marshStep', 'flowersAll', 'templeBell', 'bellyGlow', 'garlandPetal', 'rockMoves', 'flowerBrush', 'lotusBloom', 'tap', 'select', 'idleHint', 'softWrong', 'place', 'animalCow', 'animalElephant', 'animalMonkey', 'animalPeacock']);
 // Reward effects are skipped during Sanskrit so pronunciation stays clear.
-const REWARD_DURING_SANSKRIT = new Set(['correct', 'discovery', 'bloom', 'powerUnlock', 'emotionalGlow', 'celebration', 'zoneComplete', 'frogReunion', 'revealSoft', 'revealCollect', 'beforeMandala']);
+const REWARD_DURING_SANSKRIT = new Set(['correct', 'discovery', 'bloom', 'powerUnlock', 'emotionalGlow', 'celebration', 'zoneComplete', 'frogReunion', 'flowersPart', 'revealSoft', 'revealCollect', 'beforeMandala']);
 let _sanskritEl = null;       // the <audio> currently speaking a syllable/word
 
 const _howls = {};

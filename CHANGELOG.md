@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-11]
+**Touched:** sfx.js, sfxNames.js, FireworksCompletion.jsx, PondSceneSimplifiedV4.jsx, sfx-flowers-part.mp3
+**Changed:** Pond: new sound when the flowers part (replaces power unlock there). Fireworks sound is preloaded so the first play is not the synth stand-in.
+**Open:** listen to both in the pond scene on the staging preview.
+
 ## [2026-12-11] - Eye game mango flight, Flower Journey Mooshika size
 **Touched:** EyesPopUpGame.jsx, FlowerJourneyGame2.css
 **Changed:** the mango now flies in front of the monkey (it slipped behind and seemed to vanish); Mooshika keeps the marsh size in the belly-feelings scene instead of growing.
