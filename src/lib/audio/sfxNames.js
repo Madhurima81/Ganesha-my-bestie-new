@@ -7,7 +7,7 @@ export const ROLE_IDS = [
   'correct', 'discovery', 'bloom', 'powerUnlock', 'emotionalGlow',
   'celebration', 'zoneComplete', 'frogHop', 'frogReunion',
   'animalCow', 'animalElephant', 'animalMonkey', 'animalPeacock',
-  'holdCalm', 'bushRustle', 'flowerDrop', 'branchMove', 'marshStep', 'flowersAll', 'templeBell', 'bellyGlow', 'revealSoft', 'revealCollect', 'garlandPetal', 'beforeMandala',
+  'holdCalm', 'bushRustle', 'flowerDrop', 'branchMove', 'marshStep', 'flowersAll', 'templeBell', 'bellyGlow', 'revealSoft', 'revealCollect', 'garlandPetal', 'holdRock', 'rockMoves', 'flowerBrush', 'lotusBloom', 'beforeMandala',
 ];
 
 // Old key names -> role. Lets every existing scene keep working untouched.

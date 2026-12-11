@@ -135,3 +135,4 @@ Locked calls — check here before re-litigating. Don't re-ask Claude about thes
 [2026-12-11] - Tap stays public/audio/sfx/sfx-tap.mp3 - approved as is - do not revisit unless Madhurima asks.
 [2026-12-11] - Symbol reveal sound is public/audio/sfx/sfx-reveal-onebeat-long.mp3 (ElevenLabs take #3, first beat only, long fade), played as the shared reveal card appears - approved - do not revisit unless Madhurima asks.
 [2026-12-11] - Mooshika press-and-hold sound is public/audio/sfx/sfx-hold-gentle.mp3 (continuous take #2, boosted) - approved, replaces the singing bowl - do not revisit unless Madhurima asks.
+[2026-12-11] - Pond flower swipe sound is public/audio/sfx/sfx-flower-brush.mp3 (silky brushing #2, boosted) - approved - do not revisit unless Madhurima asks.

@@ -31,6 +31,7 @@ import SimpleSceneManager from '../../../../lib/services/SimpleSceneManager';
 import useSceneReset from '../../../../lib/hooks/useSceneReset';
 import { getSceneResetConfig } from '../../../../lib/config/SceneResetConfigs';
 import { useGameSounds } from '../../../../lib/hooks/useGameSounds';
+import { sfx } from '../../../../lib/audio/sfx';
 import useVoiceGuidance from '../../../../lib/hooks/useVoiceGuidance';
 import { useGaneshaVoice } from '../../../../lib/hooks/useGaneshaVoice';
 import useAudioPreference from '../../../../lib/hooks/useAudioPreference';
@@ -520,6 +521,9 @@ const PondSceneContent = ({
   const [rockHoldProgress, setRockHoldProgress] = useState(0);
   const rockHoldRafRef = useRef(null);
   const rockHoldStartRef = useRef(null);
+  const rockHoldSoundRef = useRef(null); // stop() of the sound under the press and hold
+  const stopRockHoldSound = useCallback(() => { rockHoldSoundRef.current?.(); rockHoldSoundRef.current = null; }, []);
+  useEffect(() => { sfx.preload(['holdRock', 'rockMoves', 'flowerBrush', 'lotusBloom']); return stopRockHoldSound; }, [stopRockHoldSound]);
 
   const [reedsDragActive, setReedsDragActive] = useState(false);
   const [reedsProgress, setReedsProgress] = useState(0);
@@ -1404,8 +1408,8 @@ const PondSceneContent = ({
     }
     rockHoldStartRef.current = null;
 
-    playGlow();
-    playChime();
+    stopRockHoldSound();
+    sfx.play('rockMoves'); // one sound for the action: the boulder giving way
     rockHoldProgressRef.current = 1;
     setRockHoldProgress(1);
     setWaterStage(1);
@@ -1457,6 +1461,8 @@ const PondSceneContent = ({
     }
     sceneActions.updateState({ phase: PHASES.ROCK_MOVING });
     rockHoldStartRef.current = performance.now();
+    stopRockHoldSound();
+    rockHoldSoundRef.current = sfx.hold('holdRock', { delayMs: 120, swellMs: 700 });
 
     const tick = () => {
       if (!rockHoldStartRef.current) return;
@@ -1492,6 +1498,7 @@ const PondSceneContent = ({
 
   const handleRockHoldEnd = useCallback(() => {
     if (sceneStateRef.current?.rockMoved) return;
+    stopRockHoldSound();
 
     if (rockHoldRafRef.current) {
       cancelAnimationFrame(rockHoldRafRef.current);
@@ -1596,6 +1603,7 @@ const PondSceneContent = ({
       reedsMeaningfulInteractionRef.current = true;
       reedsDragLearnedRef.current = true;
       markMeaningfulInteraction();
+      sfx.play('flowerBrush'); // once per swipe, as the flowers start to move
     }
   }, [reedsDragActive, markMeaningfulInteraction]);
 
@@ -1627,8 +1635,7 @@ const PondSceneContent = ({
 
   const completeLotusBloom = useCallback(() => {
     if (!sceneActions) return;
-    playBloom();
-    playChime();
+    sfx.play('lotusBloom'); // one sound for the action: the petals opening
     triggerMiniGesture('victory', 'center', 2500);
     sceneActions.updateState({
       lotusBloomed: true,
