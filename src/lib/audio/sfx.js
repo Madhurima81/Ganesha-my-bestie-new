@@ -51,14 +51,20 @@ export const ROLES = {
   holdCalm:    { src: `${SFX_DIR}sfx-hold-bowl.mp3`,      vol: 0.5,  priority: 0, fallback: () => {} },
   // Modak bush swipe: a hand through leaves (1.4 s file, capped to 0.6 s with a soft fade). Interaction sound, never a reward.
   bushRustle:  { src: `${SFX_DIR}sfx-bush-rustle.mp3`,     vol: 0.5,  priority: 0, fallback: () => {}, maxMs: 600, fadeMs: 200 },
-  // A flower landing in the basket: the second chime of a soft "magical" sound (0.42 s). Same sound for every flower.
-  flowerDrop:  { src: `${SFX_DIR}sfx-flower-drop.mp3`,     vol: 0.5,  priority: 0, fallback: () => {} },
+  // A flower landing in the basket: one hollow bamboo knock (0.45 s). Same sound for every flower.
+  flowerDrop:  { src: `${SFX_DIR}sfx-flower-bamboo.mp3`,     vol: 0.5,  priority: 0, fallback: () => {} },
   // Modak branch: heard as the child pulls it down (first two movements of the recording, 1.8 s).
   branchMove:  { src: `${SFX_DIR}sfx-branch-move.mp3`,     vol: 0.5,  priority: 0, fallback: () => {} },
   // Modak marsh: Mooshika lands on a safe spot (0.7 s of a wet, muddy step).
   marshStep:   { src: `${SFX_DIR}sfx-marsh-step.mp3`,      vol: 0.5,  priority: 0, fallback: () => {} },
   // Modak garland: the garland reaches Ganesha (2.6 s bell, CC0 recording). The line follows the strike.
   templeBell:  { src: `${SFX_DIR}sfx-temple-bell.mp3`,     vol: 0.6,  priority: 0, fallback: () => {} },
+  // Modak belly beat: all six flowers are in, heard before the feelings line (bamboo wind chimes, 2 s).
+  flowersAll:  { src: `${SFX_DIR}sfx-flowers-bamboo.mp3`,     vol: 0.5,  priority: 0, fallback: () => {} },
+  // Modak natural set (bamboo, kalimba, breeze). No metallic sounds.
+  bellyGlow:    { src: `${SFX_DIR}sfx-belly-breeze.mp3`,    vol: 0.5,  priority: 0, fallback: () => {} },
+  revealSoft:   { src: `${SFX_DIR}sfx-reveal-kalimba.mp3`,  vol: 0.5,  priority: 2, fallback: () => {} },
+  beforeMandala:{ src: `${SFX_DIR}sfx-before-mandala.mp3`,  vol: 0.55, priority: 4, fallback: () => {} },
   frogHop:     { src: `${ROLE2_DIR}sfx-frog-hop.mp3`,     vol: 0.35, priority: 0, fallback: synthTap },
   // The file runs 3.0s; the cue is capped to 1.1s with a natural 0.45s fade so the full word never plays under it.
   frogReunion: { src: `${ROLE2_DIR}sfx-frog-reunion.mp3`, vol: 0.40, priority: 1, fallback: synthChime, maxMs: 1100, fadeMs: 450 },
@@ -73,9 +79,9 @@ const VO_DUCK_FACTOR = 0.7;
 
 // Sanskrit safety net: while a syllable/word is being spoken, small effects must not land on top of it.
 // They are DROPPED, never held or replayed afterwards (a late "place" or error cue would be confusing).
-const DROP_DURING_SANSKRIT = new Set(['bushRustle', 'flowerDrop', 'branchMove', 'marshStep', 'templeBell', 'tap', 'select', 'idleHint', 'softWrong', 'place', 'animalCow', 'animalElephant', 'animalMonkey', 'animalPeacock']);
+const DROP_DURING_SANSKRIT = new Set(['bushRustle', 'flowerDrop', 'branchMove', 'marshStep', 'flowersAll', 'templeBell', 'bellyGlow', 'tap', 'select', 'idleHint', 'softWrong', 'place', 'animalCow', 'animalElephant', 'animalMonkey', 'animalPeacock']);
 // Reward effects are skipped during Sanskrit so pronunciation stays clear.
-const REWARD_DURING_SANSKRIT = new Set(['correct', 'discovery', 'bloom', 'powerUnlock', 'emotionalGlow', 'celebration', 'zoneComplete', 'frogReunion']);
+const REWARD_DURING_SANSKRIT = new Set(['correct', 'discovery', 'bloom', 'powerUnlock', 'emotionalGlow', 'celebration', 'zoneComplete', 'frogReunion', 'revealSoft', 'beforeMandala']);
 let _sanskritEl = null;       // the <audio> currently speaking a syllable/word
 
 const _howls = {};

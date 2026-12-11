@@ -499,8 +499,8 @@ const NewModakSceneMVPContent = ({
   const { countdownValue } = useResumeCountdown(RESUME_DELAY_MS / 1000);
 
   const playUiTap = playTap;
-  const playRevealBloom = useCallback(() => playSfx('revealBloom'), [playSfx]);
-  const playCelebrationSfx = useCallback(() => playSfx('celebration'), [playSfx]);
+  const playRevealSound = useCallback(() => playSfx('revealSoft'), [playSfx]);
+  const playCelebrationSfx = useCallback(() => playSfx('beforeMandala'), [playSfx]);
 
   const { isAudioOn, toggleAudio } = useAudioPreference();
   const { speak, stop: stopSpokenVoice, mute: muteSpokenVoice } = useGaneshaVoice();
@@ -832,7 +832,7 @@ const NewModakSceneMVPContent = ({
       }, 'live');
       if (!shown) return;
       calmRevealFiredRef.current = true;
-      playRevealBloom();
+      playRevealSound();
       setShowSparkle(null);
     };
     expectReveal('mooshika', () => ({
@@ -848,7 +848,7 @@ const NewModakSceneMVPContent = ({
       safeSetTimeout(showMooshikaReveal, Math.max(CALM_REVEAL_GAP_MS, gifDoneIn));
     });
     safeSetTimeout(showMooshikaReveal, CALM_REVEAL_FALLBACK_MS);
-  }, [clearMushikaDartTimer, clearMushikaHoldLoop, expectReveal, idleHintsEnabled, playRevealBloom, playVoice, safeSetTimeout, sceneActions, showRevealOnce, stopIdleTimer, stopVoice, triggerMiniGesture]);
+  }, [clearMushikaDartTimer, clearMushikaHoldLoop, expectReveal, idleHintsEnabled, playRevealSound, playVoice, safeSetTimeout, sceneActions, showRevealOnce, stopIdleTimer, stopVoice, triggerMiniGesture]);
 
   const tickMushikaHold = useCallback(() => {
     if (!mushikaHoldStartRef.current) return;
@@ -970,7 +970,7 @@ const NewModakSceneMVPContent = ({
       affirmation: MODAK_VO.bellyPower,
       sidebarTarget: getSidebarTarget('belly')
     }), 'live');
-    playRevealBloom();
+    playRevealSound();
     sceneActions.updateState({
       flowers: 6,
       discoveredSymbols: { ...sceneState.discoveredSymbols, belly: true },
@@ -984,7 +984,7 @@ const NewModakSceneMVPContent = ({
       affirmation: MODAK_VO.bellyPower,
       sidebarTarget: getSidebarTarget('belly')
     }, 'live');
-  }, [expectReveal, playRevealBloom, sceneActions, sceneState.discoveredSymbols, showRevealOnce]);
+  }, [expectReveal, playRevealSound, sceneActions, sceneState.discoveredSymbols, showRevealOnce]);
 
   const handleGame3Complete = useCallback(() => {
     expectReveal('modak', () => ({
@@ -999,7 +999,7 @@ const NewModakSceneMVPContent = ({
       phase: PHASES.MODAK_REVEAL,
       progress: { percentage: 85 }
     });
-    playRevealBloom();
+    playRevealSound();
     setShowSparkle('modak-appear');
     showRevealOnce('modak', {
       symbolId: 'modak',
@@ -1009,7 +1009,7 @@ const NewModakSceneMVPContent = ({
       sidebarTarget: getSidebarTarget('modak')
     }, 'live');
     safeSetTimeout(() => setShowSparkle(null), 1600);
-  }, [expectReveal, playRevealBloom, safeSetTimeout, sceneActions, sceneState.discoveredSymbols, showRevealOnce]);
+  }, [expectReveal, playRevealSound, safeSetTimeout, sceneActions, sceneState.discoveredSymbols, showRevealOnce]);
 
   // ------------------------------------------------------------------
   // SymbolAutoReveal owns the reveal-card VO ("Say with me, <affirmation>")
@@ -1223,7 +1223,7 @@ const NewModakSceneMVPContent = ({
         affirmation: MODAK_VO.guidePower, sidebarTarget: getSidebarTarget('mooshika')
       }, 'restore');
       safeSetTimeout(() => {
-        playRevealBloom();
+        playRevealSound();
         showRevealOnce('mooshika', {
           symbolId: 'mooshika',
           symbolImage: symbolMooshikaColored,
@@ -1241,7 +1241,7 @@ const NewModakSceneMVPContent = ({
         affirmation: MODAK_VO.bellyPower, sidebarTarget: getSidebarTarget('belly')
       }, 'restore');
       safeSetTimeout(() => {
-        playRevealBloom();
+        playRevealSound();
         showRevealOnce('belly', {
           symbolId: 'belly',
           symbolImage: symbolBellyColored,
@@ -1259,7 +1259,7 @@ const NewModakSceneMVPContent = ({
         affirmation: MODAK_VO.modakPower, sidebarTarget: getSidebarTarget('modak')
       }, 'restore');
       safeSetTimeout(() => {
-        playRevealBloom();
+        playRevealSound();
         sceneActions.updateState({ phase: PHASES.MODAK_REVEAL });
         showRevealOnce('modak', {
           symbolId: 'modak',

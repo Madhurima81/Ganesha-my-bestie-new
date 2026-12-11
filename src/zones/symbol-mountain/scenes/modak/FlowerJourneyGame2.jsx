@@ -1148,7 +1148,7 @@ export default function FlowerJourneyGame2({
     if (branchHoldTimerRef.current) { clearTimeout(branchHoldTimerRef.current); branchHoldTimerRef.current = null; }
     setBranchHolding(false);
   }, []);
-  useEffect(() => { sfx.preload(['bushRustle', 'flowerDrop', 'branchMove', 'marshStep']); }, []);
+  useEffect(() => { sfx.preload(['bushRustle', 'flowerDrop', 'branchMove', 'marshStep', 'flowersAll', 'bellyGlow']); }, []);
 
   const finishBranchChallenge = useCallback(() => {
     if (branchCompletedRef.current) return;
@@ -1460,6 +1460,9 @@ export default function FlowerJourneyGame2({
     (async () => {
       await wait(600);
       if (cancelled) return;
+      sfx.play('flowersAll'); // all six flowers are in: the bamboo chimes first, then the feelings line
+      await wait(1800);
+      if (cancelled) return;
 
       // All 6 emojis pop in one by one while VO.bellyReflection names them,
       // ~320ms apart so all six are up by ~2s into the line.
@@ -1487,6 +1490,9 @@ export default function FlowerJourneyGame2({
       await wait(300);
       if (cancelled) return;
       setBellyBeat(7);
+      sfx.play('bellyGlow'); // soft breeze as the belly lights up, before the line
+      await wait(1000);
+      if (cancelled) return;
       await speakAsync(VO.bellyHeld);
 
       await wait(450);

@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-11] - Modak natural sound set
+**Touched:** sfx.js, sfxNames.js, FlowerJourneyGame2.jsx, NewModakSceneV7.jsx, public/audio/sfx/
+**Changed:** bamboo knock per flower, bamboo chimes when all six are in, breeze as the belly glows, kalimba on symbol reveals, new sound before the mandala. No metallic sounds.
+**Open:** judge by ear on the iPad.
+
 ## [2026-12-10] - Modak sound effects, second pass
 **Touched:** FlowerJourneyGame2.jsx/.css, GarlandGame3.jsx, sfx.js, sfxNames.js, public/audio/sfx/
 **Changed:** soft chime as flowers land (basket and garland), branch sound on pull (no bowl there), muddy step in the marsh, temple bell when the garland reaches Ganesha, shorter bush rustle; lines follow the sounds; flowers fly 1.5 s with two spins. Fixed bush/branch flowers not flying (refs read before the flowers rendered / flowers removed on success).
