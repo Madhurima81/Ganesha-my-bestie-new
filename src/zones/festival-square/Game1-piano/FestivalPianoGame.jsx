@@ -51,6 +51,10 @@ const SONG = {
   ]
 };
 const NOTE_MS = 600;
+// The four parts, then the child plays the whole refrain in one go.
+const ROUNDS = [...SONG.phrases, SONG.phrases.flat()];
+const ROUND_TIMING = [...SONG.phraseTiming, SONG.phraseTiming.flat()];
+const FINALE = SONG.phrases.length;
 const DEMO_NOTE_MS = 380;
 
 function FestivalPianoContent({ sceneState, sceneActions, onComplete, onNavigate, zoneId, sceneId }) {
@@ -69,6 +73,7 @@ function FestivalPianoContent({ sceneState, sceneActions, onComplete, onNavigate
   const [freePlaying, setFreePlaying] = useState(false);
   const [showSceneCompletion, setShowSceneCompletion] = useState(false);
 
+  const [level, setLevel] = useState('follow'); // 'follow' = next key glows; 'memory' = from memory
   const audioRef = useRef(null);
   const oscillatorsRef = useRef(new Set());
   const timersRef = useRef(new Set());
@@ -155,7 +160,7 @@ function FestivalPianoContent({ sceneState, sceneActions, onComplete, onNavigate
     clearTimers(timersRef);
     if (!preserveHints) clearTimers(hintTimersRef);
     stopNotes();
-    const timing = phraseNumber == null ? null : SONG.phraseTiming[phraseNumber];
+    const timing = phraseNumber == null ? null : ROUND_TIMING[phraseNumber];
     let noteStartMs = 0;
     ids.forEach((id, index) => {
       const startMs = noteStartMs;
@@ -187,7 +192,7 @@ function FestivalPianoContent({ sceneState, sceneActions, onComplete, onNavigate
       setHintLevel(2);
       demoRef.current = true;
       setIsDemo(true);
-      playSequence(SONG.phrases[index], {
+      playSequence(ROUNDS[index], {
         preserveHints: true,
         phraseNumber: index,
         after: () => { demoRef.current = false; setIsDemo(false); }
@@ -205,7 +210,7 @@ function FestivalPianoContent({ sceneState, sceneActions, onComplete, onNavigate
     setIsDemo(true);
     setHintLevel(0);
     if (!keepStep) { stepRef.current = 0; setStepIndex(0); }
-    playSequence(SONG.phrases[index], {
+    playSequence(ROUNDS[index], {
       phraseNumber: index,
       after: () => {
         demoRef.current = false;
@@ -265,7 +270,7 @@ function FestivalPianoContent({ sceneState, sceneActions, onComplete, onNavigate
   const onKey = (key) => {
     if (pausedRef.current || isDemo || isHearingTune || freePlaying || isComplete || showSceneCompletion) return;
     if (screenRef.current === 'challenge') {
-      const phrase = SONG.phrases[phraseRef.current];
+      const phrase = ROUNDS[phraseRef.current];
       const expected = phrase?.[stepRef.current];
       if (!expected) return;
       playNote(key);
@@ -290,12 +295,13 @@ function FestivalPianoContent({ sceneState, sceneActions, onComplete, onNavigate
       setStepIndex(nextStep);
       if (nextStep === phrase.length) {
         demoRef.current = true; setIsDemo(true); // block rapid taps during transition
-        if (phraseRef.current === SONG.phrases.length - 1) {
+        if (phraseRef.current === FINALE) {
           completedRef.current = true;
           schedule(() => { setIsDemo(false); setIsComplete(true); }, 650);
         } else {
           const nextPhrase = phraseRef.current + 1;
           phraseRef.current = nextPhrase; setPhraseIndex(nextPhrase);
+          if (nextPhrase === FINALE) { songNotesRef.current = []; stepRef.current = 0; setStepIndex(0); }
           schedule(() => startPhrase(nextPhrase), 850);
         }
       } else {
@@ -365,12 +371,15 @@ function FestivalPianoContent({ sceneState, sceneActions, onComplete, onNavigate
     <h1>Make Music with Ganesha</h1>
     <div className="fp-modes">
       <button className="fp-mode" onClick={startFree}><span className="fp-mode-icon">♫</span><strong>Free Play</strong><small>Make your own music</small></button>
-      <button className="fp-mode" onClick={startChallenge}><span className="fp-mode-icon">♪</span><strong>Play with Ganesha</strong><small>Listen and repeat</small></button>
+      <button className="fp-mode" onClick={() => { setLevel('follow'); startChallenge(); }}><span className="fp-mode-icon">✨</span><strong>Follow the Lights</strong><small>Tap the glowing key</small></button>
+      <button className="fp-mode" onClick={() => { setLevel('memory'); startChallenge(); }}><span className="fp-mode-icon">♪</span><strong>Play from Memory</strong><small>Listen and repeat</small></button>
     </div>
     <button className="fp-text-button" onClick={() => onNavigate?.('zone-welcome')}>Back to Festival Square</button>
   </div>;
 
-  const phrase = SONG.phrases[phraseIndex] || [];
+  const phrase = ROUNDS[phraseIndex] || [];
+  const isFinale = phraseIndex === FINALE;
+  const litDiyas = isComplete ? FINALE : phraseIndex;
   const nextCorrect = phrase[stepIndex];
   return <GameLayout
     zoneId={zoneId}
@@ -386,8 +395,11 @@ function FestivalPianoContent({ sceneState, sceneActions, onComplete, onNavigate
         <div className="fp-head-copy">
           <h1>{screen === 'challenge' ? SONG.name : 'Make Your Music'}</h1>
           {screen === 'challenge' ? <>
-            <p className="fp-status" aria-live="polite">{isDemo ? "Ganesha's turn — listen" : (hintLevel === 1 ? 'Remember the tune? Try a note!' : hintLevel >= 3 ? 'Try the glowing key' : 'Your turn!')}</p>
-            <p className="fp-progress">Part {phraseIndex + 1} of {SONG.phrases.length}</p>
+            <p className="fp-status" aria-live="polite">{isDemo ? (isFinale ? 'Now the whole song! Listen first' : "Ganesha's turn — listen") : level === 'follow' ? 'Tap the glowing key' : (hintLevel === 1 ? 'Remember the tune? Try a note!' : hintLevel >= 3 ? 'Try the glowing key' : 'Your turn!')}</p>
+            <p className="fp-progress">{isFinale ? 'The whole song' : `Part ${phraseIndex + 1} of ${FINALE}`}</p>
+            <div className="fp-diyas" role="img" aria-label={`${litDiyas} of ${FINALE} lamps lit`}>
+              {SONG.phrases.map((_, i) => <span key={i} className={i < litDiyas ? 'lit' : ''}>🪔</span>)}
+            </div>
             <div className="fp-dots" aria-label={`${stepIndex} of ${phrase.length} notes completed`}>
               {phrase.map((_, i) => <span key={i} className={i < stepIndex ? 'done' : ''} />)}
             </div>
@@ -400,7 +412,7 @@ function FestivalPianoContent({ sceneState, sceneActions, onComplete, onNavigate
       >Hear Again</button>}
       <div className="fp-keyboard" role="group" aria-label="Five musical keys">
         {KEYS.map(k => <button key={k.id} type="button"
-          className={`fp-key ${activeKey === k.id ? 'active' : ''} ${screen === 'challenge' && !isDemo && hintLevel >= 3 && nextCorrect === k.id ? 'fp-hint' : ''}`}
+          className={`fp-key ${activeKey === k.id ? 'active' : ''} ${screen === 'challenge' && !isDemo && !isComplete && (level === 'follow' || hintLevel >= 3) && nextCorrect === k.id ? 'fp-hint' : ''}`}
           style={{ '--fp-key-color': k.color }}
           disabled={paused || isDemo || isHearingTune || freePlaying || isComplete}
           onClick={() => onKey(k)} aria-label={`${k.sargam}, ${k.western}`}>

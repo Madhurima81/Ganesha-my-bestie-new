@@ -48,3 +48,11 @@
 @media(prefers-reduced-motion: reduce) { .fp-key, .fp-mode { transition: none; } .fp-key.fp-hint { animation: none; outline: 4px solid #FFE168; } }
 /* Touch targets: every button at least 60px tall (project rule) */
 .fp-hear, .fp-controls button, .fp-complete-actions button { min-height: 60px; }
+
+/* Levels, lamps and the whole-song round */
+.festival-piano-game .fp-modes { grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(840px, 94vw); }
+.festival-piano-game .fp-dots { flex-wrap: wrap; max-width: 260px; }
+.festival-piano-game .fp-diyas { display: flex; gap: 12px; margin: 4px 0 8px; font-size: clamp(24px, 4vw, 38px); }
+.festival-piano-game .fp-diyas span { filter: grayscale(1); opacity: 0.4; }
+.festival-piano-game .fp-diyas span.lit { filter: drop-shadow(0 0 10px #FFB300); opacity: 1; }
+@media (max-width: 600px) { .festival-piano-game .fp-modes { grid-template-columns: 1fr; } .festival-piano-game .fp-mode { min-height: 96px; } }

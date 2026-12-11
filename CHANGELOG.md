@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-11] - Piano: two levels, whole-song round, lamps (branch festival-square-fixes)
+**Touched:** FestivalPianoGame.jsx/.css
+**Changed:** Follow the Lights (next key glows) and Play from Memory; after four parts the child plays the whole refrain; a lamp lights per part; Hear My Tune replays that performance.
+**Open:** iPad and sound check by ear. Lamps use the emoji glyph; art may look better.
+
 ## [2026-12-11] - Mandap: guided path, item names, aarti (branch festival-square-fixes)
 **Touched:** MandapDecorationGame.jsx/.css, AartiMoment.jsx
 **Changed:** Puja Prep first (other missions locked until done, per profile); each placed item shows its name and meaning; Puja Prep ends with a three-circle aarti.
