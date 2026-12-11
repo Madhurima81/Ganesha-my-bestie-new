@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-11] - Lotus Square: progress save, 3-2-1 countdown, mandap font (branch festival-square-fixes)
+**Touched:** FestivalPianoGame.jsx, ModakCookingGame.jsx, FestivalRangoliGame.jsx, MandapDecorationGame.jsx/.css
+**Changed:** piano and modak now save progress on completion; all four games show the 3-2-1 countdown on return (piano also stops and replays its tune); mandap uses Baloo 2.
+**Open:** iPad check. Modak steam timer keeps running under the countdown. Rangoli and mandap still save only on Next Adventure. No narration yet.
+
 ## [2026-12-11] - Modak natural sound set
 **Touched:** sfx.js, sfxNames.js, FlowerJourneyGame2.jsx, NewModakSceneV7.jsx, public/audio/sfx/
 **Changed:** bamboo knock per flower, bamboo chimes when all six are in, breeze as the belly glows, kalimba on symbol reveals, new sound before the mandala. No metallic sounds.

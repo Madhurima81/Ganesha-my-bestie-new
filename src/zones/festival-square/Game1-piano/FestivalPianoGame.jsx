@@ -11,6 +11,11 @@ import listenIcon from '../assets/images/icons/listen-icon.png';
 import playIcon from '../assets/images/icons/play-icon.png';
 import createIcon from '../assets/images/icons/create-icon.png';
 import { getCompletionModal } from '../../../lib/config/content';
+import useAppVisibility from '../../../lib/hooks/useAppVisibility';
+import useResumeCountdown from '../../../lib/hooks/useResumeCountdown';
+import ResumeCountdown from '../../../lib/components/feedback/ResumeCountdown';
+import ProgressManager from '../../../lib/services/ProgressManager';
+import GameStateManager from '../../../lib/services/GameStateManager';
 
 // Mapping C–G to Sa–Pa assumes Sa=C. These are pitched keys, NOT five sampled instruments.
 const KEYS = [
@@ -247,6 +252,16 @@ function FestivalPianoContent({ sceneState, sceneActions, onComplete, onNavigate
     }
   };
 
+  // Tab/app switch: stop the sound, show 3-2-1, then replay the current part.
+  const { countdownValue } = useResumeCountdown(3);
+  useAppVisibility(
+    () => { stopPlayback(); setFreeRecording(false); },
+    () => {
+      if (screenRef.current === 'challenge' && !completedRef.current && !pausedRef.current) startPhrase(phraseRef.current, true);
+    },
+    { resumeDelay: 3000 }
+  );
+
   const onKey = (key) => {
     if (pausedRef.current || isDemo || isHearingTune || freePlaying || isComplete || showSceneCompletion) return;
     if (screenRef.current === 'challenge') {
@@ -332,6 +347,12 @@ function FestivalPianoContent({ sceneState, sceneActions, onComplete, onNavigate
   const finishScene = () => {
     stopPlayback();
     sceneActions.updateState({ completed: true, phase: 'complete', stars: 0 });
+    const profileId = localStorage.getItem('activeProfileId');
+    if (profileId) {
+      const result = { completed: true, stars: 0 };
+      ProgressManager.updateSceneCompletion(profileId, 'festival-square', 'game1', result);
+      GameStateManager.saveGameState('festival-square', 'game1', result);
+    }
     setShowSceneCompletion(true);
   };
   const completionContent = getCompletionModal('festival-square', 'game1');
@@ -359,6 +380,7 @@ function FestivalPianoContent({ sceneState, sceneActions, onComplete, onNavigate
     showMenuLabel showPauseButton onPause={pauseGame}
   >
     <div className="festival-piano-game fp-play">
+      <ResumeCountdown value={countdownValue} />
       <div className="fp-head">
         <img src={ganeshaGameScene} alt="Ganesha" className="fp-ganesha" />
         <div className="fp-head-copy">

@@ -16,6 +16,10 @@ import GamePauseMenu from '../components/GamePauseMenu';
 import ZoneBadgeButton from '../../../lib/components/navigation/ZoneBadgeButton';
 import useAudioPreference from '../../../lib/hooks/useAudioPreference';
 import useVoiceGuidance from '../../../lib/hooks/useVoiceGuidance';
+import useResumeCountdown from '../../../lib/hooks/useResumeCountdown';
+import ResumeCountdown from '../../../lib/components/feedback/ResumeCountdown';
+import ProgressManager from '../../../lib/services/ProgressManager';
+import GameStateManager from '../../../lib/services/GameStateManager';
 
 // Import assets
 import cookingBg from './assets/images/cooking-bg.png';
@@ -222,6 +226,7 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
   const [showMouseCelebration, setShowMouseCelebration] = useState(false);
   const [isShaking, setIsShaking] = useState(false);
   const [showPauseMenu, setShowPauseMenu] = useState(false);
+  const { countdownValue } = useResumeCountdown(3);
   const [showResumePopup, setShowResumePopup] = useState(false);
   const [resumeMessage, setResumeMessage] = useState('');
 
@@ -869,6 +874,12 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
 
   const completeGame = () => {
     sceneActions.updateState({ completed: true });
+    const profileId = localStorage.getItem('activeProfileId');
+    if (profileId) {
+      const result = { completed: true, stars: sceneState.stars || 13 };
+      ProgressManager.updateSceneCompletion(profileId, 'festival-square', 'game3', result);
+      GameStateManager.saveGameState('festival-square', 'game3', result);
+    }
     setShowSceneCompletion(true);
   };
 
@@ -1227,6 +1238,8 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
         <span>Start Over</span>
       </div>
 
+
+      <ResumeCountdown value={countdownValue} />
 
       {/* Game Pause Menu */}
       <GamePauseMenu

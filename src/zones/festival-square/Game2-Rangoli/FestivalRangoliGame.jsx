@@ -17,6 +17,8 @@ import GamePauseMenu from '../components/GamePauseMenu';
 import ZoneBadgeButton from '../../../lib/components/navigation/ZoneBadgeButton';
 import useAudioPreference from '../../../lib/hooks/useAudioPreference';
 import useVoiceGuidance from '../../../lib/hooks/useVoiceGuidance';
+import useResumeCountdown from '../../../lib/hooks/useResumeCountdown';
+import ResumeCountdown from '../../../lib/components/feedback/ResumeCountdown';
 import SceneManager from '../../../lib/components/scenes/SceneManager';
 import GameStateManager from '../../../lib/services/GameStateManager';
 import ProgressManager from '../../../lib/services/ProgressManager';
@@ -169,6 +171,7 @@ const FestivalRangoliContent = ({ sceneState, sceneActions, isReload, onComplete
   const [ganeshaMessage, setGaneshaMessage] = useState('');
   const [showGaneshaMessage, setShowGaneshaMessage] = useState(false);
   const [showPauseMenu, setShowPauseMenu] = useState(false);
+  const { countdownValue } = useResumeCountdown(3);
   const { resetScene } = useSceneReset(sceneActions, 'festival-square', 'game2', getSceneResetConfig('game2'));
   const completionModalContent = getCompletionModal('festival-square', 'game2');
   const completionIcons = ['learn-icon', 'draw-icon', 'design-icon'];
@@ -447,6 +450,7 @@ const FestivalRangoliContent = ({ sceneState, sceneActions, isReload, onComplete
       <div className="rangoli-background" />
 
       <ZoneBadgeButton variant="gameplay" zoneId="festival-square" onBack={() => onNavigate?.('zone-welcome')} />
+      <ResumeCountdown value={countdownValue} />
 
 
       {/* Opening Modal - Replaces Introduction Scene */}

@@ -11,6 +11,8 @@ import GamePauseMenu from '../components/GamePauseMenu';
 import ZoneBadgeButton from '../../../lib/components/navigation/ZoneBadgeButton';
 import useAudioPreference from '../../../lib/hooks/useAudioPreference';
 import useVoiceGuidance from '../../../lib/hooks/useVoiceGuidance';
+import useResumeCountdown from '../../../lib/hooks/useResumeCountdown';
+import ResumeCountdown from '../../../lib/components/feedback/ResumeCountdown';
 import SceneManager from '../../../lib/components/scenes/SceneManager';
 import GameStateManager from '../../../lib/services/GameStateManager';
 import ProgressManager from '../../../lib/services/ProgressManager';
@@ -781,6 +783,7 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
   const [timerActive, setTimerActive] = useState(false);
 
   const [showPauseMenu, setShowPauseMenu] = useState(false);
+  const { countdownValue } = useResumeCountdown(3);
   const { resetScene } = useSceneReset(sceneActions, 'festival-square', 'game4', getSceneResetConfig('game4'));
   const [showMissionComplete, setShowMissionComplete] = useState(false);
   const [completedMissionData, setCompletedMissionData] = useState(null);
@@ -1698,6 +1701,7 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
         )}
 
         <ZoneBadgeButton variant="gameplay" zoneId="festival-square" onBack={() => onNavigate?.('zone-welcome')} />
+        <ResumeCountdown value={countdownValue} />
 
 
 
