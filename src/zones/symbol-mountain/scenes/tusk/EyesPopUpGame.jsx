@@ -25,7 +25,8 @@ import yellowFlowerClusterImg from './assets/images-opt/margin35/eyes-game-v2/ye
 import { ANIMAL_POSITIONS } from './animalPositions';
 import { sfx } from '../../../../lib/audio/sfx';
 
-// The animal's own call, played the moment its happy GIF appears (feather -> peacock, mango -> monkey).
+// Sound on the tap that finds it, then the animal's sound as its happy GIF appears (peacock call / monkey chewing).
+const FOUND_SOUND_ROLE = { feather: 'featherRustle', mango: 'mangoPluck' };
 const ANIMAL_CALL_ROLE = { feather: 'animalPeacock', mango: 'animalMonkey' };
 
 const FLOW = {
@@ -939,6 +940,7 @@ const EyesPopUpGame = ({
     const remainingTarget = SEARCH_TARGETS.find((item) => item.id !== target.id && !foundIds.has(item.id));
     const isFinalFind = !remainingTarget;
 
+    sfx.play(FOUND_SOUND_ROLE[target.id]);
     foundIdsRef.current.add(target.id);
     // Save the moment the target is found (not when its journey animation ends) so Continue never
     // makes the child find it again.
@@ -972,7 +974,7 @@ const EyesPopUpGame = ({
     // pose change -> brief hold -> icon disappears, leaving just the
     // resolved animal.
     schedule(() => setCenteredTargets((prev) => [...prev, target.id]), 700); // hold, then start gliding to center
-    schedule(() => setCarriedTargets((prev) => [...prev, target.id]), 2100); // 700 + 900 glide + 500 pause at center
+    schedule(() => { setCarriedTargets((prev) => [...prev, target.id]); sfx.play('flyAiry'); }, 2100); // 700 + 900 glide + 500 pause at center; flying sound on the leg to the animal
     schedule(() => {
       setDeliveredTargets((prev) => [...prev, target.id]);
       sfx.play(ANIMAL_CALL_ROLE[target.id]);

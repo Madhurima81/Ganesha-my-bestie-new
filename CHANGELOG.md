@@ -1,5 +1,28 @@
 # CHANGELOG.md
 
+## [2026-12-11] - Longer eating sounds and looping animations; nest levels
+**Changed:** new 4s monkey/cow/elephant recordings; their success -anim.webp files now repeat the chew/drink frames (~4.2s). Nest sounds boosted and preloaded, feather lowered.
+**Open:** listen and watch on device; not committed.
+
+## [2026-12-11] - Ear game: louder cow, elephant/cow play twice
+**Changed:** both files now repeat once (4s), cow boosted; wait before the next round 2000 -> 2600 ms.
+**Open:** Madhurima may record longer 4s takes to replace the repeats; listen on device.
+
+## [2026-12-11] - Nest game: placement sounds
+**Touched:** TuskBeatPlayerLive.jsx, sfx.js, sfxNames.js, four new sfx-nest-*.mp3.
+**Changed:** one sound as each item settles into the nest (feather quietest); nothing on drag.
+**Open:** no baby-bird chirp (no sound chosen yet); listen on device; not committed.
+
+## [2026-12-11] - Ear game: wrong-bush, elephant and cow sounds
+**Touched:** EarsSoundMatchGame.jsx, sfx.js, sfxNames.js, three new files in public/audio/sfx (ear-wrong-bush, elephant-drink, cow-chew).
+**Changed:** wrong bush plays a soft rustle; correct choices play drinking / chewing (replacing the old webm animal calls). Files boosted. Eyes game flying sound moved to the leg to the animal.
+**Open:** listen on device; not committed. The listening-clue sounds are unchanged.
+
+## [2026-12-11] - Eyes game: monkey and peacock-feather sounds
+**Touched:** EyesPopUpGame.jsx, sfx.js, sfxNames.js, five new files in public/audio/sfx (mango-pluck, feather-rustle, fly-airy, monkey-chew, peacock-happy).
+**Changed:** tap plays pluck / feather rustle, flight plays the airy sound, arrival plays chewing / peacock call (these two replace the old webm animal calls). Quiet files were boosted.
+**Open:** listen on device; not committed; no production build run. Audio unit tests pass.
+
 ## [2026-12-11] - Ear game: wrong tap no longer doubles the sounds
 **Touched:** EarsSoundMatchGame.jsx, docs/KNOWN_PITFALLS.md
 **Changed:** the idle hint clock stops during the wrong-tap replay and counts again from its end; the automatic "play all three" no longer runs on top of it. Added KNOWN_PITFALLS 80.

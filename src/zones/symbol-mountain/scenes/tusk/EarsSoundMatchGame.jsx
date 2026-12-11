@@ -186,7 +186,7 @@ const INTRO_DELAY_MS = 700;
 // Slower reveal pacing — kids need time to actually see each pose before it
 // swaps to the next, and a real pause before the next round begins.
 const REVEAL_FRAME_MS = 950;
-const NEXT_ROUND_DELAY_MS = 2000;
+const NEXT_ROUND_DELAY_MS = 2600; // lets the 4s drinking / chewing sound (played twice) finish first
 const HINT_REPLAY_MS = 10000;
 const HINT_TEXT_MS = 18000;
 const HINT_TARGET_MS = 26000;
@@ -227,6 +227,8 @@ const EarsSoundMatchGame = ({
   const onSuccessDoneRef = useRef(onSuccessDone);
   onSuccessDoneRef.current = onSuccessDone;
   usePreloadPoses(POSE_ASSETS);
+  // Each of these plays once per game: have them loaded first (an unloaded sound is silent).
+  useEffect(() => { sfx.preload(['animalElephant', 'animalCow', 'earWrongBush']); }, []);
   // The game's own sounds are the question: warm them when the game mounts so the first play of each one is not
   // delayed by the download + decode of a freshly created Audio element (the three sounds played late).
   const warmAudioRef = useRef(new Map());
@@ -1047,6 +1049,7 @@ const EarsSoundMatchGame = ({
     if (zoneId !== round.targetZoneId) {
       setWrongZoneId(zoneId);
       schedule(() => setWrongZoneId(null), 520);
+      sfx.play('earWrongBush'); // soft leafy rustle, no error tone
 
       // A wrong choice is exploration, not a mistake to punish — help
       // escalates with repeated wrong choices: 1st = "Listen again." + all three sounds (no answer given),

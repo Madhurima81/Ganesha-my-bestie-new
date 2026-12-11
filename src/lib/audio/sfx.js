@@ -43,10 +43,20 @@ export const ROLES = {
   celebration: { src: `${SFX_DIR}sfx-celebration-gentle-loud.mp3`,    vol: 0.7, priority: 4, fallback: synthTwinkle },
   zoneComplete:{ src: `${SFX_DIR}sfx-celebration.wav`,    vol: 0.48, priority: 5, fallback: synthTwinkle },   // TODO own sound
   // Animal calls (recorded, 1.6-2.7s). Played when an animal is rescued / boards; never over Sanskrit (see DROP_DURING_SANSKRIT).
-  animalCow:      { src: '/audio/sound-cow.webm',      vol: 0.7, priority: 0, fallback: () => {} },
-  animalElephant: { src: '/audio/sound-elephant.webm', vol: 0.7, priority: 0, fallback: () => {} },
-  animalMonkey:   { src: '/audio/sound-monkey.webm',   vol: 0.7, priority: 0, fallback: () => {} },
-  animalPeacock:  { src: '/audio/sound-peacock.webm',  vol: 0.7, priority: 0, fallback: () => {} },
+  animalCow:      { src: `${SFX_DIR}sfx-cow-chew.mp3`,       vol: 1, priority: 0, fallback: () => {} },
+  animalElephant: { src: `${SFX_DIR}sfx-elephant-drink.mp3`, vol: 1, priority: 0, fallback: () => {} },
+  earWrongBush:   { src: `${SFX_DIR}sfx-ear-wrong-bush.mp3`, vol: 0.6,  priority: 0, fallback: () => {} }, // Ear game: wrong bush
+  // Nest game: one sound as each item settles into the nest (feather is the quietest).
+  nestTwig:    { src: `${SFX_DIR}sfx-nest-twig.mp3`,    vol: 1,   priority: 0, fallback: () => {} },
+  nestGrass:   { src: `${SFX_DIR}sfx-nest-grass.mp3`,   vol: 1,   priority: 0, fallback: () => {} },
+  nestLeaf:    { src: `${SFX_DIR}sfx-nest-leaf.mp3`,    vol: 1,   priority: 0, fallback: () => {} },
+  nestFeather: { src: `${SFX_DIR}sfx-nest-feather.mp3`, vol: 0.3, priority: 0, fallback: () => {} },
+  animalMonkey:   { src: `${SFX_DIR}sfx-monkey-chew.mp3`,   vol: 0.65, priority: 0, fallback: () => {} },
+  animalPeacock:  { src: `${SFX_DIR}sfx-peacock-happy.mp3`, vol: 0.4,  priority: 0, fallback: () => {} },
+  // Eyes game: the find (mango / feather) and its flight to the animal.
+  mangoPluck:    { src: `${SFX_DIR}sfx-mango-pluck.mp3`,    vol: 0.65, priority: 0, fallback: synthTap },
+  featherRustle: { src: `${SFX_DIR}sfx-feather-rustle.mp3`, vol: 0.65, priority: 0, fallback: synthTap },
+  flyAiry:       { src: `${SFX_DIR}sfx-fly-airy.mp3`,       vol: 0.55, priority: 0, fallback: () => {} },
   // Press-and-hold swell (soft continuous take #2). Started and stopped with sfx.hold(), never sfx.play().
   holdCalm:    { src: `${SFX_DIR}sfx-hold-gentle.mp3`,      vol: 0.5,  priority: 0, fallback: () => {} },
   // Modak bush swipe: a hand through leaves (1.4 s file, capped to 0.6 s with a soft fade). Interaction sound, never a reward.
@@ -87,7 +97,7 @@ const VO_DUCK_FACTOR = 0.7;
 
 // Sanskrit safety net: while a syllable/word is being spoken, small effects must not land on top of it.
 // They are DROPPED, never held or replayed afterwards (a late "place" or error cue would be confusing).
-const DROP_DURING_SANSKRIT = new Set(['bushRustle', 'flowerDrop', 'branchMove', 'marshStep', 'flowersAll', 'templeBell', 'bellyGlow', 'garlandPetal', 'rockMoves', 'flowerBrush', 'lotusBloom', 'tap', 'select', 'idleHint', 'softWrong', 'place', 'animalCow', 'animalElephant', 'animalMonkey', 'animalPeacock']);
+const DROP_DURING_SANSKRIT = new Set(['bushRustle', 'flowerDrop', 'branchMove', 'marshStep', 'flowersAll', 'templeBell', 'bellyGlow', 'garlandPetal', 'rockMoves', 'flowerBrush', 'lotusBloom', 'tap', 'select', 'idleHint', 'softWrong', 'place', 'animalCow', 'animalElephant', 'animalMonkey', 'animalPeacock', 'mangoPluck', 'featherRustle', 'flyAiry', 'earWrongBush', 'nestTwig', 'nestGrass', 'nestLeaf', 'nestFeather']);
 // Reward effects are skipped during Sanskrit so pronunciation stays clear.
 const REWARD_DURING_SANSKRIT = new Set(['correct', 'discovery', 'bloom', 'powerUnlock', 'emotionalGlow', 'celebration', 'zoneComplete', 'frogReunion', 'flowersPart', 'revealSoft', 'revealCollect', 'beforeMandala']);
 let _sanskritEl = null;       // the <audio> currently speaking a syllable/word

@@ -3,6 +3,7 @@ import './TuskNestSettle.css';
 import BeatPlayerGame from '../../../../lib/beatPlayer/BeatPlayerGame';
 import useAppVisibility from '../../../../lib/hooks/useAppVisibility';
 import { getTuskNestFlow } from './tuskNestFlowSelect';
+import { sfx } from '../../../../lib/audio/sfx';
 import './TuskPathGame.css'; // reuse the existing stage/background sizing rules
 
 // Shared animal idle art (same source used by Eyes/Ears games)
@@ -49,6 +50,9 @@ const ASSET_MAP = {
   'baby-bird-happy': babyBirdHappy,
 };
 
+const NEST_SOUNDS = ['nestTwig', 'nestGrass', 'nestLeaf', 'nestFeather']; // beat order
+const NEST_MOVE_MS = 400;
+
 // Tusk game — Bunny's baby bird lost its nest. Monkey, cow, elephant, and
 // peacock each keep one imperfect-but-useful thing beside them (a broken
 // twig, short grass, a torn leaf, a bent feather); the child drags each one
@@ -83,8 +87,12 @@ function TuskBeatPlayerLive({ isActive = true, isAudioOn = true, onGameComplete,
     return nest ? { left: `${nest.x}%`, top: `${nest.y}%` } : null;
   }, [flowJson]);
   const settleTimer = useRef(null);
-  useEffect(() => () => clearTimeout(settleTimer.current), []);
+  const soundTimer = useRef(null);
+  useEffect(() => { sfx.preload(NEST_SOUNDS); }, []); // each plays once: an unloaded sound is silent
+  useEffect(() => () => { clearTimeout(settleTimer.current); clearTimeout(soundTimer.current); }, []);
   const handleBeatComplete = useCallback((...args) => {
+    // args[0] = items placed so far. The sound waits for the item's glide into the nest (movementMs).
+    soundTimer.current = setTimeout(() => sfx.play(NEST_SOUNDS[args[0] - 1]), NEST_MOVE_MS);
     setSettle((s) => (s === 'a' ? 'b' : 'a'));
     clearTimeout(settleTimer.current);
     settleTimer.current = setTimeout(() => setSettle(null), 1100);
@@ -106,7 +114,7 @@ function TuskBeatPlayerLive({ isActive = true, isAudioOn = true, onGameComplete,
         isAudioOn={isAudioOn}
         isPaused={isPaused}
         autoAdvanceMs={650}
-        movementMs={400}
+        movementMs={NEST_MOVE_MS}
         reactionPauseMs={550}
         onComplete={onGameComplete}
         initialBeatPos={startBeat > 0 ? (resumeAtNextBeat ? startBeat : startBeat - 1) : 0}
