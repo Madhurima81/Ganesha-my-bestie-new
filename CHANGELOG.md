@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-11] - Mandap: guided path, item names, aarti (branch festival-square-fixes)
+**Touched:** MandapDecorationGame.jsx/.css, AartiMoment.jsx
+**Changed:** Puja Prep first (other missions locked until done, per profile); each placed item shows its name and meaning; Puja Prep ends with a three-circle aarti.
+**Open:** iPad check. Meanings and new lines are drafts, not voiced. Free Play unchanged. Puja Prep still saves no scene progress unless the game's completion screen is reached.
+
 ## [2026-12-11] - Modak cooking: gestures and offering (branch festival-square-fixes)
 **Touched:** ModakCookingGame.jsx/.css, useCookingGesture.js, FestivalPianoGame.jsx
 **Changed:** circle to stir/mix, press-and-hold to flatten, swipe up to shape (3 taps also works); ends by offering 5 modaks to Ganesha; Start Over/Play Again now reset the cooking steps; piano saves 3 stars, not 0.

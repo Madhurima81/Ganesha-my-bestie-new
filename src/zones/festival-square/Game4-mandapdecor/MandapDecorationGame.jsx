@@ -23,6 +23,8 @@ import { getSceneResetConfig } from '../../../lib/config/SceneResetConfigs';
 import PujaSidebar from './components/sidebars/PujaSidebar';
 import FixSidebar from './components/sidebars/FixSidebar';
 import MandapItem from './components/MandapItem';
+import AartiMoment from './AartiMoment';
+import { sfx } from '../../../lib/audio/sfx';
 import coconutIcon from '../assets/images/icons/mandap-coconut-icon.png';
 import diyaIcon from '../assets/images/icons/mandap-diya-icon.png';
 import flowerIcon from '../assets/images/icons/mandap-flower-icon.png';
@@ -786,6 +788,11 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
   const { countdownValue } = useResumeCountdown(3);
   const { resetScene } = useSceneReset(sceneActions, 'festival-square', 'game4', getSceneResetConfig('game4'));
   const [showMissionComplete, setShowMissionComplete] = useState(false);
+  const [showAarti, setShowAarti] = useState(false);
+  // Puja Prep is the guided first path; the other missions open once it is done.
+  const pujaKey = `gmb_mandap_puja_done_${localStorage.getItem('activeProfileId') || 'guest'}`;
+  const [pujaDone, setPujaDone] = useState(() => localStorage.getItem(pujaKey) === 'true');
+  const [lockedTip, setLockedTip] = useState(false);
   const [completedMissionData, setCompletedMissionData] = useState(null);
 
   const [isTrayCollapsed, setIsTrayCollapsed] = useState(false);
@@ -982,6 +989,7 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
     setShowStepSuccess(false);
     setLastCompletedStep(null);
     setShowSparkle(null);
+    setShowAarti(false);
   };
 
   // Auto-expand tray when entering a new category
@@ -1258,9 +1266,9 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
           setMissionStars(prev => prev + 5);
           setCompletedMissions(prev => ({ ...prev, [selectedMission.id]: true }));
           setCompletedMissionData({ name: selectedMission.name, starsEarned: 5 });
-          setShowMissionComplete(true);
+          setShowAarti(true);
         }
-      }, 4000);
+      }, 6000);
       return;
     }
 
@@ -1563,7 +1571,10 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
               <h1 className="mission-popup-title">
                 <span className="icon-bounce">🎯</span> Decoration Missions ✿
               </h1>
-              <p className="mission-popup-subtitle">Complete fun challenges to earn stars!</p>
+              <p className="mission-popup-subtitle" aria-live="polite">
+                {pujaDone ? 'Complete fun challenges to earn stars!'
+                  : lockedTip ? 'Do Puja Prep first, then this one opens!' : 'Start with Puja Prep!'}
+              </p>
             </div>
 
             {/* Invisible spacer to balance the header (keeps title centered) */}
@@ -1581,11 +1592,15 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
               if (mission.id === 'eco-mandap') colorClass = "theme-green";
               if (mission.id === 'light-challenge') colorClass = "theme-orange";
 
+              const locked = !pujaDone && mission.id !== 'puja-prep';
+
               return (
                 <div
                   key={mission.id}
-                  className={`mission-refined-card ${colorClass} ${isCompleted ? 'completed-glow' : ''}`}
+                  className={`mission-refined-card ${colorClass} ${isCompleted ? 'completed-glow' : ''} ${locked ? 'mandap-locked' : ''}`}
+                  aria-disabled={locked}
                   onClick={() => {
+                    if (locked) { setLockedTip(true); sfx.play('softWrong'); return; }
                     resetMissionState();
                     setSelectedMission(mission);
                     setShowMissionIntro(true);
@@ -1594,7 +1609,7 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
                   {/* Checkmark Badge if done */}
                   {isCompleted && <div className="mission-check-badge">✓</div>}
 
-                  <div className="mission-card-icon">{mission.icon}</div>
+                  <div className="mission-card-icon">{locked ? '🔒' : mission.icon}</div>
                   <h3 className="mission-card-title">{mission.name}</h3>
                   <p className="mission-card-desc">{mission.description}</p>
 
@@ -1778,10 +1793,20 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
                 <div style={{ fontSize: '60px' }}>✨</div>
               )}
 
-              <h2>Perfect!</h2>
-              <p>{lastCompletedStep.successMessage}</p>
+              <h2>{Object.values(DECORATION_CATEGORIES).flatMap(cat => cat.items)
+                .find(i => i.id === lastCompletedStep.item)?.name || 'Perfect!'}</h2>
+              <p>{lastCompletedStep.culturalNote || lastCompletedStep.successMessage}</p>
             </div>
           </div>
+        )}
+
+        {showAarti && (
+          <AartiMoment onDone={() => {
+            localStorage.setItem(pujaKey, 'true');
+            setPujaDone(true);
+            setShowAarti(false);
+            setShowMissionComplete(true);
+          }} />
         )}
 
         {/* Main Mandap Structure */}
