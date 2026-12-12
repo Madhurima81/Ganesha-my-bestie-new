@@ -95,7 +95,7 @@ export default defineConfig(({ command }) => ({
         // precached index.html and get offline.html even when the Wi-Fi is fine.
         ignoreURLParametersMatching: [/.*/],
         navigateFallback: '/offline.html',
-        navigateFallbackDenylist: [/^\/api\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/sfx-checklist/], // tester checklist is a real static page
         runtimeCaching: [
           // Scene/component chunks not in the app shell: fetched normally on
           // first visit to that scene, then served from cache after.
