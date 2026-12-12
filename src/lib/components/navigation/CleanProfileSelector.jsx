@@ -56,7 +56,6 @@ const CleanProfileSelector = ({
   const { isAudioOn, toggleAudio } = useAudioPreference();
 
   const voiceTimersRef = useRef([]);
-  const avatarAudioCtxRef = useRef(null);
 
   // 20 explorer friends — art lives at /images/new-explorer-<id>.webp (+ .png fallback).
   const animalAvatars = [
@@ -106,10 +105,6 @@ const CleanProfileSelector = ({
   useEffect(() => {
     return () => {
       voiceTimersRef.current.forEach(clearTimeout);
-      if (avatarAudioCtxRef.current?.close) {
-        avatarAudioCtxRef.current.close().catch(() => {});
-        avatarAudioCtxRef.current = null;
-      }
       window.speechSynthesis?.cancel();
     };
   }, []);
@@ -141,30 +136,7 @@ const CleanProfileSelector = ({
     const pulseTimer = setTimeout(() => setAvatarTapPulseId(null), 140);
     voiceTimersRef.current.push(pulseTimer);
 
-    try {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (Ctx) {
-        const ctx = avatarAudioCtxRef.current || new Ctx();
-        avatarAudioCtxRef.current = ctx;
-        if (ctx.state === 'suspended') {
-          ctx.resume?.().catch(() => {});
-        }
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(520, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.07);
-        gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.02, ctx.currentTime + 0.01);
-        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.08);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.08);
-      }
-    } catch (e) {
-      // non-blocking
-    }
+    playUiTap(0.22);
   };
 
   const loadProfiles = () => {

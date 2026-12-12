@@ -6,7 +6,7 @@ export const ROLE_IDS = [
   'tap', 'select', 'place', 'softWrong', 'idleHint', 'transition',
   'correct', 'discovery', 'bloom', 'powerUnlock', 'emotionalGlow',
   'celebration', 'zoneComplete', 'frogHop', 'frogReunion',
-  'animalCow', 'animalElephant', 'animalMonkey', 'animalPeacock', 'mangoPluck', 'featherRustle', 'flyAiry', 'earWrongBush', 'nestTwig', 'nestGrass', 'nestLeaf', 'nestFeather',
+  'animalCow', 'animalElephant', 'animalMonkey', 'animalPeacock', 'mangoPluck', 'featherRustle', 'flyAiry', 'earWrongBush', 'nestTwig', 'nestGrass', 'nestLeaf', 'nestFeather', 'mooshikaRide',
   'holdCalm', 'bushRustle', 'flowerDrop', 'branchMove', 'marshStep', 'flowersAll', 'templeBell', 'bellyGlow', 'revealSoft', 'revealCollect', 'garlandPetal', 'holdRock', 'rockMoves', 'flowerBrush', 'lotusBloom', 'flowersPart', 'padLand', 'holdLight', 'stoneHold', 'stoneShift', 'branchScrape', 'reedsRustle', 'logsLift', 'ropeTie', 'logsDown', 'plankPlace', 'symbolFound', 'beforeMandala',
 ];
 

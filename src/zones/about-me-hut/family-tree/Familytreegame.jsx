@@ -1151,7 +1151,7 @@ sceneState.isSequencePlaying,
  finalComparisonTimerRef.current = scheduleTimeout(() => {
  speakHint(FINAL_VO.comparison, { age: 7, style: 'child', moment: 'celebration' });
  finalComparisonTimerRef.current = null;
- }, 500);
+ }, 1400); // lets the Done! glow (audible about 1.5s) fade before the line starts
  }
  }
  // No cleanup that cancels the timer: setFinalRevealPlayed(true) above re-runs this effect, and its
@@ -1242,7 +1242,6 @@ sceneState.isSequencePlaying,
  const finishSequence = () => {
  if (!voDone || !animDone || finished) return;
  finished = true;
- playChime();
  sceneActions.updateState({
  justPlacedId: null,
  isSequencePlaying: false
@@ -1298,7 +1297,6 @@ sceneState.isSequencePlaying,
  const finishSequence = () => {
  if (!voDone || !animDone || finished) return;
  finished = true;
- playChime();
  sceneActions.updateState({
  justPlacedId: null,
  isSequencePlaying: false
@@ -1341,7 +1339,7 @@ sceneState.isSequencePlaying,
  ganeshaTreeDoneClickedRef.current = true;
  stopVoice();
  stopSpokenVoice();
- if (!resumed) { playChime(); setCompleteSparkleKey(k => k + 1); } // visual only: big gold shower on Continue
+ if (!resumed) { playTap(); setCompleteSparkleKey(k => k + 1); } // visual only: big gold shower on Continue
  sceneActions.checkpoint({ showTreeSparkles: false, showCelebration: null, ganeshaDoneTapped: true });
 
 // Muted: speakHint completes on the hook's silent timer, so the transition
@@ -2007,7 +2005,7 @@ if (window.matchMedia(PHONE_LANDSCAPE_QUERY).matches) setFamilyTrayOpen(true);
  style={getProfilePillBtnStyle('about-me-hut')}
  fullWidth={false}
  onClick={() => {
-   playTwinkle();
+   playTap();
    SimpleSceneManager.clearCurrentScene();
    sceneActions.updateState({ showingCompletionScreen: true, completed: true, stars: 3 });
    const profileId = GameStateManager.getCurrentProfile()?.id;

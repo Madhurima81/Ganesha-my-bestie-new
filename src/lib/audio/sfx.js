@@ -46,6 +46,7 @@ export const ROLES = {
   animalCow:      { src: `${SFX_DIR}sfx-cow-chew.mp3`,       vol: 1, priority: 0, fallback: () => {} },
   animalElephant: { src: `${SFX_DIR}sfx-elephant-drink.mp3`, vol: 1, priority: 0, fallback: () => {} },
   earWrongBush:   { src: `${SFX_DIR}sfx-ear-wrong-bush.mp3`, vol: 0.6,  priority: 0, fallback: () => {} }, // Ear game: wrong bush
+  mooshikaRide: { src: `${SFX_DIR}sfx-mooshika-ride.mp3`, vol: 0.5, priority: 0, fallback: () => {} }, // ride to a zone (3s)
   // Nest game: one sound as each item settles into the nest (feather is the quietest).
   nestTwig:    { src: `${SFX_DIR}sfx-nest-twig.mp3`,    vol: 1,   priority: 0, fallback: () => {} },
   nestGrass:   { src: `${SFX_DIR}sfx-nest-grass.mp3`,   vol: 1,   priority: 0, fallback: () => {} },

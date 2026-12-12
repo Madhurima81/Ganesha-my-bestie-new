@@ -4,7 +4,7 @@ import './CleanMapZone.css';
 import GestureDemo from '../lib/components/feedback/GestureDemo';
 import GameStateManager from '../lib/services/GameStateManager';
 import { GANESHA_POSE_ASSETS } from '../lib/config/ganeshaUsageSystem';
-import { isSfxOn } from '../lib/utils/soundPrefs';
+import { sfx } from '../lib/audio/sfx';
 import useFreshAnimSrc, { prefetchAnim } from '../lib/hooks/useFreshAnimSrc';
 import { ambience } from '../lib/audio/ambience';
 import { getVoClipUrl, playVoClip } from '../lib/audio/voClip';
@@ -129,6 +129,7 @@ const JOURNEY_COMPLETE_VO = [
   'And now you have a little of my wisdom to carry with you, wherever you go.',
 ];
 const JOURNEY_FIRST_LINE_MS = 6300;
+const JOURNEY_FIREWORKS_MS = 3500; // the closing message starts once the fireworks sound has finished
 
 
 const ZONE_ART_TO_ZONE_ID = {
@@ -199,111 +200,6 @@ const isZoneUnlocked = (zoneId, allProgress) => {
   if (zoneId === ZONE_IDS.TREEHOUSE) return false;
 
   return false;
-};
-
-const playUnlockChime = (intensity = 'normal', muted = false) => {
-  try {
-    if (typeof window === 'undefined') return;
-    if (muted) return;
-    const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextCtor) return;
-
-    const audioCtx = new AudioContextCtor();
-    const now = audioCtx.currentTime;
-    const outputGain = audioCtx.createGain();
-    outputGain.gain.setValueAtTime(0.0001, now);
-    outputGain.connect(audioCtx.destination);
-
-    const sequence = intensity === 'master'
-      ? [
-          { freq: 220, start: 0.00, dur: 0.28 },
-          { freq: 261.63, start: 0.16, dur: 0.36 },
-          { freq: 329.63, start: 0.32, dur: 0.48 },
-        ]
-      : [
-          { freq: 392, start: 0.00, dur: 0.20 },
-          { freq: 523.25, start: 0.14, dur: 0.24 },
-        ];
-
-    const peak = intensity === 'master' ? 0.08 : 0.05;
-    outputGain.gain.linearRampToValueAtTime(peak, now + 0.04);
-    outputGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.90);
-
-    sequence.forEach((note) => {
-      const osc = audioCtx.createOscillator();
-      const oscGain = audioCtx.createGain();
-      osc.type = intensity === 'master' ? 'triangle' : 'sine';
-      osc.frequency.setValueAtTime(note.freq, now + note.start);
-      oscGain.gain.setValueAtTime(0.0001, now + note.start);
-      oscGain.gain.linearRampToValueAtTime(0.7, now + note.start + 0.03);
-      oscGain.gain.exponentialRampToValueAtTime(0.0001, now + note.start + note.dur);
-      osc.connect(oscGain);
-      oscGain.connect(outputGain);
-      osc.start(now + note.start);
-      osc.stop(now + note.start + note.dur + 0.03);
-    });
-
-    setTimeout(() => {
-      audioCtx.close().catch(() => {});
-    }, 1200);
-  } catch (error) {
-    // Audio is best-effort only; unlock visuals should still run.
-  }
-};
-
-const playZoneClickSfx = (zoneState = 'active', muted = false) => {
-  try {
-    if (typeof window === 'undefined') return;
-    if (muted) return;
-    const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextCtor) return;
-
-    const audioCtx = new AudioContextCtor();
-    const now = audioCtx.currentTime;
-    const outputGain = audioCtx.createGain();
-    outputGain.gain.setValueAtTime(0.0001, now);
-    outputGain.connect(audioCtx.destination);
-
-    if (zoneState === 'locked' || zoneState === 'coming-soon') {
-      // Locked/coming-soon: gentle low thud (no punitive buzzer)
-      const osc = audioCtx.createOscillator();
-      const oscGain = audioCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(180, now);
-      oscGain.gain.setValueAtTime(0.0001, now);
-      oscGain.gain.linearRampToValueAtTime(0.025, now + 0.02);
-      oscGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
-      osc.connect(oscGain);
-      oscGain.connect(outputGain);
-      osc.start(now);
-      osc.stop(now + 0.2);
-    } else if (zoneState === 'active' || zoneState === 'in-progress' || zoneState === 'completed') {
-      // Unlocked/completed: soft invitation whoosh/chime
-      const notes = [
-        { freq: 392, start: 0.00, dur: 0.12, gain: 0.022 },
-        { freq: 523.25, start: 0.07, dur: 0.13, gain: 0.02 },
-      ];
-      notes.forEach((note) => {
-        const osc = audioCtx.createOscillator();
-        const oscGain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(note.freq, now + note.start);
-        oscGain.gain.setValueAtTime(0.0001, now + note.start);
-        oscGain.gain.linearRampToValueAtTime(note.gain, now + note.start + 0.02);
-        oscGain.gain.exponentialRampToValueAtTime(0.0001, now + note.start + note.dur);
-        osc.connect(oscGain);
-        oscGain.connect(outputGain);
-        osc.start(now + note.start);
-        osc.stop(now + note.start + note.dur + 0.02);
-      });
-    }
-
-    setTimeout(() => {
-      audioCtx.close().catch(() => {});
-    }, 320);
-  } catch (error) {
-    // SFX best-effort only
-  }
 };
 
 // Mushika pop position — where Mushika appears when each zone is tapped.
@@ -1011,6 +907,8 @@ const CleanMapZone = ({ onZoneSelect, onBackToWelcome, onGoToProfiles, onTWGOpen
   const [progressLoaded, setProgressLoaded] = useState(false);
   const [showJourneyCelebration, setShowJourneyCelebration] = useState(false);
   const journeyCelebrationStartedRef = useRef(false);
+  const journeyTimerRef = useRef(null);
+  useEffect(() => () => clearTimeout(journeyTimerRef.current), []);
   const [mapDebugMode, setMapDebugMode] = useState(false);
   const [propItems, setPropItems] = useState(loadSavedProps);
   const [overlayItems, setOverlayItems] = useState(loadSavedOverlays);
@@ -1384,7 +1282,7 @@ const CleanMapZone = ({ onZoneSelect, onBackToWelcome, onGoToProfiles, onTWGOpen
       // Persist before scheduling the feedback so later map visits cannot repeat it.
       if (profileId) writeMapFlag(getMapUnlockSeenKey(profileId, unseenUnlock));
       setUnlockingZones(prev => ({ ...prev, [unseenUnlock]: 'normal' }));
-      playUnlockChime('normal', !isSfxOn());
+      sfx.play('discovery');
       const unlockEvents = [];
       if (completionLine) unlockEvents.push({ text: completionLine, delay: 500 });
       unlockEvents.push({ text: MAP_ZONE_UNLOCK_VO[unseenUnlock], delay: completionLine ? 500 + MAP_COMPLETION_LINE_GAP_MS : 500 });
@@ -1476,12 +1374,16 @@ const CleanMapZone = ({ onZoneSelect, onBackToWelcome, onGoToProfiles, onTWGOpen
     if (readMapFlag(seenKey)) return;
     journeyCelebrationStartedRef.current = true;
     writeMapFlag(seenKey);
-    setShowJourneyCelebration(true);
-    playUnlockChime('master', !isSfxOn());
     // When the last zone's finished line was just queued, this line waits for it instead of cutting it off.
     const waitsForCompletionLine = completionLinePendingRef.current;
     // One closing message made of two recordings, after the last zone's finished line (if one is queued).
-    const startDelay = waitsForCompletionLine ? 500 + MAP_COMPLETION_LINE_GAP_MS : 500;
+    // The last zone's line is heard first; then celebration + fireworks; then the closing message.
+    const celebrateDelay = waitsForCompletionLine ? 500 + MAP_COMPLETION_LINE_GAP_MS : 0;
+    journeyTimerRef.current = setTimeout(() => {
+      setShowJourneyCelebration(true);
+      sfx.play('celebration');
+    }, celebrateDelay);
+    const startDelay = celebrateDelay + JOURNEY_FIREWORKS_MS;
     speakMapVoEvents([
       { text: JOURNEY_COMPLETE_VO[0], delay: startDelay },
       { text: JOURNEY_COMPLETE_VO[1], delay: startDelay + JOURNEY_FIRST_LINE_MS + 700 },
@@ -1643,7 +1545,8 @@ const CleanMapZone = ({ onZoneSelect, onBackToWelcome, onGoToProfiles, onTWGOpen
     labelPulseTimerRef.current = setTimeout(() => setPulsingLabelZoneId(null), 220);
 
     // Play zone click SFX (locked = buzz, active = bright tone)
-    playZoneClickSfx(state, !isSfxOn());
+    if (state === 'locked' || state === 'coming-soon') sfx.play('softWrong');
+    else if (state === 'active' || state === 'in-progress' || state === 'completed') sfx.play('tap');
 
     navigateToZone(zone, state);
   };

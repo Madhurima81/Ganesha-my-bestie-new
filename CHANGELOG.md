@@ -1,5 +1,20 @@
 # CHANGELOG.md
 
+## [2026-12-12] - Profile character pick plays the soft tap
+**Touched:** CleanProfileSelector.jsx.
+**Changed:** generated blip replaced with the shared tap.
+**Open:** listen on device; not pushed.
+
+## [2026-12-12] - Mooshika ride sound (take #4)
+**Touched:** MooshikaRideTransition.jsx, sfx.js, sfxNames.js, sfx-mooshika-ride.mp3.
+**Changed:** recorded paws-and-breeze replaces the generated tone and now follows the Sound effects setting.
+**Open:** listen on device; not pushed.
+
+## [2026-12-12] - Map sounds use the recorded set
+**Touched:** CleanMapZone.jsx.
+**Changed:** generated tones replaced: tap (open zone), wooden tap (locked), discovery (unlock), fireworks (journey complete; closing message now starts after it).
+**Open:** listen on device; journey finale not played through; not pushed.
+
 ## [2026-12-12] - Favourite Food sounds
 **Touched:** Favoritefoodgame.jsx
 **Changed:** Ganesha guesses: chime when correct, tap when wrong. No sound between questions. Comparison card Continue taps.
@@ -25,6 +40,13 @@
 **Changed:** New lily pad/log landing sound, completion transition sound and Samaprabha press-and-hold sound. Removed the frog reunion sound and animal calls.
 **Open:** listen at real volume on the staging preview, hold sound under the syllable voice especially.
 
+## [2026-12-12] - Family Tree: no chime after a placement
+**Touched:** Familytreegame.jsx.
+**Changed:** placing a family member (Ganesha tree and "myself") is tap + sparkle only.
+**Also:** side-by-side Continue plays tap, not the fireworks sound.
+**Also:** Ganesha-tree Continue plays tap, not the chime; Done! keeps its glow; side-by-side line now starts after 1.4s (was 0.5s) so the glow does not mask it.
+**Open:** listen on device; not pushed.
+
 ## [2026-12-12] - Dreams & Wishes sounds simplified
 **Touched:** ObstacleRemoverGame.jsx.
 **Changed:** removed the chime on the solving step of all three wishes and the sparkle on the first two forest spots; comparison card Continue now taps instead of chiming.
@@ -36,7 +58,7 @@
 
 ## [2026-12-11] - Longer eating sounds and looping animations; nest levels
 **Changed:** new 4s monkey/cow/elephant recordings; their success -anim.webp files now repeat the chew/drink frames (~4.2s). Nest sounds boosted and preloaded, feather lowered.
-**Open:** listen and watch on device; not committed.
+**Open:** listen and watch on device; not pushed.
 
 ## [2026-12-11] - Ear game: louder cow, elephant/cow play twice
 **Changed:** both files now repeat once (4s), cow boosted; wait before the next round 2000 -> 2600 ms.
@@ -45,7 +67,7 @@
 ## [2026-12-11] - Nest game: placement sounds
 **Touched:** TuskBeatPlayerLive.jsx, sfx.js, sfxNames.js, four new sfx-nest-*.mp3.
 **Changed:** one sound as each item settles into the nest (feather quietest); nothing on drag.
-**Open:** no baby-bird chirp (no sound chosen yet); listen on device; not committed.
+**Open:** no baby-bird chirp (no sound chosen yet); listen on device; not pushed.
 
 ## [2026-12-11] - Ear game: wrong-bush, elephant and cow sounds
 **Touched:** EarsSoundMatchGame.jsx, sfx.js, sfxNames.js, three new files in public/audio/sfx (ear-wrong-bush, elephant-drink, cow-chew).
@@ -170,7 +192,7 @@
 ## [2026-12-03] - Quiet Shloka River and About Me Hut lines raised
 **Touched:** public/audio/river-*.mp3, hut-*.mp3 (lines below -22 LUFS)
 **Changed:** raised to about -20 LUFS to match the other narration (Madhurima, iPad).
-**Open:** iPad listen; not committed. Sanskrit word and syllable clips not measured.
+**Open:** iPad listen; not pushed. Sanskrit word and syllable clips not measured.
 
 ## [2026-12-03] - Scene no longer flashes before the opening screen
 **Touched:** OpeningModal.jsx/.css (shared)
@@ -225,7 +247,7 @@
 ## [2026-12-03] - Hint pilot after first iPad check
 **Touched:** hintPilot.js, NewModakSceneV7.jsx, FlowerJourneyGame2.jsx/.css, GarlandGame3.jsx, PondSceneSimplifiedV4.jsx, BeatPlayerGame.jsx, docs/HINT_PILOT_PLAN.md
 **Changed:** reminders at 10s then 8s after the line ends; old lines no longer shorten the wait; shorter Pond reminders; marsh dotted path and hint clock stops when solved; pilot on by default on local dev.
-**Open:** not committed. Marsh solved-to-belly voice order not replayed in browser. iPad re-check needed.
+**Open:** not pushed. Marsh solved-to-belly voice order not replayed in browser. iPad re-check needed.
 
 ## [2026-12-03] - Second iPad pass: ear game, profile Mandala, garland tap hand
 **Touched:** EarsSoundMatchGame.jsx/.css, three ear_*_loud audio files, InnerMandala.jsx, CleanGameWelcomeScreen.jsx, GarlandGame3.jsx
@@ -389,7 +411,7 @@ Append one entry per work session. Newest on top.
 **Touched:** src/lib/components/navigation/MooshikaRideTransition.jsx (+ .test.jsx), voiceover/script.csv + voClipMap.generated.js (rows app-ride-01 and hut-family-tree-17..20 added by hand).
 **Changed:** the ride looks for a recording of "Hold on tight! Let's go!" (no child name, app-ride-01) and plays it through voClip; with no recording it speaks the old line with the name as before. The recording stops on unmount without finishing the transition. Fun-fact rows for the four Family Tree flip cards are added but the facts are still only shown, not spoken.
 **Verified:** 4 new tests (clip plays and the ride ends after it, fallback keeps the name, leaving early stops the clip, muted still ends on time); lint unchanged. NOT played on a device.
-**Open:** record app-ride-01 (the clip does not exist yet, so the old line is still what plays). Word and syllable recordings for Shloka River, intro / zone welcome / map / progress blocks (then wire their own helpers), fun facts (decision pending), Pond leaf lines (other session). Previews in public/audio/words-new and syllables-new are not committed.
+**Open:** record app-ride-01 (the clip does not exist yet, so the old line is still what plays). Word and syllable recordings for Shloka River, intro / zone welcome / map / progress blocks (then wire their own helpers), fun facts (decision pending), Pond leaf lines (other session). Previews in public/audio/words-new and syllables-new are not pushed.
 
 ## [2026-11-17 e] - About Me Hut recorded (Family Tree, Food, Dreams, Indian Story + names/cheers), Tap to collect, rows for intro/zone/map
 **Touched:** public/audio/hut-family-tree-01..16, hut-food-01..53, hut-dreams-01..45 (minus 5 unspoken rows), hut-story-01..62, hut-shloka-01, mountain-pond-16 (Tap to collect), vo-manifest.json (403 clips), voiceover/script.csv + voClipMap.generated.js (rows added by hand: Family Tree 13..16, Food 23..53, Dreams 19..45, Story 21..62, and app-intro/zone/map/progress 18 rows for lines NOT yet recorded).
@@ -895,7 +917,7 @@ Append one entry per work session. Newest on top.
 - Tusk nest game on wide desktops: stage fills the screen (was a 4:3 box taller than the window, so cow and peacock fell off the bottom); cow picture dropped 12% on windows 3:2 or wider (BeatPlayerGame.css).
 - Earlier in this stretch: guarded-reveal/watchdog rollout across all 13 scenes (Finale and My Indian Story reveals guarded); Dreams Continue replay fix; Finale resume line restored; My Indian Story place-name voice no longer repeats; Pond preload trim and dead Help config removed; kid-test shortcut (localStorage gmb_kidtest); Send-to-iPad share (copy link, QR, email); PWA install steps for Android, iPad, iPhone and in-app browsers; keyboard entry for the grown-ups check and PIN; app-wide focus-bar fix (purple bar after a tap).
 **Verified:** vite build OK on every step (final list 893 files, 38.8 MB); jest offline + onboarding suites 49/49 pass (run alone: two jest runs at once crash both); SVG pixel-compared; recorder exports checked per scene. NOT verified: any of this on a real device or the Netlify preview unless Madhurima said so; real OFFLINE playback (never tested; the embedded browser cannot register a service worker and localhost wipes caches by design); mute-hold, nest layout, fireworks 8 s and Finale muted show were written to her reports but not browser-tested by me; the last push was rebased onto the voiceover commits and not rebuilt locally.
-**Open:** run the offline test on the Netlify preview in Chrome; look at docs/PNG-Comparison.html (soft edges on shadow-*.png, word cards); audio is about 20 MB of the 38.8 MB and untouched (the voiceover session's clips will add to it); ~44 referenced public files do not exist (e.g. /audio/fx/fx_*.mp3) and /ganesha-outline.svg is requested but missing; Pond thin line beside Mooshika unconfirmed; iPad install/storage checks; pairing-code feature planned only (docs/PAIRING_CODE_PLAN.md, 4 open decisions); old unused public/ images (~171 MB) await cleanup; 5 old jest suites fail (PoseImage, BeatPlayer, InteractiveElement, 2 prana copies). docs/RECORDED_LIVE_FILES.md and recorded-live-files.json are untracked analysis, not committed.
+**Open:** run the offline test on the Netlify preview in Chrome; look at docs/PNG-Comparison.html (soft edges on shadow-*.png, word cards); audio is about 20 MB of the 38.8 MB and untouched (the voiceover session's clips will add to it); ~44 referenced public files do not exist (e.g. /audio/fx/fx_*.mp3) and /ganesha-outline.svg is requested but missing; Pond thin line beside Mooshika unconfirmed; iPad install/storage checks; pairing-code feature planned only (docs/PAIRING_CODE_PLAN.md, 4 open decisions); old unused public/ images (~171 MB) await cleanup; 5 old jest suites fail (PoseImage, BeatPlayer, InteractiveElement, 2 prana copies). docs/RECORDED_LIVE_FILES.md and recorded-live-files.json are untracked analysis, not pushed.
 
 ## [2026-10-15] - My Indian Story completion voice and journey button
 **Touched:** src/zones/about-me-hut/indian-story/MyIndianStoryGame.jsx, src/lib/components/celebration/SceneCompletionCelebration.jsx (commit e3b34569).
@@ -1078,11 +1100,11 @@ Append one entry per work session. Newest on top.
 ## [2026-10-10] - Mandala: one symbol at a time, line finishes before next symbol; no repeated scene-complete line
 **Touched:** lib/components/celebration/InnerMandala.jsx, lib/utils/speakWithRetry.js (new), NewModakSceneV7.jsx, SymbolMountainSceneV3.jsx (Tusk), PondSceneSimplifiedV4.jsx, VakratundaGroveSimplified.jsx, SuryakotiBankSimplified.jsx, NirvighnamChantSimplified.jsx, SarvakaryeshuChantSimplified.jsx, DECISIONS.md.
 **Changed:** InnerMandala has an opt-in `waitForVoice` prop (all 7 mandala scenes pass it): symbol i flies in and glows, its petal line plays, and symbol i+1 starts only after the line calls `done` (0.5s gap, 14s safety net); auto-close starts 2.2s after the last line. The petal lines were being cut by the next symbol's timer. The extra `sceneComplete` line that played inside the Mandala after the last petal line is removed in all 7 scenes (it repeated the petal lines); River scenes still play it once on the completion screen, Modak/Pond/Tusk no longer have one. Tusk reported Eyes/Ears lines silent, Tusk line played: a cancelled-before-start line fired onEnd and advanced the sequence. `speakWithRetry` replays a line once if it ends without starting (Modak, Tusk, Pond only; Sarvakaryeshu's speech fn has no onStart so it has no retry; River Vakratunda/Suryakoti/Nirvighnam not wired yet).
-**Open:** Not tested in a browser; not committed. Retry helper is TTS scaffolding, delete when the lines become MP3s (then call `done` from the MP3 `ended` event). Pond/Tusk/Modak have no scene-complete VO at all now; decide if the completion screen needs one.
+**Open:** Not tested in a browser; not pushed. Retry helper is TTS scaffolding, delete when the lines become MP3s (then call `done` from the MP3 `ended` event). Pond/Tusk/Modak have no scene-complete VO at all now; decide if the completion screen needs one.
 ## [2026-10-10] - Syllable sequence extended to Suryakoti, Samaprabha, Nirvighnam, Kurumedeva
 **Touched:** SuryakotiGame.jsx, SamaprabhaGame.jsx, NirvighnamGame.jsx, KurumedevaGame.jsx
 **Changed:** Fast-interaction tests confirmed Sanskrit cut-offs in these four (Suryakoti: "keep rubbing" line and quick rubs cut sur/ya/ko; Samaprabha: pressing the next clue cut the syllable; Nirvighnam: grabbing the branch cut "nir"; Kurumedeva: plank instruction clipped "me"). Each now plays syllables in order from the previous onEnded (3.5s watchdog), touches never stop a syllable, English cues are held until it ends, final word waits for the last syllable. Re-tested: all syllables full length. Sarvakaryeshu and Sarvada tested fine, unchanged.
-**Open:** tablet listening check; not committed.
+**Open:** tablet listening check; not pushed.
 ## [2026-10-10] - Mahakaya Rescue: bounded in-order syllable sequence
 **Touched:** zones/shloka-river/scenes/Scene1/MahakayaRescueGame.jsx, DECISIONS.md.
 **Changed:** Mahakaya's syllables no longer clip each other. Placement/highlight stay instant; the 4 syllables' audio plays one at a time, each starting from the previous one's real end (3.5s watchdog); the raft crossing + full word + completion VO start only after "ya" ends (and not earlier than the original +2.0s); grabbing a log no longer stops a speaking syllable; English cues (first-log "keep adding", hint ladder, wrong-drop lines) are held or skipped while Sanskrit plays. Tested at relaxed / quick / very quick paces in the real-audio harness: all syllables heard in full and in order, no overlaps, word starts 1ms after "ya" ends (2.05s / 2.9s / 5.9s after the last log). Other Shloka games untouched.
@@ -3900,7 +3922,7 @@ MooshikaRideTransition rider img switched to .webp with .png onError fallback.
 ## [2026-10-17] - Image session B: Dreams reveal candidates (approval pending)
 **Touched:** 3 new wish-images/*-opt.webp; docs/AboutMeHut-Cloud-Comparison.html (cloud + reveals). Open: approval; no import changes; no commit/push.
 
-**Update:** Dreams flower/bush/tree/cloud imports switched to -opt.webp (ObstacleRemoverGame.jsx, imports only); not committed.
+**Update:** Dreams flower/bush/tree/cloud imports switched to -opt.webp (ObstacleRemoverGame.jsx, imports only); not pushed.
 
 
 ## [2026-10-19] - Image session B: Family Tree, My Indian Story, Favourite Food closed
@@ -3928,7 +3950,7 @@ MooshikaRideTransition rider img switched to .webp with .png onError fallback.
 ## [2026-10-19] - Image session B: Finale boat candidate (approval pending)
 **Touched:** new choice-boat-opt.webp (scene5/assets/images); docs/Finale-Boat-Comparison.html. 706 KB -> 24 KB; passes gate. Open: approval before ShlokaRiverFinale.jsx:34 switch; no commit/push.
 
-**Update:** Finale boat import switched to choice-boat-opt.webp (ShlokaRiverFinale.jsx:34); not committed.
+**Update:** Finale boat import switched to choice-boat-opt.webp (ShlokaRiverFinale.jsx:34); not pushed.
 
 
 ## [2026-10-19] - Image session B: final lone build + pass-check list

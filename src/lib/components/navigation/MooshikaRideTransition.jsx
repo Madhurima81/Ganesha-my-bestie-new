@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './MooshikaRideTransition.css';
 import { getVoClipUrl, playVoClip } from '../../audio/voClip';
+import { sfx } from '../../audio/sfx';
 
 // Recorded line (voiceover/script.csv, app-ride-01). It has no child name, so one clip works for everyone;
 // with no recording the old computer-voice line (with the name) is used as before.
@@ -19,27 +20,8 @@ const MooshikaRideTransition = ({ avatarId = 'monkey', profileName, onComplete }
     const canSpeak = Boolean(rideClipUrl)
       || (isAudioOn && window.speechSynthesis && typeof window.SpeechSynthesisUtterance !== 'undefined');
 
-    // Soft whoosh
-    try {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (Ctx) {
-        const ctx = new Ctx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(180, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(80, ctx.currentTime + 2.8);
-        gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.025, ctx.currentTime + 0.4);
-        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 3);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 3);
-      }
-    } catch (e) {
-      // non-blocking
-    }
+    // Little paws and a breeze. Follows the Sound effects setting; stopped if the ride is left early.
+    const stopRideSound = sfx.hold('mooshikaRide', { delayMs: 0, swellMs: 250 });
 
     const finishTransition = () => {
       if (!completedRef.current) {
@@ -82,6 +64,7 @@ const MooshikaRideTransition = ({ avatarId = 'monkey', profileName, onComplete }
     }, canSpeak ? 5200 : 3500);
 
     return () => {
+      stopRideSound();
       clearTimeout(voTimer);
       clearTimeout(landingTimer);
       clearTimeout(doneTimer);

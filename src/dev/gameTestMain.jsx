@@ -13,7 +13,11 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import GameTestHarness from './GameTestHarness.jsx';
+import { initAudioService } from '../lib/services/AudioService';
 import '../index.css';
+
+// Same as main.jsx: load every sound up front. Without this the first play of each one is the synth stand-in.
+initAudioService();
 
 // Seed a throwaway profile so full scenes (SceneManager / ProgressManager /
 // useSceneReset) have an activeProfileId to read. Only if none exists.
