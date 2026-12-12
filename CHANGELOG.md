@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-12] - Favourite Food sounds
+**Touched:** Favoritefoodgame.jsx
+**Changed:** Ganesha guesses: chime when correct, tap when wrong. No sound between questions. Comparison card Continue taps.
+**Open:** listen on staging; colour, activity and friend success lines may overlap the chime.
+
 ## [2026-12-12]
 **Touched:** MyIndianStoryGame.jsx
 **Changed:** Soft discovery sound for the map finds. Correct guesses play the chime only, wrong ones the tap; spoken lines start after the chime. Final Continue plays the tap only.

@@ -349,7 +349,7 @@ const FavoriteFoodGameContent = ({ sceneState, sceneActions, isReload, onComplet
       onReturnHint                     // ← Called when child returns
     }
   );
-  const { playUiTap, playWrongTap, playSparkle, playChime, playGlow, setGlobalVolume } = useGameSounds();
+  const { playUiTap, playChime, playGlow, setGlobalVolume } = useGameSounds();
   const { speak, stop: stopSpokenVoice, mute: muteSpokenVoice } = useGaneshaVoice();
   useEffect(() => { startIdleTimer(); return () => stopIdleTimer(); }, [startIdleTimer, stopIdleTimer]);
   useEffect(() => { setCurrentPhase(sceneState?.gamePhase ?? null); }, [sceneState?.gamePhase, setCurrentPhase]);
@@ -1343,7 +1343,6 @@ const FavoriteFoodGameContent = ({ sceneState, sceneActions, isReload, onComplet
     }, 160);
 
     safeSetTimeout(() => {
-      playSparkle();
       sceneActions.updateState({ gamePhase: nextPhase });
       afterAdvance?.();
     }, CHILD_SELECTION_ADVANCE_DELAY_MS);
@@ -1363,7 +1362,6 @@ const FavoriteFoodGameContent = ({ sceneState, sceneActions, isReload, onComplet
     sceneState.childFriendName,
     interruptCurrentVoice,
     speakLine,
-    playSparkle,
     playChime,
     advanceToChildPhase,
     sceneActions,
@@ -1676,10 +1674,10 @@ const FavoriteFoodGameContent = ({ sceneState, sceneActions, isReload, onComplet
   };
 
   const handleFoodClick = (foodId) => {
-    playUiTap();
     if (sceneState.correctChoiceId) return;
     const food = foods.find(f => f.id === foodId);
     if (food.correct) {
+      playChime(); // correct: the chime alone acknowledges the tap
       interruptCurrentVoice();
       resetIdleHints();
       playGaneshaReaction('happy');
@@ -1700,7 +1698,7 @@ const FavoriteFoodGameContent = ({ sceneState, sceneActions, isReload, onComplet
         }, DISCOVERY_CENTER_REACH_MS);
       }, 1000);
     } else {
-      playWrongTap();
+      playUiTap();
       playGaneshaReaction('blink');
       // Once the clue has started, a wrong tap must not cut it by re-reading the option name.
       if (idleHintLevel === 0) speakOptionName(food?.name);
@@ -1711,10 +1709,10 @@ const FavoriteFoodGameContent = ({ sceneState, sceneActions, isReload, onComplet
   };
 
   const handleColorClick = (colorId) => {
-    playUiTap();
     if (sceneState.correctChoiceId) return;
     const color = colors.find(c => c.id === colorId);
     if (color.correct) {
+      playChime(); // correct: the chime alone acknowledges the tap
       interruptCurrentVoice();
       resetIdleHints();
       playGaneshaReaction('happy');
@@ -1730,7 +1728,7 @@ const FavoriteFoodGameContent = ({ sceneState, sceneActions, isReload, onComplet
         });
       }, DISCOVERY_CENTER_REACH_MS);
     } else {
-      playWrongTap();
+      playUiTap();
       playGaneshaReaction('blink');
       if (idleHintLevel === 0) speakOptionName(color?.name);
       setShowShake(colorId);
@@ -1740,10 +1738,10 @@ const FavoriteFoodGameContent = ({ sceneState, sceneActions, isReload, onComplet
   };
 
   const handleActivityClick = (activityId) => {
-    playUiTap();
     if (sceneState.correctChoiceId) return;
     const activity = activities.find(a => a.id === activityId);
     if (activity.correct) {
+      playChime(); // correct: the chime alone acknowledges the tap
       interruptCurrentVoice();
       resetIdleHints();
       playGaneshaReaction('happy');
@@ -1759,7 +1757,7 @@ const FavoriteFoodGameContent = ({ sceneState, sceneActions, isReload, onComplet
         });
       }, DISCOVERY_CENTER_REACH_MS);
     } else {
-      playWrongTap();
+      playUiTap();
       playGaneshaReaction('blink');
       if (idleHintLevel === 0) speakOptionName(activity?.name);
       setShowShake(activityId);
@@ -1769,10 +1767,10 @@ const FavoriteFoodGameContent = ({ sceneState, sceneActions, isReload, onComplet
   };
 
   const handleFriendClick = (friendId) => {
-    playUiTap();
     if (sceneState.correctChoiceId) return;
     const friend = friends.find(f => f.id === friendId);
     if (friend.correct) {
+      playChime(); // correct: the chime alone acknowledges the tap
       interruptCurrentVoice();
       resetIdleHints();
       playGaneshaReaction('happy');
@@ -1789,7 +1787,7 @@ const FavoriteFoodGameContent = ({ sceneState, sceneActions, isReload, onComplet
         });
       }, DISCOVERY_CENTER_REACH_MS);
     } else {
-      playWrongTap();
+      playUiTap();
       playGaneshaReaction('blink');
       if (idleHintLevel === 0) speakOptionName(friend?.name);
       setShowShake(friendId);
@@ -1820,7 +1818,6 @@ const FavoriteFoodGameContent = ({ sceneState, sceneActions, isReload, onComplet
     }, DISCOVERY_CENTER_REACH_MS);
 
     safeSetTimeout(() => {
-      playSparkle();
       advanceToChildPhase('child-color-choice');
       setSelectedKidFoodId(null);
     }, CHILD_SELECTION_ADVANCE_DELAY_MS);
@@ -1844,7 +1841,6 @@ const FavoriteFoodGameContent = ({ sceneState, sceneActions, isReload, onComplet
     }, DISCOVERY_CENTER_REACH_MS);
 
     safeSetTimeout(() => {
-      playSparkle();
       advanceToChildPhase('child-color-choice');
     }, CHILD_SELECTION_ADVANCE_DELAY_MS);
   };
@@ -1877,7 +1873,6 @@ const FavoriteFoodGameContent = ({ sceneState, sceneActions, isReload, onComplet
     }, DISCOVERY_CENTER_REACH_MS);
 
     safeSetTimeout(() => {
-      playSparkle();
       advanceToChildPhase('child-activity-choice');
       setSelectedKidColorId(null);
     }, CHILD_SELECTION_ADVANCE_DELAY_MS);
@@ -1911,7 +1906,6 @@ const FavoriteFoodGameContent = ({ sceneState, sceneActions, isReload, onComplet
     }, DISCOVERY_CENTER_REACH_MS);
 
     safeSetTimeout(() => {
-      playSparkle();
       advanceToChildPhase('child-friend-intro');
       setSelectedKidActivityId(null);
     }, CHILD_SELECTION_ADVANCE_DELAY_MS);
@@ -1936,7 +1930,6 @@ const FavoriteFoodGameContent = ({ sceneState, sceneActions, isReload, onComplet
     }, DISCOVERY_CENTER_REACH_MS);
 
     safeSetTimeout(() => {
-      playSparkle();
       advanceToChildPhase('child-friend-intro');
     }, CHILD_SELECTION_ADVANCE_DELAY_MS);
   };
@@ -2593,7 +2586,7 @@ const FavoriteFoodGameContent = ({ sceneState, sceneActions, isReload, onComplet
             ]
           }}
           onContinue={() => {
-            playChime();
+            playUiTap();
             hardStopSceneAudio();
             SimpleSceneManager.clearCurrentScene();
             sceneActions.updateState({ completed: true, showingCompletionScreen: true });
