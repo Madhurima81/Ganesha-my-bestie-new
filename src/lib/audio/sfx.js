@@ -40,7 +40,7 @@ export const ROLES = {
   bloom:       { src: `${SFX_DIR}sfx-reveal-bloom.wav`,   vol: 0.41, priority: 2, fallback: synthBloom },
   powerUnlock: { src: `${SFX_DIR}sfx-power-unlock.mp3`,   vol: 0.47, priority: 3, fallback: synthGlow },
   emotionalGlow:{ src: `${SFX_DIR}sfx-emotional-glow.wav`, vol: 0.47, priority: 3, fallback: synthGlow },
-  celebration: { src: `${SFX_DIR}sfx-celebration-gentle-loud.mp3`,    vol: 0.7, priority: 4, fallback: synthTwinkle },
+  celebration: { src: `${SFX_DIR}sfx-fireworks.mp3`,    vol: 0.7, priority: 4, fallback: synthTwinkle },
   zoneComplete:{ src: `${SFX_DIR}sfx-celebration.wav`,    vol: 0.48, priority: 5, fallback: synthTwinkle },   // TODO own sound
   // Animal calls (recorded, 1.6-2.7s). Played when an animal is rescued / boards; never over Sanskrit (see DROP_DURING_SANSKRIT).
   animalCow:      { src: `${SFX_DIR}sfx-cow-chew.mp3`,       vol: 1, priority: 0, fallback: () => {} },
@@ -82,7 +82,7 @@ export const ROLES = {
   flowerBrush:  { src: `${SFX_DIR}sfx-flower-brush.mp3`,    vol: 0.5,  priority: 0, fallback: () => {} }, // Pond: swiping the flowers
   lotusBloom:   { src: `${SFX_DIR}sfx-lotus-bloom.mp3`,     vol: 0.55, priority: 0, fallback: () => {} }, // Pond: the bud opens
   flowersPart: { src: `${SFX_DIR}sfx-flowers-part.mp3`,    vol: 0.8,  priority: 3, fallback: synthGlow }, // Pond: the flowers have parted
-  beforeMandala:{ src: `${SFX_DIR}sfx-celebration-gentle-loud.mp3`,  vol: 0.7, priority: 4, fallback: () => {} },
+  beforeMandala:{ src: `${SFX_DIR}sfx-fireworks.mp3`,  vol: 0.7, priority: 4, fallback: () => {} },
   frogHop:     { src: `${ROLE2_DIR}sfx-frog-hop.mp3`,     vol: 0.35, priority: 0, fallback: synthTap },
   // The file runs 3.0s; the cue is capped to 1.1s with a natural 0.45s fade so the full word never plays under it.
   frogReunion: { src: `${ROLE2_DIR}sfx-frog-reunion.mp3`, vol: 0.40, priority: 1, fallback: synthChime, maxMs: 1100, fadeMs: 450 },

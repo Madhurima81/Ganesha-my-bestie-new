@@ -1,5 +1,9 @@
 # CHANGELOG.md
 
+## [2026-12-12] - Fireworks sound locked (#3)
+**Changed:** `celebration` and `beforeMandala` roles now play sfx-fireworks.mp3 (3.5s with fade, ends as the mandala appears). Mandala stays without sound effects.
+**Open:** nothing (Madhurima confirmed by ear); not pushed.
+
 ## [2026-12-11] - Longer eating sounds and looping animations; nest levels
 **Changed:** new 4s monkey/cow/elephant recordings; their success -anim.webp files now repeat the chew/drink frames (~4.2s). Nest sounds boosted and preloaded, feather lowered.
 **Open:** listen and watch on device; not committed.
