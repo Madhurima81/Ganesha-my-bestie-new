@@ -13,6 +13,7 @@ import useVoiceGuidance, { estimateSpeechMs } from '../../../../lib/hooks/useVoi
 import useSidebarPause from '../../../../lib/hooks/useSidebarPause';
 import { attachSpeechCue, startCueTimer } from '../../../../lib/utils/speechCue';
 import { getVoClipUrl, playVoClip } from '../../../../lib/audio/voClip';
+import { sfx } from '../../../../lib/audio/sfx';
 import createSpeechStartWatcher from '../../../../lib/utils/speechStartWatch';
 import useGuardedReveal from '../../../../lib/hooks/useGuardedReveal';
 import useFirstLineWatch from '../../../../lib/hooks/useFirstLineWatch';
@@ -386,6 +387,7 @@ const VakratundaGroveContent = ({
   });
 
   const { playUiTap, playBloom, playChime, playGlow, playTwinkle } = useGameSounds();
+  useEffect(() => { sfx.preload(['padLand']); }, []); // else the first landing is the synth stand-in
 
   // Track whether recorder popup is open — pause game voice when it is
   const [isRecorderOpen, setIsRecorderOpen] = useState(false);

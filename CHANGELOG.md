@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-12]
+**Touched:** sfx.js, sfxNames.js, Vakratunda and Mahakaya rescue games, VakratundaGroveSimplified.jsx, SamaprabhaGame.jsx
+**Changed:** New lily pad/log landing sound, completion transition sound and Samaprabha press-and-hold sound. Removed the frog reunion sound and animal calls.
+**Open:** listen at real volume on the staging preview, hold sound under the syllable voice especially.
+
 ## [2026-12-12] - Fireworks sound locked (#3)
 **Changed:** `celebration` and `beforeMandala` roles now play sfx-fireworks.mp3 (3.5s with fade, ends as the mandala appears). Mandala stays without sound effects.
 **Open:** nothing (Madhurima confirmed by ear); not pushed.

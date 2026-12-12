@@ -8,6 +8,7 @@ import { HINT_PILOT, PILOT_FIRST_MS, PILOT_GAP_MS } from '../../../../../lib/uti
 import useWarmSanskritAudio from '../../../../../lib/hooks/useWarmSanskritAudio';
 import usePausableTimers from '../../../../../lib/hooks/usePausableTimers';
 import './SamaprabhaGame.css';
+import { sfx } from '../../../../../lib/audio/sfx';
 import '../../../shared/SyllableBubble.css';
 
 import bgImg from '../assets/images/Samaprabha/samaprabha-bg.webp';
@@ -630,6 +631,12 @@ export default function SamaprabhaGame({
     const target = stageRef.current?.querySelector('.sama-hold-target.is-current');
     return holdWhile(target);
   }, [isHoldingClue, lit]);
+
+  // One soft sound under the press-and-hold, the same for all four clues. Ends on release or reveal.
+  useEffect(() => { sfx.preload(['holdLight']); }, []);
+  useEffect(() => (
+    isHoldingClue ? sfx.hold('holdLight', { delayMs: 120, swellMs: 500 }) : undefined
+  ), [isHoldingClue]);
 
   const handlePointerDown = useCallback((event) => {
     if (isPaused || phase !== 'play') return;

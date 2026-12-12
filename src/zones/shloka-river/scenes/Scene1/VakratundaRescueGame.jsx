@@ -57,7 +57,7 @@ const TRAIL_MIN_STEP = 1.0;     // ignore micro jitter when drawing the wake
 const TRAIL_LIMIT = 600;        // above this, thin the oldest points (never truncate the start)
 const BLOCK_SFX_COOLDOWN_MS = 500;   // throttle that decides when a held shove counts as another bump (stuck-hint count)
 const SOFT_TAP_ATTEMPT = 3;     // the gentle two-note sound plays ONCE, on this many distinct failed attempts (wobble-only before that)
-const REUNION_CUE_MS = 1160;    // frogReunion cue = maxMs 1100 in sfx.js (fade included) + 60ms margin; the full word starts only after it
+const REUNION_PAUSE_MS = 300;   // short breath before the full word (no reunion sound, 2026-12-12)
 const EDGE = { minX: 3, maxX: 96, minY: 6, maxY: 93 };
 
 // Reactive "stuck" hint: only fires after repeated bumps with no forward
@@ -673,7 +673,6 @@ export default function VakratundaRescueGame({
     setFrog({ x: familyPoint.x, y: familyPoint.y });
     setFrogSnapping(false);
     setFamilyBounce(true);
-    playSfx?.('frogReunion');
 
     let done = false;
     let voFallback;
@@ -686,11 +685,10 @@ export default function VakratundaRescueGame({
     };
     // Browser audio onended can silently drop (esp. iOS Safari) — don't hang.
     // Pausable, so the sidebar can't let it complete the scene behind the panel.
-    voFallback = after(8000 + REUNION_CUE_MS, finish);
+    voFallback = after(8000 + REUNION_PAUSE_MS, finish);
 
-    // Frog reunites -> short reunion cue (capped + faded in sfx.js) -> the full word, so the chime never
-    // plays under "Vakratunda". The word starts as the cue finishes: no extra pause beyond the cue itself.
-    after(REUNION_CUE_MS, () => {
+    // Frog reunites -> a short pause -> the full word.
+    after(REUNION_PAUSE_MS, () => {
       setBubble({ syllable: 'Vakratunda', index: 'word' });
       playWord?.('vakratunda', () => {
         playSceneLine?.('scene10_vak_crossed', finish, { stripLeadingText: 'Vakratunda' });
@@ -828,7 +826,7 @@ export default function VakratundaRescueGame({
         // or replayed). When it does play, the next syllable waits PAD_PLACE_BEAT_MS so they never overlap.
         const seq = syllableSeqRef.current;
         if (!seq.playing && !seq.queue.length) {
-          playSfx?.('place');
+          playSfx?.('padLand');
           seq.startAfter = Date.now() + PAD_PLACE_BEAT_MS;
         }
         setFrogSnapping(true);

@@ -34,7 +34,7 @@ export const ROLES = {
   // Wooden tap (0.23s, approved). File peaks at -13 dBFS, ~7 dB under the chime's level at this setting: audible, gentler than `correct`.
   softWrong:   { src: `${SFX_DIR}sfx-soft-wrong-2.wav`,     vol: 0.55, priority: 0, fallback: synthWrong },
   idleHint:    { src: `${SFX_DIR}sfx-idle-hint.wav`,      vol: 0.22, priority: 0, fallback: synthChime },
-  transition:  { src: `${SFX_DIR}sfx-transition.wav`,     vol: 0.29, priority: 0, fallback: synthBloom },
+  transition:  { src: `${SFX_DIR}sfx-transition-soft.mp3`, vol: 1, priority: 0, fallback: synthBloom },
   correct:     { src: `${SFX_DIR}sfx-chime-handpan.mp3`,          vol: 0.42, priority: 1, fallback: synthChime },
   discovery:   { src: `${SFX_DIR}sfx-discovery.wav`,      vol: 0.30, priority: 2, fallback: synthSparkle },
   bloom:       { src: `${SFX_DIR}sfx-reveal-bloom.wav`,   vol: 0.41, priority: 2, fallback: synthBloom },
@@ -82,6 +82,8 @@ export const ROLES = {
   flowerBrush:  { src: `${SFX_DIR}sfx-flower-brush.mp3`,    vol: 0.5,  priority: 0, fallback: () => {} }, // Pond: swiping the flowers
   lotusBloom:   { src: `${SFX_DIR}sfx-lotus-bloom.mp3`,     vol: 0.55, priority: 0, fallback: () => {} }, // Pond: the bud opens
   flowersPart: { src: `${SFX_DIR}sfx-flowers-part.mp3`,    vol: 0.8,  priority: 3, fallback: synthGlow }, // Pond: the flowers have parted
+  padLand:     { src: `${SFX_DIR}sfx-lily-pad-land.mp3`,  vol: 0.45, priority: 0, fallback: synthTap }, // Vakratunda scene: a lily pad or log lands
+  holdLight:   { src: `${SFX_DIR}sfx-hold-light.mp3`,     vol: 0.8,  priority: 0, fallback: () => {} }, // Samaprabha: light gathers while a clue is held (sfx.hold)
   beforeMandala:{ src: `${SFX_DIR}sfx-fireworks.mp3`,  vol: 0.7, priority: 4, fallback: () => {} },
   frogHop:     { src: `${ROLE2_DIR}sfx-frog-hop.mp3`,     vol: 0.35, priority: 0, fallback: synthTap },
   // The file runs 3.0s; the cue is capped to 1.1s with a natural 0.45s fade so the full word never plays under it.
@@ -97,7 +99,7 @@ const VO_DUCK_FACTOR = 0.7;
 
 // Sanskrit safety net: while a syllable/word is being spoken, small effects must not land on top of it.
 // They are DROPPED, never held or replayed afterwards (a late "place" or error cue would be confusing).
-const DROP_DURING_SANSKRIT = new Set(['bushRustle', 'flowerDrop', 'branchMove', 'marshStep', 'flowersAll', 'templeBell', 'bellyGlow', 'garlandPetal', 'rockMoves', 'flowerBrush', 'lotusBloom', 'tap', 'select', 'idleHint', 'softWrong', 'place', 'animalCow', 'animalElephant', 'animalMonkey', 'animalPeacock', 'mangoPluck', 'featherRustle', 'flyAiry', 'earWrongBush', 'nestTwig', 'nestGrass', 'nestLeaf', 'nestFeather']);
+const DROP_DURING_SANSKRIT = new Set(['bushRustle', 'flowerDrop', 'branchMove', 'marshStep', 'flowersAll', 'templeBell', 'bellyGlow', 'garlandPetal', 'rockMoves', 'flowerBrush', 'lotusBloom', 'padLand', 'tap', 'select', 'idleHint', 'softWrong', 'place', 'animalCow', 'animalElephant', 'animalMonkey', 'animalPeacock', 'mangoPluck', 'featherRustle', 'flyAiry', 'earWrongBush', 'nestTwig', 'nestGrass', 'nestLeaf', 'nestFeather']);
 // Reward effects are skipped during Sanskrit so pronunciation stays clear.
 const REWARD_DURING_SANSKRIT = new Set(['correct', 'discovery', 'bloom', 'powerUnlock', 'emotionalGlow', 'celebration', 'zoneComplete', 'frogReunion', 'flowersPart', 'revealSoft', 'revealCollect', 'beforeMandala']);
 let _sanskritEl = null;       // the <audio> currently speaking a syllable/word
