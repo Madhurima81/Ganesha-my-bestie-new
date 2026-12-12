@@ -1,6 +1,11 @@
 # CHANGELOG.md
 
 ## [2026-12-12]
+**Touched:** sfx.js, sfxNames.js, NirvighnamGame.jsx, KurumedevaGame.jsx
+**Changed:** Nirvighnam: rock hold and shift, branch scrape, reeds rustle. Kurumedeva: elephant lifts and sets down logs, rope tie, plank placement.
+**Open:** listen at real volume on the staging preview.
+
+## [2026-12-12]
 **Touched:** sfx.js, sfxNames.js, Vakratunda and Mahakaya rescue games, VakratundaGroveSimplified.jsx, SamaprabhaGame.jsx
 **Changed:** New lily pad/log landing sound, completion transition sound and Samaprabha press-and-hold sound. Removed the frog reunion sound and animal calls.
 **Open:** listen at real volume on the staging preview, hold sound under the syllable voice especially.

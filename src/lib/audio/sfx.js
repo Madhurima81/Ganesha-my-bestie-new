@@ -84,6 +84,14 @@ export const ROLES = {
   flowersPart: { src: `${SFX_DIR}sfx-flowers-part.mp3`,    vol: 0.8,  priority: 3, fallback: synthGlow }, // Pond: the flowers have parted
   padLand:     { src: `${SFX_DIR}sfx-lily-pad-land.mp3`,  vol: 0.45, priority: 0, fallback: synthTap }, // Vakratunda scene: a lily pad or log lands
   holdLight:   { src: `${SFX_DIR}sfx-hold-light.mp3`,     vol: 0.8,  priority: 0, fallback: () => {} }, // Samaprabha: light gathers while a clue is held (sfx.hold)
+  stoneHold:   { src: `${SFX_DIR}sfx-stone-hold.mp3`,     vol: 0.4,  priority: 0, fallback: () => {} }, // Nirvighnam: pushing against the rock (sfx.hold)
+  stoneShift:  { src: `${SFX_DIR}sfx-stone-shift.mp3`,    vol: 0.3,  priority: 0, fallback: () => {} }, // Nirvighnam: the rock moves away
+  branchScrape:{ src: `${SFX_DIR}sfx-branch-scrape.mp3`,  vol: 0.9,  priority: 0, fallback: () => {} }, // Nirvighnam: the branch is moved aside
+  reedsRustle: { src: `${SFX_DIR}sfx-reeds-rustle.mp3`,   vol: 0.7,  priority: 0, fallback: () => {} }, // Nirvighnam: the reeds clear
+  logsLift:    { src: `${SFX_DIR}sfx-logs-lift.mp3`,      vol: 0.35, priority: 0, fallback: () => {} }, // Kurumedeva: the elephant lifts and carries the logs
+  ropeTie:     { src: `${SFX_DIR}sfx-rope-tie.mp3`,       vol: 0.4,  priority: 0, fallback: () => {} }, // Kurumedeva: the monkey pulls the knot tight
+  logsDown:    { src: `${SFX_DIR}sfx-logs-down.mp3`,      vol: 0.4,  priority: 0, fallback: () => {} }, // Kurumedeva: the elephant sets the logs down
+  plankPlace:  { src: `${SFX_DIR}sfx-plank-place.mp3`,    vol: 0.45, priority: 0, fallback: () => {} }, // Kurumedeva: each plank laid on the bridge
   beforeMandala:{ src: `${SFX_DIR}sfx-fireworks.mp3`,  vol: 0.7, priority: 4, fallback: () => {} },
   frogHop:     { src: `${ROLE2_DIR}sfx-frog-hop.mp3`,     vol: 0.35, priority: 0, fallback: synthTap },
   // The file runs 3.0s; the cue is capped to 1.1s with a natural 0.45s fade so the full word never plays under it.
@@ -99,7 +107,7 @@ const VO_DUCK_FACTOR = 0.7;
 
 // Sanskrit safety net: while a syllable/word is being spoken, small effects must not land on top of it.
 // They are DROPPED, never held or replayed afterwards (a late "place" or error cue would be confusing).
-const DROP_DURING_SANSKRIT = new Set(['bushRustle', 'flowerDrop', 'branchMove', 'marshStep', 'flowersAll', 'templeBell', 'bellyGlow', 'garlandPetal', 'rockMoves', 'flowerBrush', 'lotusBloom', 'padLand', 'tap', 'select', 'idleHint', 'softWrong', 'place', 'animalCow', 'animalElephant', 'animalMonkey', 'animalPeacock', 'mangoPluck', 'featherRustle', 'flyAiry', 'earWrongBush', 'nestTwig', 'nestGrass', 'nestLeaf', 'nestFeather']);
+const DROP_DURING_SANSKRIT = new Set(['bushRustle', 'flowerDrop', 'branchMove', 'marshStep', 'flowersAll', 'templeBell', 'bellyGlow', 'garlandPetal', 'rockMoves', 'stoneShift', 'branchScrape', 'reedsRustle', 'logsLift', 'ropeTie', 'logsDown', 'plankPlace', 'flowerBrush', 'lotusBloom', 'padLand', 'tap', 'select', 'idleHint', 'softWrong', 'place', 'animalCow', 'animalElephant', 'animalMonkey', 'animalPeacock', 'mangoPluck', 'featherRustle', 'flyAiry', 'earWrongBush', 'nestTwig', 'nestGrass', 'nestLeaf', 'nestFeather']);
 // Reward effects are skipped during Sanskrit so pronunciation stays clear.
 const REWARD_DURING_SANSKRIT = new Set(['correct', 'discovery', 'bloom', 'powerUnlock', 'emotionalGlow', 'celebration', 'zoneComplete', 'frogReunion', 'flowersPart', 'revealSoft', 'revealCollect', 'beforeMandala']);
 let _sanskritEl = null;       // the <audio> currently speaking a syllable/word

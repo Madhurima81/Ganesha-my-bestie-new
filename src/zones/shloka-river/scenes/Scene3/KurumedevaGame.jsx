@@ -4,6 +4,7 @@ import SyllableHighlight from '../../shared/SyllableHighlight';
 import useRepeatedHintCycle from '../../../../lib/hooks/useRepeatedHintCycle';
 import { HINT_PILOT, PILOT_FIRST_MS, PILOT_GAP_MS } from '../../../../lib/utils/hintPilot';
 import useWarmSanskritAudio from '../../../../lib/hooks/useWarmSanskritAudio';
+import { sfx } from '../../../../lib/audio/sfx';
 import usePausableTimers from '../../../../lib/hooks/usePausableTimers';
 import { getLineCue } from '../../../../lib/config/content/voiceCues';
 import GestureDemo from '../../../../lib/components/feedback/GestureDemo';
@@ -398,6 +399,7 @@ export default function KurumedevaGame({
   const [helpDelivered, setHelpDelivered] = useState(false);
   const [isRoundSettling, setIsRoundSettling] = useState(false);
   const [walkingIndex, setWalkingIndex] = useState(null);
+  useEffect(() => { sfx.preload(['logsLift', 'ropeTie', 'logsDown', 'plankPlace']); }, []);
   const [elephantPhase, setElephantPhase] = useState('idle'); // idle | lifting | carrying | placing | flipping
   const [bridgeWobbling, setBridgeWobbling] = useState(false);
   const [vineReady, setVineReady] = useState(seedRounds === 1);
@@ -781,6 +783,7 @@ export default function KurumedevaGame({
         // It's chained after that syllable finishes instead (onSyllableLit
         // below), same fix as Nirvighnam's obstacle-intro race.
         setElephantPhase('lifting');
+        sfx.play('logsLift'); // once, as the lift starts; the landing has its own sound below
 
         safeAfter(ELEPHANT_LIFT_MS, () => {
           setElephantPhase('carrying');
@@ -791,7 +794,7 @@ export default function KurumedevaGame({
           });
         });
 
-        safeAfter(ELEPHANT_LIFT_MS + ELEPHANT_CARRY_MS, () => setElephantPhase('placing'));
+        safeAfter(ELEPHANT_LIFT_MS + ELEPHANT_CARRY_MS, () => { setElephantPhase('placing'); sfx.play('logsDown'); });
         safeAfter(ELEPHANT_LIFT_MS + ELEPHANT_CARRY_MS + ELEPHANT_PLACE_MS, () => {
           setElephantPhase('flipping');
         });
@@ -836,6 +839,8 @@ export default function KurumedevaGame({
       setBridgeWobbling(false);
       setVineReady(false);
 
+      // Near the end of the tying, finished before the bridge shows the rope and "Me" is spoken.
+      safeAfter(MONKEY_TIE_MS - 900, () => sfx.play('ropeTie'));
       safeAfter(MONKEY_TIE_MS, () => {
         // Reveal the tied bridge only after Monkey has finished tying.
         // kuru_rope_after is chained after the "me" syllable finishes (see
@@ -887,6 +892,7 @@ export default function KurumedevaGame({
 
   // --- Plank drag handlers: pull a plank from the pile into the gap --------
   const placeNextPiece = useCallback(() => {
+    sfx.play('plankPlace'); // the same sound for each of the three planks
     setPlacedCount((n) => Math.min(PLANK_SLOTS.length, n + 1));
   }, []);
 

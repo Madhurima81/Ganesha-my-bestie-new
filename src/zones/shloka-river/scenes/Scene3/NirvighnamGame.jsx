@@ -6,6 +6,7 @@ import { HINT_PILOT, PILOT_FIRST_MS, PILOT_GAP_MS } from '../../../../lib/utils/
 import useWarmSanskritAudio from '../../../../lib/hooks/useWarmSanskritAudio';
 import usePausableTimers from '../../../../lib/hooks/usePausableTimers';
 import { getLineCue } from '../../../../lib/config/content/voiceCues';
+import { sfx } from '../../../../lib/audio/sfx';
 import { logSceneEvent } from '../../../../lib/utils/sceneEventLog';
 import GestureDemo from '../../../../lib/components/feedback/GestureDemo';
 import './NirvighnamGame.css';
@@ -346,6 +347,8 @@ export default function NirvighnamGame({
     if (cleared.includes(id)) return;
     if (id !== OBSTACLE_ORDER[cleared.length]) return;
 
+    // One sound per obstacle, as it starts to move (failed drags and wrong-way swipes stay silent).
+    sfx.play({ stone: 'stoneShift', branch: 'branchScrape', reed: 'reedsRustle' }[id]);
     setCleared((prev) => [...prev, id]);
     setLitCount((prev) => Math.min(SYLLABLES.length, prev + 1));
     // Also the LAST obstacle (3): the scene resumes straight into the completion, not the reeds again.
@@ -353,6 +356,12 @@ export default function NirvighnamGame({
     markInteraction();
     onMicroWin?.();
   }, [cleared, markInteraction, onMicroWin, onBeatComplete]);
+
+  // Resistance under the press-and-hold; ends on release, or as the rock gives way.
+  useEffect(() => { sfx.preload(['stoneHold', 'stoneShift', 'branchScrape', 'reedsRustle']); }, []);
+  useEffect(() => (
+    holdingRock ? sfx.hold('stoneHold', { delayMs: 120, swellMs: 500 }) : undefined
+  ), [holdingRock]);
 
   const finishCurrentObstacleIntro = useCallback(() => {
     if (!nextObstacleId || nextObstacleId === 'stone') return;
