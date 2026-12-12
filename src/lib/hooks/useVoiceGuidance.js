@@ -443,8 +443,11 @@ const useVoiceGuidance = (zoneId, sceneId, {
     if (!enableMusic) return;
     const path = getMusicPath('ambient');
     if (!path) return;
-    musicRef.current = ambience.play('scene', { src: path, volume: musicVolume });
-  }, [enableMusic, musicVolume]);
+    // Symbol Mountain has its own loop; the other scenes keep the calm track at their own level.
+    musicRef.current = zoneId === 'symbol-mountain'
+      ? ambience.play('mountain')
+      : ambience.play('scene', { src: path, volume: musicVolume });
+  }, [enableMusic, musicVolume, zoneId]);
 
   const stopMusic = useCallback(() => {
     if (musicRef.current) {

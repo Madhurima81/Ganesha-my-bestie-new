@@ -2,6 +2,7 @@
 // Cloned from VakratundaGroveSimplified — words: Nirvighnam + Kurumedeva
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { ambience } from '../../../../lib/audio/ambience';
 import { useGameSounds } from '../../../../lib/hooks/useGameSounds';
 import { getVoiceScript } from '../../../../lib/config/content/voiceGuidance';
 import './NirvighnamChantSimplified.css';
@@ -188,6 +189,7 @@ const NirvighnamChantSimplified = ({
 const NirvighnamChantContent = ({
   sceneState, sceneActions, isReload, onComplete, onNavigate, zoneId, sceneId
 }) => {
+  useEffect(() => ambience.play('river'), []); // soft riverbank loop while the scene is open
   const { resetScene } = useSceneReset(sceneActions, zoneId, sceneId, getSceneResetConfig(sceneId));
   const completionModalContent = getCompletionModal(zoneId, sceneId);
   const { miniGesture, triggerMiniGesture } = useMiniGesture();

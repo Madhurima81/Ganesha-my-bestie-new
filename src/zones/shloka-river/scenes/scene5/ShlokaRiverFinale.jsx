@@ -1,5 +1,6 @@
 import { usePreloadPoses } from '../../../../lib/components/animation/PoseImage';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { ambience } from '../../../../lib/audio/ambience';
 import './ShlokaRiverFinale.css';
 
 import SceneManager from '../../../../lib/components/scenes/SceneManager';
@@ -285,6 +286,7 @@ const CHOICE_BOAT_HIT_POLYGON = [
 ];
 
 const isPointInPolygon = (point, polygon) => {
+  useEffect(() => ambience.play('river'), []); // soft riverbank loop while the scene is open
   let inside = false;
   for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i, i += 1) {
     const [xi, yi] = polygon[i];

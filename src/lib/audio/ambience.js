@@ -19,6 +19,8 @@ import { isAmbientOn, subscribeSoundPrefs } from '../utils/soundPrefs';
 // 8 dB quieter than the original map track (owner, 2026-12-03); iPad ignores audio.volume, so the file carries it.
 const MAP_SRC = '/audio/ambient/map-ambient-soft.mp3';
 const CALM_SRC = '/audio/music/bg-ambient.mp3';
+const MOUNTAIN_SRC = '/audio/ambient/mountain-ambient.mp3'; // same: quiet in the file
+const RIVER_SRC = '/audio/ambient/river-ambient.mp3'; // quiet in the file itself (iPad ignores volume)
 // iPad ignores audio.volume, so the calm track played at full level, louder than the voice (QA 2026-12-03).
 // A copy 18 dB quieter is played instead; where volume does work, the gain puts the old levels back.
 const CALM_SOFT_SRC = '/audio/music/bg-ambient-soft.mp3';
@@ -29,6 +31,8 @@ export const BEDS = {
   welcome: { src: CALM_SRC, vol: 0.22 },
   home:    { src: MAP_SRC,  vol: 0.16 },
   map:     { src: MAP_SRC,  vol: 0.06 },
+  mountain: { src: MOUNTAIN_SRC, vol: 0.7 }, // Symbol Mountain scenes
+  river:   { src: RIVER_SRC, vol: 0.7 },   // Shloka River scenes
   scene:   { src: CALM_SRC, vol: 0.10 },   // scenes pass their own musicVolume (0.06-0.10)
 };
 

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { ambience } from '../../../../lib/audio/ambience';
 import { useGameSounds } from '../../../../lib/hooks/useGameSounds';
 import { getVoiceScript } from '../../../../lib/config/content/voiceGuidance';
 import './SuryakotiBankSimplified.css';
@@ -169,6 +170,7 @@ const SuryakotiBankContent = ({
   zoneId,
   sceneId,
 }) => {
+  useEffect(() => ambience.play('river'), []); // soft riverbank loop while the scene is open
   const progressiveHintRef = useRef(null);
   const speechSynthRef = useRef(typeof window !== 'undefined' ? window.speechSynthesis : null);
   const webSpeechRef = useRef(null); // in-flight scene-owned utterance, for mute-mid-line

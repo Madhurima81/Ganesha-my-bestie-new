@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## [2026-12-12] - Symbol Mountain ambience (take #1)
+**Touched:** ambience.js, useVoiceGuidance.js (startMusic only), mountain-ambient.mp3.
+**Changed:** the 4 mountain scenes play their own loop (22s, loud ending cut and crossfaded).
+**Open:** listen on device; check on staging preview.
+
+## [2026-12-12] - Shloka River ambience (take #3)
+**Touched:** ambience.js, the 5 Shloka River scenes, river-ambient.mp3.
+**Changed:** soft river loop in all 5 scenes; follows the Ambience setting.
+**Open:** listen under the syllable audio on device; check on staging preview.
+
 ## [2026-12-12] - Profile character pick plays the soft tap
 **Touched:** CleanProfileSelector.jsx.
 **Changed:** generated blip replaced with the shared tap.

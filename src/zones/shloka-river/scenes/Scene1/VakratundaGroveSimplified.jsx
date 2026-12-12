@@ -2,6 +2,7 @@
 // FIXED: Removed SanskritWordMission, connected PowerUnlockOverlay directly to next phase
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { ambience } from '../../../../lib/audio/ambience';
 import { useGameSounds } from '../../../../lib/hooks/useGameSounds';
 import './VakratundaGroveSimplified.css';
 
@@ -178,6 +179,7 @@ const VakratundaGroveSimplified = ({
   zoneId = 'shloka-river',
   sceneId = 'vakratunda-grove'
 }) => {
+  useEffect(() => ambience.play('river'), []); // soft riverbank loop while the scene is open
   return (
     <ErrorBoundary>
       <SceneManager

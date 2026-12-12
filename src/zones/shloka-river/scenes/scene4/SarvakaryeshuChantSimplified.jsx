@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { ambience } from '../../../../lib/audio/ambience';
 import { useGameSounds } from '../../../../lib/hooks/useGameSounds';
 import './SarvakaryeshuChantSimplified.css';
 
@@ -176,6 +177,7 @@ const SarvakaryeshuChantContent = ({
   zoneId,
   sceneId,
 }) => {
+  useEffect(() => ambience.play('river'), []); // soft riverbank loop while the scene is open
   const { resetScene } = useSceneReset(sceneActions, zoneId, sceneId, getSceneResetConfig(sceneId));
   const completionModalContent = getCompletionModal(zoneId, sceneId);
   const { miniGesture, triggerMiniGesture } = useMiniGesture();
