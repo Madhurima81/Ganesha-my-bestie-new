@@ -1,6 +1,11 @@
 # CHANGELOG.md
 
 ## [2026-12-12]
+**Touched:** MyIndianStoryGame.jsx
+**Changed:** Soft discovery sound for the map finds. Correct guesses play the chime only, wrong ones the tap; spoken lines start after the chime. Final Continue plays the tap only.
+**Open:** listen on the staging preview.
+
+## [2026-12-12]
 **Touched:** sfx.js, sfxNames.js, SarvadaGame.jsx
 **Changed:** One discovery sound as each hidden symbol pops out.
 **Open:** listen at real volume on the staging preview.

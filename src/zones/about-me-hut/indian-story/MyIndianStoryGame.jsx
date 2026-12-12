@@ -9,6 +9,7 @@ import ProgressManager from '../../../lib/services/ProgressManager';
 import SimpleSceneManager from '../../../lib/services/SimpleSceneManager';
 import { useGaneshaVoice } from '../../../lib/hooks/useGaneshaVoice';
 import { useGameSounds } from '../../../lib/hooks/useGameSounds';
+import { sfx } from '../../../lib/audio/sfx';
 import useVoiceGuidance from '../../../lib/hooks/useVoiceGuidance';
 import useGuardedReveal from '../../../lib/hooks/useGuardedReveal';
 import SceneStallPrompt from '../../../lib/components/feedback/SceneStallPrompt';
@@ -597,6 +598,7 @@ function MyIndianStoryGameContent({ sceneState, sceneActions, isReload, onComple
   const { isAudioOn, toggleAudio } = useAudioPreference();
   const { speak, stop, mute: muteSpokenVoice } = useGaneshaVoice();
   const { playUiTap, playSparkle, playChime, playGlow } = useGameSounds();
+  useEffect(() => { sfx.preload(['symbolFound']); }, []);
   const [revealConfig, setRevealConfig] = useState(null);
   const revealConfigRef = useRef(null);
   revealConfigRef.current = revealConfig;
@@ -1641,12 +1643,12 @@ const discoverLocation = useCallback((index) => {
     setGaneshaHomeIdleLevel(0);
     ganeshaHomeIdleVoiceRef.current = false;
     setDiscoveredLocations(prev => [...prev, index]);
-    playSparkle();
+    sfx.play('symbolFound'); // soft discovery, so the place name stays clear
     triggerSparkle('single', 1700);
     triggerPhase1SpotSparkle(index, 1700);
     placeVoiceUntilRef.current = Date.now() + 2000;
     speakIfUnmuted(location.name, { age: childAge, moment: 'story' });
-  }, [playSparkle, triggerSparkle, triggerPhase1SpotSparkle, speakIfUnmuted, childAge]);
+  }, [triggerSparkle, triggerPhase1SpotSparkle, speakIfUnmuted, childAge]);
 
   // Handle magnifying glass move
   const handleMglassMove = useCallback((newPosition) => {
@@ -1778,26 +1780,30 @@ const discoverLocation = useCallback((index) => {
         sceneActions.updateState({ phase: STEPS.LANGUAGE_CHILD });
       }, 2000);
     };
-    const startedAt = Date.now();
-    speakIfUnmuted(VOICE.language_correct, {
-      age: childAge,
-      moment: 'celebration',
-      ignoreCancel: true,
-      onEnd: () => {
-        if (Date.now() - startedAt >= 1000) sceneActions.checkpoint({ langGuessSuccessDone: true });
-        advanceToNextPhase();
-      },
-      onError: advanceToNextPhase
-    });
-    safeSetTimeout(advanceToNextPhase, 5000);
+    const speakLine = () => {
+      const startedAt = Date.now();
+      speakIfUnmuted(VOICE.language_correct, {
+        age: childAge,
+        moment: 'celebration',
+        ignoreCancel: true,
+        onEnd: () => {
+          if (Date.now() - startedAt >= 1000) sceneActions.checkpoint({ langGuessSuccessDone: true });
+          advanceToNextPhase();
+        },
+        onError: advanceToNextPhase
+      });
+      safeSetTimeout(advanceToNextPhase, 5000);
+    };
+    // After a correct tap, let the chime ring first so it does not cover the start of the line.
+    if (celebrate) safeSetTimeout(speakLine, 600);
+    else speakLine();
   };
 
   // Handle language guess
   const handleLanguageGuess = (guessLang) => {
-    playUiTap();
     const isCorrect = guessLang.id === 'sanskrit';
 
-    if (isCorrect) {
+    if (isCorrect) { // the chime alone acknowledges a correct tap
       stopVoice();
       // Only a correct answer ends the hint cycle; a wrong one leaves the clock (and any glow) alone.
       setLangGuessIdleLevel(0);
@@ -1807,6 +1813,7 @@ const discoverLocation = useCallback((index) => {
       sceneActions.checkpoint({ langGuessSolved: true, langGuessSuccessDone: false });
       playLangSuccess({ celebrate: true });
     } else {
+      playUiTap();
       setWrongLangGuesses(prev => new Set(prev).add(guessLang.id));
       playGaneshaReaction('blink');
       setShakeLang(null);
@@ -1849,7 +1856,8 @@ const discoverLocation = useCallback((index) => {
         onError: goToFestivalChildPhase
       });
     };
-    if (label) {
+    const speakLines = () => {
+      if (!label) { speakCorrectFeedback(); return; }
       speakIfUnmuted(label, {
         age: childAge,
         moment: 'default',
@@ -1857,18 +1865,18 @@ const discoverLocation = useCallback((index) => {
         onEnd: speakCorrectFeedback,
         onError: speakCorrectFeedback
       });
-    } else {
-      speakCorrectFeedback();
-    }
+    };
+    // After a correct tap, let the chime ring first so it does not cover the start of the name.
+    if (celebrate) safeSetTimeout(speakLines, 600);
+    else speakLines();
     safeSetTimeout(goToFestivalChildPhase, 6500);
   };
 
   // Handle festival guess
   const handleFestivalGuess = (fest) => {
-    playUiTap();
     const isCorrect = fest.id === 'ganesh';
 
-    if (isCorrect) {
+    if (isCorrect) { // the chime alone acknowledges a correct tap
       stopVoice();
       // Only a correct answer ends the hint cycle; a wrong one leaves the clock (and any glow) alone.
       setFestGuessIdleLevel(0);
@@ -1877,6 +1885,7 @@ const discoverLocation = useCallback((index) => {
       sceneActions.checkpoint({ festGuessSolved: true, festGuessSuccessDone: false });
       playFestSuccess({ celebrate: true, label: fest.label });
     } else {
+      playUiTap();
       if (!wrongGuesses.has(fest.id)) {
         setWrongGuesses(prev => new Set(prev).add(fest.id));
       }
@@ -3107,7 +3116,6 @@ const handleComplete = () => {
           subtitle="There are many ways to feel connected to India."
           onContinue={() => {
             playUiTap();
-            playChime();
             handleComplete();
           }}
           leftColumn={{
