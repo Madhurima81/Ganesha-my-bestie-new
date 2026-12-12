@@ -1331,7 +1331,6 @@ const DreamsWishesGameContent = ({ sceneState, sceneActions, isReload, onComplet
         triggerWish1Sparkle('all', 2400);
       }
       playSparkle();
-      playChime();
       // Pre-mark as spoken so effect won't trigger it, then delay the actual VO
       phaseVoiceRef.current.wish1FinalMomentVo = true;
       sceneActions.updateState({
@@ -1650,7 +1649,6 @@ const DreamsWishesGameContent = ({ sceneState, sceneActions, isReload, onComplet
       }, DISCOVERY_FLY_START_DELAY_MS);
       triggerWish2Sparkle('all', 2400);
       playSparkle();
-      playChime();
       // Trigger completion VO immediately on final tap (more reliable than waiting for effect timing).
       phaseVoiceRef.current.wish2FinalMomentVo = true;
       queueCompletionWithCheer(VOICE_LINES.wish2Complete, { wishNumber: 2, startDelayMs: COMPLETION_CHEER_DELAY_MS });
@@ -1698,7 +1696,6 @@ const DreamsWishesGameContent = ({ sceneState, sceneActions, isReload, onComplet
       }, DISCOVERY_FLY_START_DELAY_MS);
       triggerWish3Sparkle('all', 2400);
       playSparkle();
-      playChime();
       // Trigger completion VO immediately on final tap (prevents missed/cut playback).
       phaseVoiceRef.current.wish3FinalMomentVo = true;
       queueCompletionWithCheer(VOICE_LINES.wish3Complete, { wishNumber: 3, startDelayMs: COMPLETION_CHEER_DELAY_MS });
@@ -1746,7 +1743,6 @@ const DreamsWishesGameContent = ({ sceneState, sceneActions, isReload, onComplet
       }, DISCOVERY_FLY_START_DELAY_MS);
       triggerWish3Sparkle('all', 2400);
       playSparkle();
-      playChime();
       // Ensure completion VO is spoken before advancing to drawing intro.
       phaseVoiceRef.current.wish3FinalMomentVo = true;
       queueCompletionWithCheer(VOICE_LINES.wish3Complete, { wishNumber: 3, startDelayMs: COMPLETION_CHEER_DELAY_MS });
@@ -1764,7 +1760,6 @@ const DreamsWishesGameContent = ({ sceneState, sceneActions, isReload, onComplet
       }, 4200 + PHASE_BREATHER_MS);
     } else {
       triggerWish3Sparkle('single', 1700);
-      playSparkle();
     }
   };
 
@@ -2314,7 +2309,7 @@ const DreamsWishesGameContent = ({ sceneState, sceneActions, isReload, onComplet
           title="We Both Have Wishes"
           subtitle="Everyone can dream about something different."
           onContinue={() => {
-            playChime();
+            playUiTap();
             SimpleSceneManager.clearCurrentScene();
             sceneActions.updateState({ showingCompletionScreen: true, completed: true });
           }}

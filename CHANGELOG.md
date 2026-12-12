@@ -15,6 +15,11 @@
 **Changed:** New lily pad/log landing sound, completion transition sound and Samaprabha press-and-hold sound. Removed the frog reunion sound and animal calls.
 **Open:** listen at real volume on the staging preview, hold sound under the syllable voice especially.
 
+## [2026-12-12] - Dreams & Wishes sounds simplified
+**Touched:** ObstacleRemoverGame.jsx.
+**Changed:** removed the chime on the solving step of all three wishes and the sparkle on the first two forest spots; comparison card Continue now taps instead of chiming.
+**Open:** listen on device; not pushed.
+
 ## [2026-12-12] - Fireworks sound locked (#3)
 **Changed:** `celebration` and `beforeMandala` roles now play sfx-fireworks.mp3 (3.5s with fade, ends as the mandala appears). Mandala stays without sound effects.
 **Open:** nothing (Madhurima confirmed by ear); not pushed.
@@ -35,7 +40,7 @@
 ## [2026-12-11] - Ear game: wrong-bush, elephant and cow sounds
 **Touched:** EarsSoundMatchGame.jsx, sfx.js, sfxNames.js, three new files in public/audio/sfx (ear-wrong-bush, elephant-drink, cow-chew).
 **Changed:** wrong bush plays a soft rustle; correct choices play drinking / chewing (replacing the old webm animal calls). Files boosted. Eyes game flying sound moved to the leg to the animal.
-**Open:** listen on device; not committed. The listening-clue sounds are unchanged.
+**Open:** listen on device; not pushed. The listening-clue sounds are unchanged.
 
 ## [2026-12-11] - Eyes game: monkey and peacock-feather sounds
 **Touched:** EyesPopUpGame.jsx, sfx.js, sfxNames.js, five new files in public/audio/sfx (mango-pluck, feather-rustle, fly-airy, monkey-chew, peacock-happy).
