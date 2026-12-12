@@ -5,6 +5,7 @@ import useRepeatedHintCycle from '../../../../lib/hooks/useRepeatedHintCycle';
 import { HINT_PILOT, PILOT_FIRST_MS, PILOT_GAP_MS } from '../../../../lib/utils/hintPilot';
 import useWarmSanskritAudio from '../../../../lib/hooks/useWarmSanskritAudio';
 import { logSceneEvent } from '../../../../lib/utils/sceneEventLog';
+import { sfx } from '../../../../lib/audio/sfx';
 import './SarvadaGame.css';
 import '../../shared/SyllableBubble.css';
 
@@ -544,6 +545,8 @@ export default function SarvadaGame({
 
   runApiRef.current.runFinal = runFinal;
 
+  useEffect(() => { sfx.preload(['symbolFound']); }, []);
+
   const triggerFound = useCallback((clientX, clientY) => {
     if (!findMode || symbolFound || isPaused) return;
 
@@ -569,6 +572,7 @@ export default function SarvadaGame({
     searchVoiceTokenRef.current += 1;
     setSymbolFound(true);
     setPopOut(true);
+    sfx.play('symbolFound'); // once, as the symbol pops out; the syllable follows when it lands
     markInteraction();
     window.setTimeout(() => onMicroWin?.(), 0);
     // Checkpoint at the find (not after the long reveal), so leaving mid-reveal resumes at the NEXT time of day;
