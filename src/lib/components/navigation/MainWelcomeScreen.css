@@ -225,6 +225,21 @@
   padding: 12px 48px;
 }
 
+.welcome-begin-btn {
+  min-height: 60px;
+  padding: 12px 56px;
+  margin-bottom: env(safe-area-inset-bottom, 0px);
+  border: none;
+  border-radius: 999px;
+  background: #53306B;
+  color: #fff;
+  font-family: 'Baloo 2', sans-serif;
+  font-size: clamp(20px, 3vw, 26px);
+  font-weight: 700;
+  box-shadow: 0 4px 0 #3A2050;
+  cursor: pointer;
+}
+
 /* ========================================== */
 /* ACCESSIBILITY - REDUCED MOTION */
 /* ========================================== */

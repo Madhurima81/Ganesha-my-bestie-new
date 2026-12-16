@@ -73,7 +73,8 @@ const MainWelcomeScreen = ({ onStartAdventure }) => {
 
   return (
     <div className="main-welcome-container">
-      {!splashDone && (
+      {/* Also shown after "Maybe later", so closing the modal never leaves an empty page. */}
+      {(!splashDone || !showDeviceChoice) && (
       <>
       <div className={`welcome-title-container ${showButton && !splashFading ? 'visible' : ''}`} style={splashFading ? { transitionDuration: `${FADE_OUT_MS}ms` } : undefined}>
         <div className="welcome-title-wrapper">
@@ -88,6 +89,14 @@ const MainWelcomeScreen = ({ onStartAdventure }) => {
       </div>
 
       </>
+      )}
+
+      {splashDone && !showDeviceChoice && (
+        <div className="welcome-content-overlay">
+          <button type="button" className="welcome-begin-btn" onClick={() => setShowDeviceChoice(true)}>
+            Begin
+          </button>
+        </div>
       )}
 
       {/* [welcome mute removed 2026-10-09] mute lives on Home map + Parent Dashboard; uncomment to restore.

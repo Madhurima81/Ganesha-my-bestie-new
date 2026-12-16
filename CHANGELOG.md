@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-16] - "Maybe later" no longer leaves a blank welcome screen
+**Touched:** MainWelcomeScreen.jsx, MainWelcomeScreen.css
+**Changed:** closing the device-choice box now shows the title, Ganesha and a Begin button that reopens it.
+**Open:** not committed; check on staging/iPad after push.
+
 ## [2026-12-16] - Landing page copy refresh
 **Touched:** LandingPage.jsx.
 **Changed:** reviewer's copy applied to hero, demo, map, zones, symbols, beyond, family, founder, FAQ, final CTA; "Under 5 min" removed. Privacy FAQ unchanged.
