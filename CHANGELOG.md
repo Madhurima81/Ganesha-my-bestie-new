@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-16] - Landing page copy refresh
+**Touched:** LandingPage.jsx.
+**Changed:** reviewer's copy applied to hero, demo, map, zones, symbols, beyond, family, founder, FAQ, final CTA; "Under 5 min" removed. Privacy FAQ unchanged.
+**Open:** Privacy answer names only Netlify: confirm whether VITE_SENTRY_DSN is set on Netlify (crash reports).
+
 ## [2026-12-16] - Shloka River finale boats respond again
 **Touched:** ShlokaRiverFinale.jsx, docs/KNOWN_PITFALLS.md.
 **Changed:** the river ambience hook moved from the boat hit-test into the finale component; tapping a boat threw an error.

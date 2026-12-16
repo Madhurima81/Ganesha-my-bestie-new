@@ -37,10 +37,10 @@ const IMG = '/images/landing';
    Section 5 — zone carousel (CSS scroll-snap; dots track scroll position)
    --------------------------------------------------------------------------- */
 const ZONES = [
-  { img: `${IMG}/zone-modak-mountain.webp`,  name: 'Modak Mountain',  copy: "Discover what Ganesha's symbols mean." },
-  { img: `${IMG}/zone-shloka-river.webp`,   name: 'Shloka River',    copy: 'Hear, say and understand shlokas.' },
-  { img: `${IMG}/zone-lambodara-lodge.webp`, name: 'Lambodara Lodge', copy: 'Get to know Ganesha better.' },
-  { img: `${IMG}/zone-lotus-square.webp`,    name: 'Lotus Square',    copy: 'Celebrate through making, music and play.', comingSoon: true },
+  { img: `${IMG}/zone-modak-mountain.webp`,  name: 'Modak Mountain',  copy: "Discover what Ganesha's symbols can teach us." },
+  { img: `${IMG}/zone-shloka-river.webp`,   name: 'Shloka River',    copy: 'Explore shloka meanings through playful challenges.' },
+  { img: `${IMG}/zone-lambodara-lodge.webp`, name: 'Lambodara Lodge', copy: 'Get to know Ganesha and his family.' },
+  { img: `${IMG}/zone-lotus-square.webp`,    name: 'Lotus Square',    copy: 'Celebrate Ganesh Chaturthi through creative play.', comingSoon: true },
   { img: `${IMG}/zone-tusk-treehouse.webp`,  name: 'Tusk Treehouse',  copy: 'Explore Ganesha’s stories and create your own.', comingSoon: true },
 ];
 
@@ -105,7 +105,7 @@ const BEYOND = [
     icon: `${IMG}/beyond-daily-dare.webp`,
     kicker: 'Try it',
     title: 'Daily Dare',
-    main: 'Find another way today.',
+    main: 'Can you find another way today?',
     star: false,
   },
   {
@@ -119,7 +119,7 @@ const BEYOND = [
     icon: `${IMG}/beyond-offline-tools.webp`,
     kicker: 'Do it together',
     title: 'Offline Tools',
-    main: 'Table Talk • Mindful Moment • Try It Together',
+    main: 'Simple ways to talk, reflect and try together.',
     tools: true,
   },
 ];
@@ -182,14 +182,14 @@ function BeyondCarousel() {
    Section 10 — FAQ (native <details>; content from the faq mockup)
    --------------------------------------------------------------------------- */
 const FAQS = [
-  { q: 'Is Ganesha My Bestie free?', a: "Yes, you can start free. Symbol Mountain, our first zone, is always free. During the beta, the other zones are free too. Later, the full app will be a one-time purchase, with no subscription, and you'll never be charged without choosing to buy.", open: true },
-  { q: 'What ages is it for?', a: 'GMB is designed for children aged 5–10. Younger children may enjoy it with a parent nearby.' },
-  { q: 'Do I need to install anything?', a: "No app store needed. GMB runs right in the browser — tap Start Free and you're in." },
-  { q: 'Does it work on phone and iPad?', a: "Yes, though GMB is designed to feel best on a bigger screen. We'll always let you continue on iPad if you'd like more room to play." },
+  { q: 'Is Ganesha My Bestie free?', a: 'You can start exploring GMB for free during the beta. Our first zone is free, and the other available experiences are currently open for families to try. We plan to offer the complete experience as a one-time purchase, with no recurring subscription.', open: true },
+  { q: 'What ages is it designed for?', a: 'GMB is designed for children aged 5–10. Younger children may enjoy exploring with a parent alongside them.' },
+  { q: 'Do I need to install an app?', a: 'No app store download is needed. GMB runs in your browser, so you can open it and start playing.' },
+  { q: 'Does it work on phones and iPads?', a: 'Yes. GMB works on supported phones and tablets, with a larger screen offering more room to explore.' },
   // Local-only release wording (2026-12-01). Rewrite before parent accounts /
   // cloud sync are switched on. Contact: src/lib/config/contact.js.
   { q: "Is my child's data safe?", a: `Your child's gameplay stays on your device. There are no child accounts and no ads, no tracking of your child, no chat, and we never sell data. GMB saves only what the games need — a nickname, an avatar, their progress and the little things they share in About Me — on your device, so Ganesha can remember them. Like any website, our hosting provider (Netlify) receives standard technical information such as IP address and browser type when the app loads. You can delete everything from the Parent Dashboard at any time.${PRIVACY_EMAIL ? ` Questions? Email ${PRIVACY_EMAIL}.` : ''}` },
-  { q: 'What if my child gets stuck?', a: 'There are no fail states or timers in GMB. Every game gently guides your child toward trying again, at their own pace.' },
+  { q: 'What if my child gets stuck?', a: 'GMB is designed to let children explore at their own pace. There are no timers or pressure to get everything right. Voice guidance and hints help them try again.' },
 ];
 
 /* =========================================================================
@@ -264,7 +264,7 @@ export default function LandingPage({ onStartFree = () => {} }) {
         {/* ================= 1 — HERO ================= */}
         <section className="lp-hero">
           <h1>Discover the wisdom<br />of Ganesha through play.</h1>
-          <p className="lp-hero__subline">Stories, symbols and shlokas that help children discover little tools for everyday life.</p>
+          <p className="lp-hero__subline">An interactive digital experience where children explore Ganesha's symbols and shlokas, discover what they mean, and find little ways to use that wisdom in everyday life.</p>
 
           <div className="lp-hero__visual">
             <div className="lp-hero__blob" />
@@ -276,7 +276,6 @@ export default function LandingPage({ onStartFree = () => {} }) {
 
           <div className="lp-hero__usp-row">
             <span className="lp-hero__usp">Little games. Big ideas.</span>
-            <span className="lp-hero__pill">⏱ Under 5 min</span>
           </div>
 
           <div className="lp-hero__cta-wrap">
@@ -301,8 +300,8 @@ export default function LandingPage({ onStartFree = () => {} }) {
           </svg>
           <div className="lp-proof__content">
             <div className="lp-eyebrow">✦ See how GMB works</div>
-            <h2>The way is blocked.<br />What else could work?</h2>
-            <p className="lp-proof__intro">Children play through the idea —<br />then discover what it means.</p>
+            <h2>What can you do when<br />the way is blocked?</h2>
+            <p className="lp-proof__intro">Children explore the meaning of a shloka by helping a little character solve a problem through play.</p>
             <div className="lp-proof__frame">
               <img src={`${IMG}/vakratunda-gameplay.webp`} alt="Vakratunda gameplay showing a blocked path" loading="lazy" />
             </div>
@@ -317,8 +316,8 @@ export default function LandingPage({ onStartFree = () => {} }) {
         {/* ================= 4 — GANESHA LAND MAP ================= */}
         <section className="lp-map">
           <div className="lp-map__copy">
-            <h2>Go on an<br />adventure in<br />Ganesha Land</h2>
-            <p>Explore different places and get to know<br />your Bestie Ganesha along the way.</p>
+            <h2>Step into<br />Ganesha Land.</h2>
+            <p>Explore different places, discover the meaning behind Ganesha's symbols and shlokas, and get to know Ganesha along the way.</p>
           </div>
           <div className="lp-map__visual">
             <svg className="lp-map__blob" viewBox="0 0 390 520" preserveAspectRatio="none" aria-hidden="true">
@@ -329,7 +328,7 @@ export default function LandingPage({ onStartFree = () => {} }) {
                 {/* NOTE: source PNG is ~2.6 MB — flagged for compression before staging */}
                 <img src={`${IMG}/ganesha-land-map.webp`} alt="Ganesha Land map showing Modak Mountain, Shloka River, Lambodara Lodge, Lotus Square and Tusk Treehouse" loading="lazy" />
               </div>
-              <p className="lp-map__closing">Every adventure helps your child<br />get to know their Bestie Ganesha<br />a little better.</p>
+              <p className="lp-map__closing">Each experience offers a new way to discover something about Ganesha.</p>
             </div>
           </div>
         </section>
@@ -338,8 +337,8 @@ export default function LandingPage({ onStartFree = () => {} }) {
         <section className="lp-zones">
           <div className="lp-zones__copy">
             <div className="lp-eyebrow">✦ Explore GMB</div>
-            <h2>Pick a place to begin.</h2>
-            <p>Each little adventure helps your child get to know their Bestie Ganesha better.</p>
+            <h2>Explore the world of GMB.</h2>
+            <p>Each place offers a different way to discover Ganesha — through symbols, shlokas, getting to know him, and more.</p>
           </div>
           {/* NOTE: zone names here do NOT match the live app — flagged, left as designed */}
           <ZoneCarousel />
@@ -349,7 +348,7 @@ export default function LandingPage({ onStartFree = () => {} }) {
         <section className="lp-symbols">
           <div className="lp-symbols__copy">
             <div className="lp-eyebrow">✦ What children discover</div>
-            <h2>Big ideas in Ganesha's<br /><span className="accent">symbols.</span></h2>
+            <h2>Discover the meaning behind Ganesha's <span className="accent">symbols.</span></h2>
           </div>
           <div className="lp-symbols__stage">
             <svg className="lp-symbols__bg" viewBox="0 0 390 520" preserveAspectRatio="none" aria-hidden="true">
@@ -363,9 +362,9 @@ export default function LandingPage({ onStartFree = () => {} }) {
             {[
               { pos: 'pos-ears', icon: 'symbol-ears.webp', name: 'Big ears', quality: 'Listening' },
               { pos: 'pos-trunk', icon: 'symbol-trunk.webp', name: 'Curved trunk', quality: 'Flexible thinking' },
-              { pos: 'pos-lotus', icon: 'symbol-lotus.webp', name: 'Lotus', quality: 'Calm' },
-              { pos: 'pos-mooshika', icon: 'symbol-mooshika.webp', name: 'Mooshika', quality: 'Focus' },
-              { pos: 'pos-modak', icon: 'symbol-modak.webp', name: 'Modak', quality: 'Sweetness' },
+              { pos: 'pos-lotus', icon: 'symbol-lotus.webp', name: 'Lotus', quality: 'Growing through challenges' },
+              { pos: 'pos-mooshika', icon: 'symbol-mooshika.webp', name: 'Mooshika', quality: 'Guiding a restless mind' },
+              { pos: 'pos-modak', icon: 'symbol-modak.webp', name: 'Modak', quality: 'Joy in learning' },
             ].map((s) => (
               <div key={s.name} className={`lp-symbol-callout ${s.pos}`}>
                 <div className="lp-symbol-callout__circle"><img src={`${IMG}/${s.icon}`} alt="" loading="lazy" /></div>
@@ -386,8 +385,8 @@ export default function LandingPage({ onStartFree = () => {} }) {
             <span className="lp-beyond__sparkle s3">✦</span>
             <span className="lp-beyond__sparkle s4">✦</span>
             <div className="lp-eyebrow">✦ Beyond the game</div>
-            <h2>The game doesn't end<br />when the screen does.</h2>
-            <p>Each GMB adventure leaves children with something to remember, try or practise in everyday life.</p>
+            <h2>The idea stays with them beyond the screen.</h2>
+            <p>Every experience leaves children with something to remember and try in everyday life. A little reminder, a simple challenge, or a moment to put what they've discovered into practice.</p>
           </div>
 
           <div className="lp-beyond__stage">
@@ -410,7 +409,7 @@ export default function LandingPage({ onStartFree = () => {} }) {
         <section className="lp-family">
           <div className="lp-family__copy">
             <div className="lp-eyebrow">✦ Made for families</div>
-            <h2>Built for children to explore.<br />Designed for parents to stay connected.</h2>
+            <h2>Meaningful for children.<br />Reassuring for parents.</h2>
           </div>
           <div className="lp-family__stage">
             <svg className="lp-family__bg" viewBox="0 0 390 720" preserveAspectRatio="none" aria-hidden="true">
@@ -419,16 +418,16 @@ export default function LandingPage({ onStartFree = () => {} }) {
             <div className="lp-family__content">
               <article className="lp-family-card">
                 <div className="lp-family-card__label">Mostly independent for children</div>
-                <h3>Explore with confidence.</h3>
-                <p>Voice guidance and simple hints help children move through GMB on their own.</p>
+                <h3>Explore at their own pace.</h3>
+                <p>Voice guidance and gentle hints help children explore the activities and discover ideas on their own.</p>
                 <div className="lp-family__chips">
-                  <span>Voice guidance</span><span>Simple hints</span><span>Safe &amp; ad-free</span>
+                  <span>Voice guidance</span><span>Gentle hints</span><span>No ads</span>
                 </div>
               </article>
               <article className="lp-family-card">
-                <div className="lp-family-card__label">A simple bridge for parents</div>
-                <h3>Continue the idea together.</h3>
-                <p>See what your child explored and one simple way to continue it in everyday life.</p>
+                <div className="lp-family-card__label">A little connection for parents</div>
+                <h3>Keep the conversation going.</h3>
+                <p>See what your child explored and find simple ways to bring that idea into everyday conversations.</p>
                 <div className="lp-family__example">
                   <div className="lp-family__example-block">
                     <div className="lp-family__example-label">Today's takeaway</div>
@@ -441,8 +440,8 @@ export default function LandingPage({ onStartFree = () => {} }) {
                 </div>
               </article>
               <div className="lp-family__short-strip">
-                <strong>Short by design</strong>
-                <span>Most experiences under 5 minutes</span>
+                <strong>Designed for bite-sized play</strong>
+                <span>Individual activities are short; explore at your own pace.</span>
               </div>
             </div>
           </div>
@@ -452,10 +451,11 @@ export default function LandingPage({ onStartFree = () => {} }) {
         <section className="lp-founder">
           <div className="lp-founder__divider" />
           <div className="lp-founder__kicker">The thought behind GMB</div>
-          <h2>How Ganesha My Bestie was born</h2>
+          <h2>Why I created Ganesha My Bestie</h2>
           <div className="lp-founder__body">
-            <p>For more than 20 years, my work with children has focused on helping them experience an idea, think about what it means, and try it for themselves — rather than simply being told the answer.</p>
-            <p>GMB grew from that same belief: bring the meaning behind Ganesha's symbols and shlokas to life through play, then give children a small way to carry it into everyday life.</p>
+            <p>For more than 20 years, my work with children has centred on helping them understand ideas through experience — not just being told what something means.</p>
+            <p>I wanted children to see Ganesha as more than a familiar image or a name they hear during festivals. I wanted them to discover the meaning behind his symbols and shlokas, and find ways to connect that wisdom with their own lives.</p>
+            <p>That's how Ganesha My Bestie began.</p>
           </div>
           <div className="lp-founder__signature">
             <div className="lp-founder__label">— Founder, Ganesha My Bestie</div>
@@ -485,15 +485,15 @@ export default function LandingPage({ onStartFree = () => {} }) {
           <svg className="lp-final__curve" viewBox="0 0 390 44" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0,44 C97,4 293,4 390,44 L390,0 L0,0 Z" fill="#fff9f1" />
           </svg>
-          <div className="lp-final__eyebrow">✦ Join us early</div>
-          <h2>Join the first GMB families.</h2>
-          <p className="lp-final__copy">Ganesha My Bestie is now open for families to explore. Let your child experience the adventures, discover the ideas and tell us what they think.</p>
+          <div className="lp-final__eyebrow">✦ Come explore GMB</div>
+          <h2>Let your child discover Ganesha in a new way.</h2>
+          <p className="lp-final__copy">Explore the symbols, experience the shlokas and discover the ideas behind them through playful interactive activities. Start with GMB and see what your child discovers.</p>
           <img className="lp-final__ganesha" src={`${IMG}/ganesha-celebrate.webp`} alt="Ganesha celebrating" loading="lazy" />
           <div className="lp-final__cta-wrap" ref={finalCtaRef}>
             <button className="lp-cta" type="button" onClick={openDeviceChoice}>Start Free</button>
           </div>
           <p className="lp-final__trust">Early beta • Ages 5–10 • No ads</p>
-          <div className="lp-final__spot-note">We're building GMB with families, and your feedback will help shape what comes next.</div>
+          <div className="lp-final__spot-note">We're building GMB with families. Your feedback will help us make the experience even better.</div>
         </section>
       </div>
 
