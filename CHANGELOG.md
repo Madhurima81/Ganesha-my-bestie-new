@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-16] - Shloka River finale boats respond again
+**Touched:** ShlokaRiverFinale.jsx, docs/KNOWN_PITFALLS.md.
+**Changed:** the river ambience hook moved from the boat hit-test into the finale component; tapping a boat threw an error.
+**Open:** not pushed; check on staging/iPad, with sound.
+
 ## [2026-12-16] - Parent setup works upright; sideways from the child's turn
 **Touched:** App.jsx, CleanProfileSelector.jsx.
 **Changed:** no rotate screen on welcome, parent gate, install, sign-in, name and "All set" steps; it starts at "Pick your friend". Handover line asks to turn the device; shorter name hint.

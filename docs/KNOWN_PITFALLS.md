@@ -687,6 +687,10 @@ Music set to 6-10% played at full level on iPad, louder than the voice. Make the
 - **Symptom (Ear listening game):** a wrong tap said "Listen again" and replayed all three sounds; the idle clock kept running, so its own "replay all three" hint fired during that replay, cut it and started over.
 - **Rules:** when a wrong answer speaks or replays something, stop the idle-hint clock until it has ENDED, then count from zero, and mark the hint level the replay already covered as used. Add a fallback timer in case the end is never reported. Check every wrong-answer path against every timed hint level.
 
+## 81. A hook pasted into a plain helper function silently kills taps
+- **Symptom (Shloka River finale):** tapping any boat did nothing. `useEffect` (ambient loop) had landed inside `isPointInPolygon`, so the tap handler threw "Invalid hook call". No white screen, only a console error.
+- **Rules:** hooks go at the top of a component or custom hook, never in a helper. After adding one line to several scenes, open each scene and tap the main target; a build passes even when this is wrong.
+
 ## Before you call a scene "done"
 1. `npm run check:css` — no new clashes. 2. `vite build` passes. 3. The scene's checklist
 (`http://localhost:5173/?unlockall=1`) passes, including Replay and "Continue from the completion modal".

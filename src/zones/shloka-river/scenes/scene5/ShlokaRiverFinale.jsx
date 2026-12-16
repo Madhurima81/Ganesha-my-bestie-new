@@ -286,7 +286,6 @@ const CHOICE_BOAT_HIT_POLYGON = [
 ];
 
 const isPointInPolygon = (point, polygon) => {
-  useEffect(() => ambience.play('river'), []); // soft riverbank loop while the scene is open
   let inside = false;
   for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i, i += 1) {
     const [xi, yi] = polygon[i];
@@ -315,6 +314,7 @@ const ShlokaRiverFinaleContent = ({
   zoneId,
   sceneId,
 }) => {
+  useEffect(() => ambience.play('river'), []); // soft riverbank loop while the scene is open
   usePreloadPoses(SCENE_IMAGES);
   const { resetScene } = useSceneReset(sceneActions, zoneId, sceneId, getSceneResetConfig(sceneId));
   const activeProfile = GameStateManager.getActiveProfile();
