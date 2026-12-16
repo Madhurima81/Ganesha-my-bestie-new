@@ -1615,7 +1615,11 @@ chants: result?.chants || result?.chantedVerses || {},
     {/* Root-level landscape lock — above all routes/screens (onboarding, zones,
         gameplay). CSS-driven, so it covers the screen in portrait before any
         route JS mounts. Temporary for beta testing. */}
-    <PortraitLockOverlay />
+    {/* Not on the marketing landing page: parents open its link on an upright phone. The 'loading' check covers
+        the first frame of a ?view=landing visit. */}
+    {!(currentView === 'landing' || (currentView === 'loading' && new URLSearchParams(window.location.search).get('view') === 'landing')) && (
+      <PortraitLockOverlay />
+    )}
     {/* Saves the live app on the device once, so the installed app plays offline like a downloaded app. */}
     <OfflineReadyManager view={currentView} />
     {/* GameCoachProvider disabled — not used per CLAUDE.md */}

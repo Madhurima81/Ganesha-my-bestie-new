@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-16] - Landing page shows on upright phones
+**Touched:** App.jsx.
+**Changed:** the rotate-device screen is not mounted on the marketing landing page; every other screen still has it.
+**Open:** check on a real phone; checked in desktop Chrome at 390x844 only.
+
 ## [2026-12-12] - Symbol Mountain ambience (take #1)
 **Touched:** ambience.js, useVoiceGuidance.js (startMusic only), mountain-ambient.mp3.
 **Changed:** the 4 mountain scenes play their own loop (22s, loud ending cut and crossfaded).
