@@ -427,6 +427,12 @@ function App() {
 
 
   const [currentView, setCurrentView] = useState('loading');
+  // True once setup reaches the child ("Pick your friend" and the ride), inside 'profile-create'.
+  const [childTurn, setChildTurn] = useState(false);
+  const portraitAllowed = ['landing', 'main-welcome', 'parent-gate', 'install-first', 'sign-in'].includes(currentView)
+    || (currentView === 'profile-create' && !childTurn)
+    // first frames of a new family's visit, before the view is chosen
+    || (currentView === 'loading' && !localStorage.getItem('activeProfileId'));
   // Publish the current view so the PWA update guard (UpdateManager / chunk-error handler) knows when a reload is safe.
   useEffect(() => { publishAppView(currentView); }, [currentView]);
   const [currentZone, setCurrentZone] = useState(null);
@@ -1615,11 +1621,8 @@ chants: result?.chants || result?.chantedVerses || {},
     {/* Root-level landscape lock — above all routes/screens (onboarding, zones,
         gameplay). CSS-driven, so it covers the screen in portrait before any
         route JS mounts. Temporary for beta testing. */}
-    {/* Not on the marketing landing page: parents open its link on an upright phone. The 'loading' check covers
-        the first frame of a ?view=landing visit. */}
-    {!(currentView === 'landing' || (currentView === 'loading' && new URLSearchParams(window.location.search).get('view') === 'landing')) && (
-      <PortraitLockOverlay />
-    )}
+    {/* Parent screens (landing + setup) may be upright. Sideways from the child's turn onwards. */}
+    {!portraitAllowed && <PortraitLockOverlay />}
     {/* Saves the live app on the device once, so the installed app plays offline like a downloaded app. */}
     <OfflineReadyManager view={currentView} />
     {/* GameCoachProvider disabled — not used per CLAUDE.md */}
@@ -1746,6 +1749,7 @@ chants: result?.chants || result?.chantedVerses || {},
           <CleanProfileSelector
             forceCreate={true}
             profiles={{}}
+            onChildTurn={setChildTurn}
             onProfileSelect={(profileId) => {
               GameStateManager.setActiveProfile(profileId);
               setIntroStoryReturnView('map');

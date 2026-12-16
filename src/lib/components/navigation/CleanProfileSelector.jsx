@@ -23,6 +23,8 @@ const CleanProfileSelector = ({
   // browser and installed mid-setup. App.jsx mounts this straight into the
   // child-facing "Pick your friend" screen; name/age come from localStorage.
   bootStage = null,
+  // Told true while the child is choosing/riding, so the app can require landscape from there.
+  onChildTurn,
 }) => {
   const ONB_NAME_KEY = 'gmb_onboarding_name';
   const ONB_AGE_KEY = 'gmb_onboarding_age';
@@ -46,6 +48,10 @@ const CleanProfileSelector = ({
   //   null → 'allset' (one scene, two phases) → 'pick-character' → 'ride'
   const [transitionStage, setTransitionStage] = useState(bootPickCharacter ? 'pick-character' : null);
   const [pendingProfile, setPendingProfile] = useState(null);
+  useEffect(() => {
+    onChildTurn?.(transitionStage === 'pick-character' || transitionStage === 'ride');
+    return () => onChildTurn?.(false);
+  }, [transitionStage, onChildTurn]);
   // 'allset' scene sub-state: 'install' (Add to Home Screen) | 'handoff' (hand to child)
   const [allSetPhase, setAllSetPhase] = useState('install');
   const [showInstallSteps, setShowInstallSteps] = useState(false);
@@ -324,7 +330,7 @@ const CleanProfileSelector = ({
       <>
         <h2 className="create-step-heading">All set!</h2>
         <p className="create-step-subheading">Now it&rsquo;s your child&rsquo;s turn.</p>
-        <p className="handoff-body">Hand them the device and let the adventure begin.</p>
+        <p className="handoff-body">Turn it sideways, hand it to them and let the adventure begin.</p>
         <PrimaryBtn
           label="Start Adventure  →"
           onClick={() => setTransitionStage('pick-character')}
@@ -538,7 +544,7 @@ const CleanProfileSelector = ({
                               finishNameStep();
                             }
                           }}
-                          placeholder="Enter a name or nickname"
+                          placeholder="Name or nickname"
                           maxLength={12}
                           className="name-input"
                           autoFocus

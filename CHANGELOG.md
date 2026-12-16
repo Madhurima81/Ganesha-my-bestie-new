@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-16] - Parent setup works upright; sideways from the child's turn
+**Touched:** App.jsx, CleanProfileSelector.jsx.
+**Changed:** no rotate screen on welcome, parent gate, install, sign-in, name and "All set" steps; it starts at "Pick your friend". Handover line asks to turn the device; shorter name hint.
+**Open:** check on a real phone. Sign-in screen not seen upright (cloud sync off locally).
+
 ## [2026-12-16] - Landing page shows on upright phones
 **Touched:** App.jsx.
 **Changed:** the rotate-device screen is not mounted on the marketing landing page; every other screen still has it.
