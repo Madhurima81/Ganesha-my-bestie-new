@@ -695,3 +695,6 @@ Music set to 6-10% played at full level on iPad, louder than the voice. Make the
 1. `npm run check:css` — no new clashes. 2. `vite build` passes. 3. The scene's checklist
 (`http://localhost:5173/?unlockall=1`) passes, including Replay and "Continue from the completion modal".
 4. For Continue code: test leaving *during* a success line, *after* it, and *within 1 s* of a solve.
+
+## 82. A zone's last scene does not mean the zone is finished
+Scenes can be played out of order. Modak scene 4 showed "Zone Mastered" with scene 1 unplayed, and Shloka River stayed locked with no explanation. Before any zone-complete wording, check every other scene (`unfinishedScenesInZone` in `src/lib/utils/zoneRemaining.js`).

@@ -13,6 +13,7 @@ import MessageManager from "../../../../lib/components/scenes/MessageManager";
 import InteractionManager from "../../../../lib/components/scenes/InteractionManager";
 import GameStateManager from "../../../../lib/services/GameStateManager";
 import SceneCompletionCelebration from '../../../../lib/components/celebration/SceneCompletionCelebration';
+import { unfinishedScenesInZone } from '../../../../lib/utils/zoneRemaining';
 import AudioToggle from '../../../../lib/components/ui/AudioToggle';
 import ZoneBadgeButton from '../../../../lib/components/navigation/ZoneBadgeButton';
 import VOReplayButton from '../../../../lib/components/feedback/VOReplayButton';
@@ -2422,6 +2423,7 @@ const SacredAssemblyContent = ({
             childName={profileName}
             isFinalScene={true}
             hideGanesha={true}
+            primaryLabel={showSceneCompletion && unfinishedScenesInZone('symbol-mountain', 'final-scene') > 0 ? 'Back to Modak Mountain' : null}
 
             onExploreZones={() => {
               clearAllTimeouts();
@@ -2434,7 +2436,8 @@ const SacredAssemblyContent = ({
               stopGaneshaVoice();
               setShowSceneCompletion(false);
               // The map, not the profile page: 'home' from inside a scene opens the profile welcome (App.jsx).
-              onNavigate?.('map');
+              // With scenes still unfinished, go to the zone screen where they can be picked.
+              onNavigate?.(unfinishedScenesInZone('symbol-mountain', 'final-scene') > 0 ? 'zone-welcome' : 'map');
             }}
             onReplay={() => {
               hardResetSceneState();

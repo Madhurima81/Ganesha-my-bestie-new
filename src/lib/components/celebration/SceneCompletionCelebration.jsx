@@ -10,6 +10,7 @@ import { preparePose, usePreloadPoses } from '../animation/PoseImage';
 import ProfilePillBtn from '../shared/ProfilePillBtn';
 import { getProfilePillBtnStyle } from '../../config/ZoneThemes';
 import { sfx } from '../../audio/sfx';
+import { unfinishedScenesInZone } from '../../utils/zoneRemaining';
 import { markHomeFromCompletion } from '../../utils/zoneNavigationState';
 import { SYMBOL_MOUNTAIN_STILLS } from '../../../zones/symbol-mountain/shared/symbolGifs';
 import { SHLOKA_SYMBOL_STILLS } from '../../../zones/shloka-river/shared/shlokaSymbolGifs';
@@ -270,7 +271,11 @@ const SceneCompletionCelebration = ({
     sharedShell && !badgeImage && !primaryAction && (sharedHasTrophies || sharedHasZoneBadge);
 
   // Symbol Mountain's ending is presented as the zone reward (glow, sparkles, "Zone Mastered").
-  const isMasteryReward = sharedHasZoneBadge && resolvedZoneId === 'symbol-mountain';
+  // Only when every other scene is finished; otherwise say how many are left (the next zone stays locked until then).
+  const scenesLeft = sharedHasZoneBadge && resolvedZoneId === 'symbol-mountain'
+    ? unfinishedScenesInZone(resolvedZoneId, sceneId)
+    : 0;
+  const isMasteryReward = sharedHasZoneBadge && resolvedZoneId === 'symbol-mountain' && scenesLeft === 0;
 
   if (useSharedShell) {
     return (
@@ -285,7 +290,7 @@ const SceneCompletionCelebration = ({
           subtitle={cleanedSubtitle}
           iconsLabel={sharedHasTrophies ? 'You earned' : null}
           icons={sharedHasZoneBadge ? (
-            <div className="game-modal-badge-holder">
+            <div className={`game-modal-badge-holder${scenesLeft > 0 ? ' game-modal-badge-holder--pending' : ''}`}>
               <div className="symbol-complete-badge-wrap">
                 <div
                   className={`symbol-complete-glow ${finalBadgeConfig[resolvedZoneId]?.glowClass || 'symbol-final-icon-glow'}`}
@@ -305,6 +310,11 @@ const SceneCompletionCelebration = ({
                 ))}
               </div>
               {isMasteryReward && <p className="mastery-ribbon">Zone Mastered</p>}
+              {scenesLeft > 0 && (
+                <p className="game-modal-subtext">
+                  {scenesLeft === 1 ? '1 more adventure' : `${scenesLeft} more adventures`} to finish Modak Mountain
+                </p>
+              )}
             </div>
           ) : (
           symbolsInContainer.map((symbol, index) => {
