@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-25]
+**Touched:** App.jsx, PrivacyPolicy.jsx, LandingPage.jsx, DECISIONS.md
+**Changed:** Disabled Time With Ganesha so it no longer ships; added microphone wording to the privacy policy and FAQ.
+**Open:** Privacy contact email still blank (src/lib/config/contact.js).
+
 ## [2026-12-16] - "Zone Mastered" only when the zone is really finished
 **Touched:** SceneCompletionCelebration.jsx/.css, SacredAssemblySceneV8.jsx, utils/zoneRemaining.js
 **Changed:** finishing Modak scene 4 with other scenes unfinished now says how many are left, and its button goes to the zone screen.

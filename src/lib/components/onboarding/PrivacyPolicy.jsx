@@ -43,6 +43,16 @@ const PrivacyPolicy = ({ onBack }) => {
           </section>
 
           <section>
+            <h2>Microphone</h2>
+            <p>
+              In some Sanskrit practice screens, your child can record
+              themselves and listen back. GMB uses the microphone only when
+              a recording is started. The recording stays on this device,
+              is not uploaded or saved, and is gone when the app is closed.
+            </p>
+          </section>
+
+          <section>
             <h2>Hosting</h2>
             <p>
               GMB is hosted by Netlify. Like any website, when the app loads,

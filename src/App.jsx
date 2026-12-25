@@ -13,8 +13,11 @@ import PortraitLockOverlay from './components/PortraitLockOverlay';
 
 // Lazy-loaded views — keep the startup bundle small; only the loading screen
 // needs to be eager.
-const TimeWithGaneshaHub = lazy(() => import('./lib/components/twg/TimeWithGaneshaHub'));
-const GaneshaEngineTest  = lazy(() => import('./lib/components/twg/GaneshaEngineTest'));
+// Time With Ganesha is switched OFF (2026-12-25, privacy): it sends what a child says to an AI service and would
+// expose its API key in the browser. With the flag false neither screen is built into the app. See DECISIONS.md.
+const TWG_ENABLED = false;
+const TimeWithGaneshaHub = TWG_ENABLED ? lazy(() => import('./lib/components/twg/TimeWithGaneshaHub')) : null;
+const GaneshaEngineTest  = TWG_ENABLED ? lazy(() => import('./lib/components/twg/GaneshaEngineTest')) : null;
 const MainWelcomeScreen  = lazy(() => import('./lib/components/navigation/MainWelcomeScreen'));
 const GaneshaIntroStory  = lazy(() => import('./components/GaneshaIntroStory'));
 const ParentGate         = lazy(() => import('./lib/components/onboarding/ParentGate'));
@@ -421,7 +424,7 @@ function StableSceneLoader({
 
 function App() {
   // DEV: ?engine-test in URL → show engine test harness only
-  if (false && typeof window !== 'undefined' && window.location.search.includes('engine-test')) {
+  if (false && TWG_ENABLED && typeof window !== 'undefined' && window.location.search.includes('engine-test')) {
     return <Suspense fallback={null}><GaneshaEngineTest /></Suspense>;
   }
 
@@ -475,7 +478,7 @@ const [kindnessCheckEntry, setKindnessCheckEntry] = useState(null);
 const [showIntroStory, setShowIntroStory] = useState(false);
 const [introStoryReturnView, setIntroStoryReturnView] = useState('map');
 const [showProfileWelcomeModal, setShowProfileWelcomeModal] = useState(false);
-const showEngineTest = typeof window !== 'undefined' && window.location.search.includes('engine-test');
+const showEngineTest = TWG_ENABLED && typeof window !== 'undefined' && window.location.search.includes('engine-test');
 
 useEffect(() => {
   if (currentView !== 'map' || showIntroStory) return;
@@ -1163,7 +1166,7 @@ const handleContinue = (targetZone, targetScene) => {
 
   // TWG is not a regular zone — go to its full-screen hub
   if (zoneId === 'twg') {
-    setCurrentView('twg');
+    if (TWG_ENABLED) setCurrentView('twg');
     return;
   }
 
@@ -1820,7 +1823,7 @@ chants: result?.chants || result?.chantedVerses || {},
             onBackToWelcome={openProfileWelcomeModal}
             onGoToProfiles={openProfileWelcomeModal}
             onParentCorner={() => setCurrentView('parent-dashboard')}
-            onTWGOpen={() => setCurrentView('twg')}
+            onTWGOpen={() => { if (TWG_ENABLED) setCurrentView('twg'); }}
             currentZone={currentZone}
             highlightedScene={currentScene}
           />
@@ -1943,7 +1946,7 @@ chants: result?.chants || result?.chantedVerses || {},
         </div>
       )}
 
-      {currentView === 'twg' && (
+      {TWG_ENABLED && currentView === 'twg' && (
         <TimeWithGaneshaHub onNavigate={handleNavigate} />
       )}
       
