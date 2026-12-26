@@ -2202,3 +2202,50 @@
     border-radius: 999px;
   }
 }
+
+/* Phone landscape, current single layout: mandala left, actions right, nothing below the fold. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .clean-welcome-overlay:is(.clean-welcome-overlay--fullscreen, .clean-welcome-overlay--modal) .welcome-single-layout {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    justify-items: center;
+    column-gap: clamp(16px, 4vw, 32px);
+    row-gap: 6px;
+    width: 100%;
+    text-align: center;
+  }
+
+  .clean-welcome-overlay:is(.clean-welcome-overlay--fullscreen, .clean-welcome-overlay--modal) .welcome-single-layout > * {
+    grid-column: 2;
+    margin: 0;
+  }
+
+  .clean-welcome-overlay:is(.clean-welcome-overlay--fullscreen, .clean-welcome-overlay--modal) .welcome-single-layout .screen-header {
+    grid-column: 1 / -1;
+  }
+
+  .clean-welcome-overlay:is(.clean-welcome-overlay--fullscreen, .clean-welcome-overlay--modal) .welcome-single-mandala {
+    grid-column: 1;
+    grid-row: 2 / span 4;
+  }
+
+  /* The card already has its own hint line; the mandala's one was a duplicate. */
+  .clean-welcome-overlay:is(.clean-welcome-overlay--fullscreen, .clean-welcome-overlay--modal) .profile-mandala .mandala-hint {
+    display: none;
+  }
+
+  .clean-welcome-overlay:is(.clean-welcome-overlay--fullscreen, .clean-welcome-overlay--modal) .welcome-single-primary {
+    width: min(280px, 100%);
+  }
+
+  .clean-welcome-overlay:is(.clean-welcome-overlay--fullscreen, .clean-welcome-overlay--modal) .welcome-explore-map,
+  .clean-welcome-overlay:is(.clean-welcome-overlay--fullscreen, .clean-welcome-overlay--modal) .welcome-switch-explorer {
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    color: #806DD0;
+  }
+}

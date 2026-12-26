@@ -1,5 +1,9 @@
 # CHANGELOG.md
 
+## [2026-12-26] Welcome screen on landscape phones
+**Touched:** CleanGameWelcomeScreen.css
+**Changed:** Added short-screen rules for the current layout (the old ones targeted removed class names). Checked at 812x375, 667x340 and iPad landscape; not on a real phone.
+
 ## [2026-12-26] Stray "Tap to keep going" button
 **Touched:** useGuardedReveal.js (+test)
 **Changed:** Shared fix: showing the awaited reveal card now stops the stall watch (affects every scene using the hook).

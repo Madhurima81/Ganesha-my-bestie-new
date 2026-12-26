@@ -12,6 +12,10 @@ Codes: **I** works, **P** partial, **B** broken, **D** only documented, **U** no
 - Continue: all 13 scenes keep their place (mini-games that restart by design: Shloka River 1 and 2). Modak 1-4 and all Shloka River and Lodge scenes used the app's own Continue button.
 - Play Again: all 13 scenes start fresh when completion was forced. Played all the way through: Shloka River 4 and 5, Lodge 3.
 - Parent Dashboard: discoveries list, sound switches, Reset progress (fixed, checked on staging), Delete all data (fixed, checked locally), add, rename and delete a child, Install steps, About, Copyright.
+- Mandala: 8 symbol and 8 shloka petals light up and open their cards (local, test progress).
+- Wrong taps in the Shloka River finale: no penalty, the right boat glows.
+- Portrait phone shows a "Turn me sideways" screen.
+- Landscape phone welcome screen: fixed locally, fits at 812x375 and 667x340 (emulated; not yet on staging).
 - Privacy: no child data seen leaving the device. Cloud sync, sign-in and analytics are off.
 
 ## Partial (P)
@@ -27,7 +31,7 @@ Codes: **I** works, **P** partial, **B** broken, **D** only documented, **U** no
 - Long blank pause before some completion cards (seen in Modak).
 
 ## Broken (B)
-- **Shloka River 4, after Play Again:** the "Tap to keep going" button stays on the new opening card. Tapping it brings back the old "Sarvada" card. The button also appears on top of the completion screen. Fixed locally after this run (shared reveal watchdog); pushed to staging.
+- Nothing known. The Shloka River 4 "Tap to keep going" button is fixed; on staging (`eec76b04`) a reward card left up for 40s raised no button.
 
 ## Only documented (D)
 - Parent sign-in and saving to a parent account ("coming soon").
