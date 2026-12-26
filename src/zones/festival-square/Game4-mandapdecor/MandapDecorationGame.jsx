@@ -7,7 +7,6 @@ import { getCompletionModal } from '../../../lib/config/content';
 
 import FreeDraggableItem from '../../../lib/components/interactive/FreeDraggableItem';
 import SceneCompletionCelebration from "../../../lib/components/celebration/SceneCompletionCelebration";
-import GamePauseMenu from '../components/GamePauseMenu';
 import ZoneBadgeButton from '../../../lib/components/navigation/ZoneBadgeButton';
 import useAudioPreference from '../../../lib/hooks/useAudioPreference';
 import useVoiceGuidance from '../../../lib/hooks/useVoiceGuidance';
@@ -671,7 +670,6 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
   const [selectedWrongItem, setSelectedWrongItem] = useState(null);
   const [fixedCount, setFixedCount] = useState(0);
 
-  const [showPauseMenu, setShowPauseMenu] = useState(false);
   const { countdownValue } = useResumeCountdown(3);
   const { resetScene } = useSceneReset(sceneActions, 'festival-square', 'game4', getSceneResetConfig('game4'));
   const [showMissionComplete, setShowMissionComplete] = useState(false);
@@ -679,6 +677,7 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
   // Puja Prep is the guided first path; the other missions open once it is done.
   const pujaKey = `gmb_mandap_puja_done_${localStorage.getItem('activeProfileId') || 'guest'}`;
   const [pujaDone, setPujaDone] = useState(() => localStorage.getItem(pujaKey) === 'true');
+  const fixKey = pujaKey.replace('puja_done', 'fix_done');
   const [lockedTip, setLockedTip] = useState(false);
   const [completedMissionData, setCompletedMissionData] = useState(null);
 
@@ -878,6 +877,16 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
   };
 
   // Handle clicking wrong decoration in Fix mode
+  const completionResult = { completed: true, stars: 8, badges: { decoration: true } };
+
+  // Recorded as soon as a challenge is finished, so leaving by the map keeps it
+  const saveSceneCompletion = () => {
+    const profileId = localStorage.getItem('activeProfileId');
+    if (!profileId) return;
+    ProgressManager.updateSceneCompletion(profileId, 'festival-square', 'game4', completionResult);
+    GameStateManager.saveGameState('festival-square', 'game4', completionResult);
+  };
+
   const handleWrongItemClick = (decoration) => {
     if (busyRef.current || fixedIdsRef.current.has(decoration.fixId)) return;
     console.log('🔧 Clicked wrong item:', decoration.id);
@@ -986,7 +995,14 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
           setMissionStars(prev => prev + 5);
           setCompletedMissions(prev => ({ ...prev, [selectedMission.id]: true }));
           setCompletedMissionData({ name: selectedMission.name, starsEarned: 5 });
-          setShowMissionComplete(true);
+          saveSceneCompletion();
+          // Fix opens only after Puja, so the first Fix finish completes the whole game
+          if (localStorage.getItem(fixKey) !== 'true') {
+            localStorage.setItem(fixKey, 'true');
+            setShowSceneCompletion(true);
+          } else {
+            setShowMissionComplete(true);
+          }
         }, 2000);
       }
       return;
@@ -1523,6 +1539,7 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
         {showAarti && (
           <AartiMoment onDone={() => {
             localStorage.setItem(pujaKey, 'true');
+            saveSceneCompletion();
             setPujaDone(true);
             setShowAarti(false);
             setShowMissionComplete(true);
@@ -1986,44 +2003,6 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
 
 
 
-        {/* Game Pause Menu */}
-        <GamePauseMenu
-          show={showPauseMenu}
-          gameName="Mandap Decoration"
-          currentStars={gameState.stars}
-          hasDesignOption={false}
-          onResume={() => setShowPauseMenu(false)}
-          onRestart={() => {
-            setShowPauseMenu(false);
-            if (selectedMission) {
-              resetMissionState();
-              setShowMissionIntro(true);
-            } else {
-              localStorage.removeItem('mandapGame');
-              setGameState({ phase: PHASES.DISCOVERY, selectedCategory: null, selectedDecoration: null, placedDecorations: new Map(), decorationPositions: new Map(), decorationCount: 0, stars: 0, gameStartTime: Date.now(), completed: false, showDoneButton: false });
-              resetMissionState();
-              setHighlightedZones(new Set());
-              setShowSparkle(null);
-              setShowCulturalNote(null);
-              setMilestoneSparkle(false);
-              setShowSceneCompletion(false);
-              setNearDeleteZone(false);
-              setGuidanceMessage('Start fresh! Choose decorations to begin! 🎨');
-            }
-          }}
-          onBackToModes={() => {
-            setShowPauseMenu(false);
-            resetMissionState();
-            setSelectedMission(null);
-            setCurrentMode(GAME_MODES.SELECTION);
-          }}
-          onComplete={() => {
-            setShowPauseMenu(false);
-            setGameState(prev => ({ ...prev, completed: true }));
-            safeSetTimeout(() => { setShowSceneCompletion(true); }, 1500);
-          }}
-        />
-
         {/* Festival Square Completion */}
         {showSceneCompletion && (
           <SceneCompletionCelebration
@@ -2039,35 +2018,13 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
               'mandap-build-icon': diyaIcon,
               'mandap-decorate-icon': flowerIcon
             }}
-            starsEarned={gameState.stars}
+            starsEarned={completionResult.stars}
             totalStars={8}
             nextSceneName="Modak Cooking"
             childName="little decorator"
-            completionData={{
-              completed: true,
-              stars: gameState.stars || 8,
-              badges: { decoration: true }
-            }}
+            completionData={completionResult}
             onContinue={() => {
-              console.log('🏛️ MANDAP CONTINUE: Completed all Festival games!');
-
-              const profileId = localStorage.getItem('activeProfileId');
-              if (profileId) {
-                ProgressManager.updateSceneCompletion(profileId, 'festival-square', 'game4', {
-                  completed: true,
-                  stars: gameState.stars,
-                  badges: { decoration: true }
-                });
-
-                GameStateManager.saveGameState('festival-square', 'game4', {
-                  completed: true,
-                  stars: gameState.stars,
-                  badges: { decoration: true }
-                });
-
-                console.log('✅ MANDAP CONTINUE: Completion data saved');
-                console.log('🎉 ALL FESTIVAL SQUARE GAMES COMPLETED!');
-              }
+              saveSceneCompletion();
 
               // Loop back to first scene (festival-square is circular)
               setTimeout(() => {
@@ -2079,38 +2036,24 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
             }}
 
             onReplay={() => {
-              console.log('🎮 MANDAP REPLAY: Play Again');
-
               const profileId = localStorage.getItem('activeProfileId');
               if (profileId) {
-                // Clear ALL storage
                 localStorage.removeItem(`temp_session_${profileId}_festival-square_game4`);
                 localStorage.removeItem(`replay_session_${profileId}_festival-square_game4`);
                 localStorage.removeItem(`play_again_${profileId}_festival-square_game4`);
-                localStorage.removeItem('mandapGame');
-
                 SimpleSceneManager.setCurrentScene('festival-square', 'game4', false, false);
-                console.log('🗑️ MANDAP: All storage cleared');
               }
 
-              // RESET ALL GAME STATE - fresh start
-              resetScene();
-              setGameState({
-                phase: 'intro',
-                placedDecorations: new Map(),
-                decorationPositions: new Map(),
-                stars: 0,
-                showDoneButton: false,
-                completed: false
-              });
-              setHighlightedZones(new Set());
-              setShowSparkle(null);
-              setShowCulturalNote(null);
-              setMilestoneSparkle(false);
-              setShowSceneCompletion(false);
-              setNearDeleteZone(false);
+              // Every saved flag the game reads, so it starts fresh from Puja
+              localStorage.removeItem('mandapGame');
+              localStorage.removeItem(pujaKey);
+              localStorage.removeItem(fixKey);
+              setPujaDone(false);
+              setLockedTip(false);
 
-              console.log('🔄 MANDAP: Game reset complete');
+              resetScene();
+              setShowSceneCompletion(false);
+              backToModes();
             }}
 
             onBackToMap={() => {

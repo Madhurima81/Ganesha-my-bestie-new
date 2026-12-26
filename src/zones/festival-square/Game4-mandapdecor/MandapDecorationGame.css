@@ -3309,3 +3309,41 @@ filter:
 .mandap-decoration-container.mandap-lit .mandap-background { filter: brightness(1.18) saturate(1.08); }
 .mandap-decoration-container.mandap-lit .mandap-base-image { filter: brightness(1.12) drop-shadow(0 0 24px rgba(255, 200, 80, 0.75)); }
 .mandap-decoration-container .decor-btn-green, .mandap-decoration-container .decor-btn-orange { min-height: 60px; }
+
+/* ===== Phones held sideways: a narrow tray, so the whole mandap stays clear ===== */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .mandap-decoration-container { --mandap-tray-w: 176px; }
+  .mandap-decoration-container .inventory-tray { width: var(--mandap-tray-w); right: calc(var(--gmb-safe-right, 0px) + 4px); box-sizing: border-box; max-height: calc(100% - 8px); min-height: 0; padding: 6px; border-width: 3px; border-radius: 18px; }
+  .mandap-decoration-container .inventory-tray.collapsed { width: 76px; padding: 6px 4px; }
+  .mandap-decoration-container .categories-title,
+  .mandap-decoration-container .items-title { font-size: 13px; margin: 0 0 6px !important; padding-bottom: 4px; }
+  .mandap-decoration-container .puja-steps-list,
+  .mandap-decoration-container .fix-steps-list,
+  .mandap-decoration-container .category-buttons,
+  .mandap-decoration-container .item-buttons { gap: 6px; padding: 2px 2px 6px; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+  .mandap-decoration-container .puja-item-pill,
+  .mandap-decoration-container .fix-item-pill,
+  .mandap-decoration-container .category-button,
+  .mandap-decoration-container .item-button { box-sizing: border-box; width: 100%; margin: 0; flex-shrink: 0; min-height: 60px; gap: 6px; padding: 4px 6px; border-radius: 16px; }
+  .mandap-decoration-container .puja-icon-circle,
+  .mandap-decoration-container .fix-icon-circle,
+  .mandap-decoration-container .category-icon { width: 36px; height: 36px; flex-shrink: 0; font-size: 20px; }
+  .mandap-decoration-container .puja-icon-img,
+  .mandap-decoration-container .fix-icon-img { width: 28px; height: 28px; }
+  .mandap-decoration-container .item-image { width: 40px; height: 40px; }
+  .mandap-decoration-container .puja-item-name,
+  .mandap-decoration-container .fix-item-name,
+  .mandap-decoration-container .category-name,
+  .mandap-decoration-container .item-name { font-size: 12px; line-height: 1.2; text-align: left; }
+  .mandap-decoration-container .category-name::after { display: none; }
+  .mandap-decoration-container .inventory-tray .back-button { width: 60px; height: 60px; flex-shrink: 0; font-size: 28px; }
+
+  /* Header sits over the play area, not over the tray */
+  .mandap-decoration-container .game-header-container { top: 4px; left: calc((100% - var(--mandap-tray-w)) / 2 + 40px); }
+  .mandap-decoration-container .dynamic-header-pill { min-width: 0; padding: 4px 14px; font-size: 14px; white-space: nowrap; }
+  .mandap-decoration-container .header-decoration { display: none; }
+
+  /* The mandap, its drop spots and Ganesha move together into the space left of the tray.
+     Resized rather than scaled, so dragging still follows the finger. */
+  .mandap-decoration-container .mandap-structure { left: calc((100% - var(--mandap-tray-w)) / 2 + 40px); width: 70%; height: 74%; top: 20%; }
+}
