@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-26] Playthrough tests (local harness, mock audio)
+**Touched:** none (testing only)
+**Changed:** Full playthrough + Play Again passed for all 13 scenes (some earlier in the day; drags and holds simulated). Welcome "Continue Adventure" fits landscape phones on staging and opens the Modak scene.
+**Open:** Sound and real touch not checked. Noticed: Dad name hint says "Papa, Chachu" (chachu = paternal uncle); child's side of the Indian Story summary lacks Language/Celebration headings; Mooshika label overlaps the mouse in Favorite Food.
+
 ## [2026-12-26] Welcome screen on landscape phones
 **Touched:** CleanGameWelcomeScreen.css
 **Changed:** Added short-screen rules for the current layout (the old ones targeted removed class names). Checked at 812x375, 667x340 and iPad landscape; not on a real phone.
