@@ -1,5 +1,9 @@
 # CHANGELOG.md
 
+## [2026-12-26] Stray "Tap to keep going" button
+**Touched:** useGuardedReveal.js (+test)
+**Changed:** Shared fix: showing the awaited reveal card now stops the stall watch (affects every scene using the hook).
+
 ## [2026-12-26] Parent Dashboard test
 **Touched:** GameStateManager.js, ParentDashboard.jsx
 **Changed:** Discoveries list and the two sound switches work. Reset progress is broken: a half-finished scene (temp_session_*) survives and resumes, and the discoveries list does not refresh.

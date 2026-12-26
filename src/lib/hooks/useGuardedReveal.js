@@ -20,6 +20,7 @@ export function createGuardedRevealController({
 } = {}) {
   const started = new Set();
   const shown = new Set();
+  let expectedId = null;
 
   const hasActiveReveal = () => Boolean(getRevealConfig?.());
 
@@ -42,6 +43,8 @@ export function createGuardedRevealController({
     started.add(id);
     log(sceneKey, 'reveal:start', { id, source });
     setRevealConfig?.(config);
+    // The awaited card is up, so the wait is over. Waiting for the child to collect it is not a stall.
+    if (id === expectedId) disarmWatchdog?.(WATCH_NAME);
     return true;
   };
 
@@ -67,6 +70,7 @@ export function createGuardedRevealController({
       return false;
     }
     log(sceneKey, 'reveal:waiting', { id, source });
+    expectedId = id;
     armWatchdog?.(WATCH_NAME, timeoutMs, () => {
       if (isStopped() || shown.has(id) || hasActiveReveal()) return;
       showRevealOnce(id, configOrFactory, 'watchdog');

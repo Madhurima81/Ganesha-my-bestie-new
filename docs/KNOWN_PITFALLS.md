@@ -705,3 +705,6 @@ Scenes can be played out of order. Modak scene 4 showed "Zone Mastered" with sce
 
 ## 84. Reset / delete by key prefix misses saved scenes
 Scene saves are `temp_session_<id>_…` and `replay_session_<id>_…`, so `key.startsWith(id)` skips them and a reset child resumes mid-scene. Match the id anywhere in the key, and refresh any on-screen state read from those keys.
+
+## 85. A watchdog left running while the child has the card up
+`useGuardedReveal` kept the reveal watch armed after the card appeared, so a card left up for about 24s raised "Tap to keep going", which survived onto the completion screen and Play Again. Disarm when the awaited thing happens, not when the child finishes with it. Waiting for the child is not a stall.

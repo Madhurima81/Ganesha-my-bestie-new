@@ -45,6 +45,22 @@ describe('watchdog helper controllers', () => {
     expect(shown).toEqual(['eyes']);
   });
 
+  test('showing the card stops the wait, so a child who leaves it up gets no stall prompt', () => {
+    const watchdog = makeWatchdog();
+    const controller = createGuardedRevealController({
+      sceneKey: 'test-scene',
+      getRevealConfig: () => null,
+      setRevealConfig: () => {},
+      armWatchdog: watchdog.arm.bind(watchdog),
+      disarmWatchdog: watchdog.disarm.bind(watchdog),
+      log: () => {},
+    });
+
+    controller.expectReveal('sarvada', { symbolId: 'sarvada' });
+    controller.showRevealOnce('sarvada', { symbolId: 'sarvada' }, 'live-timer');
+    expect(watchdog.armed.has('reveal-card')).toBe(false);
+  });
+
   test('markShown disarms the reveal watchdog', () => {
     const watchdog = makeWatchdog();
     const controller = createGuardedRevealController({
