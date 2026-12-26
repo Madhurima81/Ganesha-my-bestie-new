@@ -1,5 +1,9 @@
 # CHANGELOG.md
 
+## [2026-12-26] Continue test, Lodge 3-4 and Shloka River 3
+**Touched:** -
+**Changed:** Progress was kept after a reload in all three (played, not forced; desktop, local test page): Lodge 3 first wish, Lodge 4 map search and home region, Shloka River 3 first obstacle.
+
 ## [2026-12-26] Play Again test, Lambodara Lodge
 **Touched:** -
 **Changed:** All 4 Lodge scenes passed Play Again from the completion screen (game-test harness, desktop, local). That makes all 13 live scenes passed. Completion was forced, not played through.
