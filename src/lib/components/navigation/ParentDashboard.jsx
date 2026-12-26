@@ -184,33 +184,10 @@ export default function ParentDashboard({ onBack, onOpenChildProfile, initialUnl
     }
 
     try {
-      const profilesStore = GameStateManager.getProfiles?.()
-      const profileIds = Object.keys(profilesStore?.profiles || {})
-
-      profileIds.forEach((id) => {
-        localStorage.removeItem(`${id}_gameProgress`)
-        localStorage.removeItem(unlockedKey(id))
-      })
-
-      Object.keys(localStorage).forEach((key) => {
-        if (
-          key.startsWith('temp_session_') ||
-          key.startsWith('replay_session_') ||
-          key.endsWith('_state') ||
-          key === 'gameProfiles' ||
-          key === 'activeProfileId' ||
-          key === 'parentConsent' ||
-          key === 'childName' ||
-          key === 'childBirthday' ||
-          key === 'gmb_parent_pin' ||
-          key === 'gmb_pin_set' ||
-          key.startsWith('gmb_') ||
-          key.startsWith('parent_')
-        ) {
-          localStorage.removeItem(key)
-        }
-      })
-
+      // Clear everything, never a list of keys: a list misses whatever a new scene saves
+      // (the food game's answers and drawings survived it). This origin holds only GMB data.
+      localStorage.clear()
+      sessionStorage.clear()
       window.location.reload()
     } catch (error) {
       console.error('Failed to delete local data:', error)

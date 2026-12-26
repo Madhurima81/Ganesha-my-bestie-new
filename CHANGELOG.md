@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-26]
+**Touched:** ParentDashboard.jsx, docs/KNOWN_PITFALLS.md
+**Changed:** Delete all data now clears all stored data; before, the food game's answers and drawings stayed. Tested locally with seeded entries.
+**Open:** -
+
 ## [2026-12-25]
 **Touched:** App.jsx, PrivacyPolicy.jsx, LandingPage.jsx, DECISIONS.md
 **Changed:** Disabled Time With Ganesha so it no longer ships; added microphone wording to the privacy policy and FAQ.

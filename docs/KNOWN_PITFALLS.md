@@ -698,3 +698,7 @@ Music set to 6-10% played at full level on iPad, louder than the voice. Make the
 
 ## 82. A zone's last scene does not mean the zone is finished
 Scenes can be played out of order. Modak scene 4 showed "Zone Mastered" with scene 1 unplayed, and Shloka River stayed locked with no explanation. Before any zone-complete wording, check every other scene (`unfinishedScenesInZone` in `src/lib/utils/zoneRemaining.js`).
+
+## 83. "Delete all data" that lists keys misses the new ones
+- **Symptom:** the food game's answers, drawings and a friend's name (`childFavorites`) survived Parent Dashboard > Delete all data.
+- **Rule:** delete-everything clears the whole store (`localStorage.clear()` + `sessionStorage.clear()`), never a hand-picked key list.
