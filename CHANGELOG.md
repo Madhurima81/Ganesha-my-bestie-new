@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-26]
+**Touched:** Game4-mandapdecor/MandapDecorationGame.jsx + .css, components/MandapItem.jsx
+**Changed:** Mandap game cut to three modes (Fix the Mandap, Get Ready for Puja, Free Play) on one screen. Eco Mandap and Light Challenge removed; the diya now lights and brightens the mandap inside Puja. Fixed double progress, hard-coded /5, dragged positions not being kept, and stale timers on mode change. Added Back and Start Over.
+**Open:** On phones the side tray covers much of the mandap (older issue). The scene completion screen cannot be reached, so game4 progress is never saved (older issue). Not tested with real touch or on an iPad.
+
 ## [2026-12-26] - Modak cooking: reliability fixes (branch festival-square-fixes)
 **Touched:** ModakCookingGame.jsx/.css, useCookingGesture.js
 **Changed:** one steaming timer from the saved start time; hooks no longer after an early return; taps counted per item and expire; scribbles no longer stir; sliding off cancels a hold; Start Over clears gestures; items are buttons (80px); unused Pause menu removed; text bubble wraps.
