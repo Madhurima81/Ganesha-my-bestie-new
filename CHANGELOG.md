@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-26] - Rangoli: four fixes (branch festival-square-fixes)
+**Touched:** FestivalRangoliGame.jsx/.css
+**Changed:** two designs offered (Festival Mandala deferred); 60px swatches and buttons, side columns on sideways phones; Play Again starts the finished design blank; completion saves on Done; design name clear of the zone badge; small Back button to the design choice.
+**Open:** Inkscape Lotus and Peacock artwork; small regions about 23px on a 667x375 screen; iPad touch check.
+
 ## [2026-12-26] - Piano: cream instruction card (branch festival-square-fixes)
 **Touched:** FestivalPianoGame.jsx/.css
 **Changed:** Ganesha, song title, turn text, progress, lamps and Hear Again now sit in one cream card, smaller on short landscape screens.

@@ -1563,3 +1563,31 @@
 .completion-sparkles,.completion-stars { display: none; }
 @media (max-width: 600px) { .coloring-interface { gap: 6px; } .color-palette { gap: 6px; padding: 7px; } .color-swatch { width: 36px; height: 36px; } .rangoli-canvas { padding: 5px; } .rangoli-undo, .done-creating-btn { min-width: 0; flex: 1; } }
 @media (max-height: 520px) and (orientation: landscape) { .color-palette { padding: 4px; } .color-swatch { width: 30px; height: 30px; } .coloring-header { padding: 4px 10px; } .rangoli-canvas svg { max-height: 50vh; } }
+
+/* Touch targets: 60px swatches and buttons at every size */
+.festival-rangoli-container .color-palette { flex-wrap: wrap; justify-content: center; }
+.festival-rangoli-container .color-swatch { width: 60px; height: 60px; flex-shrink: 0; }
+.festival-rangoli-container .rangoli-undo,
+.festival-rangoli-container .done-creating-btn { min-height: 60px; }
+
+/* Sideways phones: colours left, artwork full height, buttons right */
+@media (orientation: landscape) and (max-height: 600px) {
+  .festival-rangoli-container .coloring-screen { padding: 6px 8px 6px 84px; box-sizing: border-box; }
+  .festival-rangoli-container .coloring-interface { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "palette header actions" "palette canvas actions"; gap: 6px 10px; width: 100%; height: 100%; }
+  .festival-rangoli-container .coloring-header { grid-area: header; justify-self: center; }
+  .festival-rangoli-container .color-palette { grid-area: palette; align-self: center; display: grid; grid-template-columns: repeat(2, 60px); gap: 8px; padding: 8px; }
+  .festival-rangoli-container .rangoli-canvas { grid-area: canvas; min-height: 0; padding: 4px; }
+  .festival-rangoli-container .rangoli-canvas svg { max-height: 100%; }
+  .festival-rangoli-container .coloring-actions { grid-area: actions; flex-direction: column; justify-content: center; align-self: center; }
+  .festival-rangoli-container .rangoli-undo,
+  .festival-rangoli-container .done-creating-btn { flex: none; min-width: 104px; padding: 9px 12px; }
+}
+
+/* Keep the design name clear of the zone badge (top left) */
+.festival-rangoli-container .coloring-header { justify-content: center; text-align: center; }
+
+/* Small way back to the design choice, under the zone badge */
+.festival-rangoli-container .rangoli-back { position: fixed; top: calc(clamp(12px, 1.5vw, 24px) + clamp(60px, 5.5vw, 68px) + 8px); left: clamp(12px, 1.5vw, 24px); z-index: 95; min-width: 60px; min-height: 60px; padding: 0 10px; border: 2px solid #E7D6EE; border-radius: 999px; background: #FFF9E6; color: #5D2E0F; font: 700 15px 'Baloo 2', cursive; box-shadow: 0 3px 0 rgba(98,71,117,.18); cursor: pointer; }
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .festival-rangoli-container .rangoli-back { top: calc(var(--gmb-safe-top, 0px) + 70px); left: calc(var(--gmb-safe-left, 0px) + 2px); }
+}

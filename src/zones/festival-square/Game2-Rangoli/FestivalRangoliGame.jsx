@@ -107,15 +107,8 @@ const RANGOLI_DESIGNS = [
     difficulty: 'Medium',
     sections: 20,
     description: 'Graceful peacock with flowing feathers'
-  },
-  {
-    id: 'mandala',
-    name: 'Festival Mandala',
-    culturalNote: 'Sacred circles connect us to the universe!',
-    difficulty: 'Advanced',
-    sections: 24,
-    description: 'Intricate geometric mandala design'
   }
+  // 'mandala' is deferred: launch with two designs (its artwork code is kept below)
 ];
 
 // Festival color palette - vibrant rangoli colors
@@ -386,6 +379,27 @@ const FestivalRangoliContent = ({ sceneState, sceneActions, isReload, onComplete
     }));
   };
 
+  // Record the finish as soon as the celebration opens, so leaving by the map keeps it.
+  const saveSceneCompletion = () => {
+    const profileId = localStorage.getItem('activeProfileId');
+    if (!profileId) return;
+    const result = { completed: true, stars: 8, badges: { artist: true } };
+    ProgressManager.updateSceneCompletion(profileId, 'festival-square', 'game2', result);
+    GameStateManager.saveGameState('festival-square', 'game2', {
+      ...result,
+      designUsed: gameState.selectedDesign?.id,
+      sectionsColored: gameState.coloredSections
+    });
+  };
+
+  // Back to the design choice; the colours are already saved, so the design shows "Continue".
+  const backToDesigns = () => {
+    setGameState(prev => ({ ...prev, phase: PHASES.SELECTION, selectedDesign: null,
+      coloredSections: 0, totalSections: 0, showDoneButton: false }));
+    setUndoStack([]);
+    setColors({});
+  };
+
   // Reset everything
   const resetToSelection = () => {
     setGameState({
@@ -508,6 +522,7 @@ const FestivalRangoliContent = ({ sceneState, sceneActions, isReload, onComplete
       {/* Coloring Screen */}
       {gameState.phase === PHASES.COLORING && (
         <div className="coloring-screen">
+          <button type="button" className="rangoli-back" onClick={backToDesigns} aria-label="Back to choose a rangoli">← Back</button>
           {/* Coloring Interface */}
           <div className="coloring-interface">
             <div className="coloring-header">
@@ -643,6 +658,7 @@ const FestivalRangoliContent = ({ sceneState, sceneActions, isReload, onComplete
             completed: true,
             stars: Math.max(8, prev.stars)
           }));
+          saveSceneCompletion();
           setShowSceneCompletion(true);
         }}
 
@@ -739,25 +755,6 @@ const FestivalRangoliContent = ({ sceneState, sceneActions, isReload, onComplete
           onContinue={() => {
             console.log('🎨 RANGOLI CONTINUE: Going to next game + preserving resume');
 
-            const profileId = localStorage.getItem('activeProfileId');
-            if (profileId) {
-              ProgressManager.updateSceneCompletion(profileId, 'festival-square', 'game2', {
-                completed: true,
-                stars: gameState.stars,
-                badges: { artist: true }
-              });
-
-              GameStateManager.saveGameState('festival-square', 'game2', {
-                completed: true,
-                stars: gameState.stars,
-                badges: { artist: true },
-                designUsed: gameState.selectedDesign?.id,
-                sectionsColored: gameState.coloredSections
-              });
-
-              console.log('✅ RANGOLI CONTINUE: Completion data saved');
-            }
-
             // Set next scene for resume
             setTimeout(() => {
               SimpleSceneManager.setCurrentScene('festival-square', 'game3', false, false);
@@ -780,6 +777,17 @@ const FestivalRangoliContent = ({ sceneState, sceneActions, isReload, onComplete
               SimpleSceneManager.setCurrentScene('festival-square', 'game2', false, false);
               console.log('🗑️ RANGOLI: All storage cleared');
             }
+
+            // The finished design starts blank next time
+            const finishedId = gameState.selectedDesign?.id;
+            if (finishedId) {
+              setSavedDesigns(prev => {
+                const updated = { ...prev };
+                delete updated[finishedId];
+                return updated;
+              });
+            }
+            setUndoStack([]);
 
             // Reset to selection screen
             resetScene();
