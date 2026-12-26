@@ -12,9 +12,7 @@ import { getSceneResetConfig } from '../../../lib/config/SceneResetConfigs';
 
 // Import completion component
 import SceneCompletionCelebration from "../../../lib/components/celebration/SceneCompletionCelebration";
-import GamePauseMenu from '../components/GamePauseMenu';
 import ZoneBadgeButton from '../../../lib/components/navigation/ZoneBadgeButton';
-import useAudioPreference from '../../../lib/hooks/useAudioPreference';
 import useVoiceGuidance from '../../../lib/hooks/useVoiceGuidance';
 import useResumeCountdown from '../../../lib/hooks/useResumeCountdown';
 import ResumeCountdown from '../../../lib/components/feedback/ResumeCountdown';
@@ -133,6 +131,7 @@ class ErrorBoundary extends React.Component {
 }
 
 const OFFERINGS = 5;
+const STEAM_SECONDS = 8;
 
 const INITIAL_STATE = {
   // Main phase
@@ -172,7 +171,7 @@ const INITIAL_STATE = {
     inSteamer: false,
     lidClosed: false,
     steamed: false,
-    timeLeft: 8,
+    timeLeft: STEAM_SECONDS,
     steamingStartedAt: null
   },
 
@@ -189,7 +188,9 @@ const ModakCookingGame = ({ onComplete, onNavigate, zoneId = 'festival-square', 
         sceneId={sceneId}
         initialState={INITIAL_STATE}
       >
-        {({ sceneState, sceneActions, isReload }) => (
+        {({ sceneState, sceneActions, isReload }) => (!sceneState || !sceneActions) ? (
+          <div className="loading">Loading...</div>
+        ) : (
           <ModakCookingGameContent
             sceneState={sceneState}
             sceneActions={sceneActions}
@@ -206,9 +207,6 @@ const ModakCookingGame = ({ onComplete, onNavigate, zoneId = 'festival-square', 
 };
 
 const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplete, onNavigate, zoneId, sceneId }) => {
-  if (!sceneState || !sceneActions) return <div className="loading">Loading...</div>;
-
-  const { isAudioOn, toggleAudio } = useAudioPreference();
   // ── T08/T09: visibility + idle timer infrastructure ──────────────────────────
   const { startIdleTimer, stopIdleTimer, setCurrentPhase } = useVoiceGuidance(
     zoneId, sceneId, { enableMusic: false, idleTimeout: 20 }
@@ -233,7 +231,6 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
   const [showSceneCompletion, setShowSceneCompletion] = useState(false);
   const [showMouseCelebration, setShowMouseCelebration] = useState(false);
   const [isShaking, setIsShaking] = useState(false);
-  const [showPauseMenu, setShowPauseMenu] = useState(false);
   const { countdownValue } = useResumeCountdown(3);
   const gesture = useCookingGesture();
   const [showResumePopup, setShowResumePopup] = useState(false);
@@ -255,7 +252,6 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
   });
 
   const timeoutsRef = useRef([]);
-  const steamTimerRef = useRef(null);
   const reloadHandledRef = useRef(false);
 
   // Safe timeout function
@@ -411,39 +407,7 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
           } else if (!sceneState.steamingState.lidClosed) {
             message = "🎩 Close the lid!";
           } else {
-            // ⚠️ CRITICAL: Resume timer
-            const timeLeft = sceneState.steamingState.timeLeft;
-            message = `♨️ Steaming! ${timeLeft}s left`;
-
-            // Resume countdown
-            const interval = setInterval(() => {
-              setSteamingState(prev => {
-                const newTime = prev.timeLeft - 1;
-                if (newTime <= 0) {
-                  clearInterval(interval);
-                  return { ...prev, timeLeft: 0, steamed: true };
-                }
-                return { ...prev, timeLeft: newTime };
-              });
-
-              sceneActions.updateState({
-                steamingState: {
-                  ...sceneState.steamingState,
-                  timeLeft: sceneState.steamingState.timeLeft - 1
-                }
-              });
-            }, 1000);
-            steamTimerRef.current = interval;
-
-            // Auto-complete after remaining time
-            safeSetTimeout(() => {
-              sceneActions.updateState({
-                completedSteps: [...sceneState.completedSteps, STEPS.STEAM_MODAKS],
-                currentStep: STEPS.COMPLETE,
-                showDoneButton: true,
-                steamingState: { ...sceneState.steamingState, steamed: true, timeLeft: 0 }
-              });
-            }, timeLeft * 1000);
+            message = "♨️ Steaming!";
           }
         }
         break;
@@ -850,42 +814,49 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
         setHelperState(prev => ({ ...prev, celebrating: false }));
       }, 500);
 
-      // Start timer
-      const interval = setInterval(() => {
-        setSteamingState(prev => {
-          const newTime = prev.timeLeft - 1;
-          if (newTime <= 0) {
-            clearInterval(interval);
-            return { ...prev, timeLeft: 0, steamed: true };
-          }
-
-          // Update SceneManager state each second
-          sceneActions.updateState({
-            steamingState: { ...prev, timeLeft: newTime }
-          });
-
-          return { ...prev, timeLeft: newTime };
-        });
-      }, 1000);
-      steamTimerRef.current = interval;
-
-      safeSetTimeout(() => {
-        sceneActions.updateState({
-          stars: sceneState.stars + 1,
-          completedSteps: [...sceneState.completedSteps, STEPS.STEAM_MODAKS],
-          currentStep: STEPS.COMPLETE,
-          showDoneButton: true,
-          steamingState: { ...newSteamingState, steamed: true, timeLeft: 0 }
-        });
-      }, 8000);
     }
   };
+
+  // Steaming: the only timer. Time left comes from the saved start time, so a
+  // reload carries on where it was (or finishes at once if the time has passed).
+  const { lidClosed, steamed, steamingStartedAt } = sceneState.steamingState;
+  useEffect(() => {
+    if (sceneState.currentStep !== STEPS.STEAM_MODAKS || !lidClosed || steamed) return;
+    const startedAt = steamingStartedAt || Date.now();
+    let interval = null;
+    const tick = () => {
+      const timeLeft = Math.max(0, Math.ceil(STEAM_SECONDS - (Date.now() - startedAt) / 1000));
+      if (timeLeft > 0) {
+        setSteamingState(prev => ({ ...prev, inSteamer: true, lidClosed: true, timeLeft }));
+        return;
+      }
+      clearInterval(interval);
+      const done = { ...sceneState.steamingState, steamed: true, timeLeft: 0 };
+      setSteamingState(done);
+      sceneActions.updateState({
+        stars: sceneState.stars + 1,
+        completedSteps: [...sceneState.completedSteps, STEPS.STEAM_MODAKS],
+        currentStep: STEPS.COMPLETE,
+        showDoneButton: true,
+        steamingState: done
+      });
+    };
+    interval = setInterval(tick, 250);
+    tick();
+    return () => clearInterval(interval);
+  }, [sceneState.currentStep, lidClosed, steamed, steamingStartedAt]);
 
   // Start Over / Play Again: the shared reset only clears common flags, not the cooking steps.
   const resetScene = () => {
     timeoutsRef.current.forEach(id => clearTimeout(id));
-    clearInterval(steamTimerRef.current);
+    timeoutsRef.current = [];
     inputLockRef.current = false;
+    gesture.reset();
+    hideHelper();
+    setShowSparkles(false);
+    setShowMouseCelebration(false);
+    setIsShaking(false);
+    setActiveElement(null);
     resetSharedScene();
     sceneActions.updateState(INITIAL_STATE);
     setMixingState(INITIAL_STATE.mixingState);
@@ -923,11 +894,13 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
     });
   };
 
+  // Taps and drags from one step never carry into the next
+  useEffect(() => { gesture.reset(); }, [sceneState.currentStep]);
+
   // Cleanup
   useEffect(() => {
     return () => {
       timeoutsRef.current.forEach(id => clearTimeout(id));
-      if (steamTimerRef.current) clearInterval(steamTimerRef.current);
       reloadHandledRef.current = false;
     };
   }, []);
@@ -1020,14 +993,16 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
         <div className="step-area mixing-area">
           <div className="work-surface">
             {/* Coconut Bowl */}
-            <div
+            <button
+              type="button"
+              aria-label="Coconut"
               id="coconut-bowl"
               className={`clickable-item ${!mixingState.coconutAdded ? 'available' : 'used'}`}
               onClick={handleCoconutClick}
             >
               <div className="golden-circle" />
               <img src={coconutBowl} alt="Coconut" />
-            </div>
+            </button>
 
             {/* Mixing Bowl */}
             <div className="main-mixing-bowl">
@@ -1043,24 +1018,28 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
             </div>
 
             {/* Jaggery Bowl */}
-            <div
+            <button
+              type="button"
+              aria-label="Jaggery"
               id="jaggery-bowl"
               className={`clickable-item ${mixingState.coconutAdded && !mixingState.jaggeryAdded ? 'available' : mixingState.jaggeryAdded ? 'used' : 'inactive'}`}
               onClick={handleJaggeryClick}
             >
               <div className="golden-circle" />
               <img src={jaggeryBowl} alt="Jaggery" />
-            </div>
+            </button>
 
             {/* Spoon */}
-            <div
+            <button
+              type="button"
+              aria-label="Spoon"
               id="spoon-tool"
               className={`clickable-item spoon-item ${mixingState.coconutAdded && mixingState.jaggeryAdded && !mixingState.stirred ? 'available' : 'inactive'}`}
               {...gesture('circle', handleStirClick)}
             >
               <div className="golden-circle" />
               <img src={spoon} alt="Spoon" />
-            </div>
+            </button>
           </div>
         </div>
       )}
@@ -1070,14 +1049,16 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
         <div className="step-area dough-area">
           <div className="work-surface">
             {/* Rice Bowl */}
-            <div
+            <button
+              type="button"
+              aria-label="Rice Flour"
               id="rice-bowl"
               className={`clickable-item ${!doughState.flourAdded ? 'available' : 'used'}`}
               onClick={handleFlourClick}
             >
               <div className="golden-circle" />
               <img src={riceBowl} alt="Rice Flour" />
-            </div>
+            </button>
 
             {/* Dough Bowl */}
             <div className="dough-bowl-area">
@@ -1093,24 +1074,28 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
             </div>
 
             {/* Water Pot */}
-            <div
+            <button
+              type="button"
+              aria-label="Water"
               id="water-pot"
               className={`clickable-item ${doughState.flourAdded && !doughState.waterAdded ? 'available' : doughState.waterAdded ? 'used' : 'inactive'}`}
               onClick={handleWaterClick}
             >
               <div className="golden-circle" />
               <img src={waterPot} alt="Water" />
-            </div>
+            </button>
 
             {/* Spoon */}
-            <div
+            <button
+              type="button"
+              aria-label="Spoon"
               id="spoon-tool"
               className={`clickable-item spoon-item ${doughState.flourAdded && doughState.waterAdded && !doughState.mixed ? 'available' : 'inactive'}`}
               {...gesture('circle', handleDoughMixClick)}
             >
               <div className="golden-circle" />
               <img src={spoon} alt="Spoon" />
-            </div>
+            </button>
           </div>
         </div>
       )}
@@ -1120,14 +1105,16 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
         <div className="step-area shaping-area">
           <div className="work-surface">
             {/* Dough Ball */}
-            <div
+            <button
+              type="button"
+              aria-label="Dough Ball"
               id="dough-ball"
               className={`clickable-item ${!shapingState.doughPlaced ? 'available' : 'used'}`}
               onClick={handleDoughPlaceClick}
             >
               <div className="golden-circle" />
               <img src={doughBall} alt="Dough Ball" />
-            </div>
+            </button>
 
             {/* Rolling Mat */}
             <div
@@ -1144,19 +1131,24 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
                 alt="Shaping Surface"
                 className={`${shapingState.doughPlaced && !shapingState.flattened ? 'available clickable-item' : ''}`}
                 {...gesture('press', handleFlattenClick)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') handleFlattenClick(); }}
               />
               {shapingState.doughPlaced && !shapingState.flattened && <div className="golden-circle large" />}
             </div>
 
             {/* Wooden Mold */}
-            <div
+            <button
+              type="button"
+              aria-label="Mold"
               id="wooden-mold"
               className={`clickable-item ${shapingState.flattened && !shapingState.shaped ? 'available' : 'inactive'}`}
               {...gesture('swipe', handleShapeClick)}
             >
               <div className="golden-circle" />
               <img src={woodenMold} alt="Mold" />
-            </div>
+            </button>
           </div>
         </div>
       )}
@@ -1166,14 +1158,16 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
         <div className="step-area filling-area">
           <div className="work-surface">
             {/* Coconut-Jaggery Filling */}
-            <div
+            <button
+              type="button"
+              aria-label="Filling"
               id="coconut-jaggery-filling"
               className={`clickable-item ${!fillingState.filled ? 'available' : 'used'}`}
               onClick={handleFillingClick}
             >
               <div className="golden-circle" />
               <img src={coconutJaggeryFilling} alt="Filling" />
-            </div>
+            </button>
 
             {/* Dough Cup */}
             <div className="dough-cup-area">
@@ -1187,6 +1181,9 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
                 id="cup-with-filling"
                 className={`${fillingState.filled && !fillingState.sealed ? 'available clickable-item' : ''}`}
                 onClick={handleSealClick}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') handleSealClick(); }}
               />
               {fillingState.filled && !fillingState.sealed && <div className="golden-circle large" />}
             </div>
@@ -1200,14 +1197,16 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
           <div className="work-surface">
             {/* Sealed Modak */}
             {!steamingState.inSteamer && (
-              <div
+              <button
+                type="button"
+                aria-label="Modak"
                 id="sealed-modak"
                 className="clickable-item available"
                 onClick={handleSteamerPlaceClick}
               >
                 <div className="golden-circle" />
                 <img src={sealedModak} alt="Modak" />
-              </div>
+              </button>
             )}
 
             {/* Steamer */}
@@ -1234,14 +1233,16 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
 
             {/* Lid */}
             {steamingState.inSteamer && !steamingState.lidClosed && (
-              <div
+              <button
+                type="button"
+                aria-label="Lid"
                 id="steamer-lid"
                 className="clickable-item available"
                 onClick={handleLidClick}
               >
                 <div className="golden-circle" />
                 <img src={steamerLid} alt="Lid" />
-              </div>
+              </button>
             )}
           </div>
         </div>
@@ -1276,24 +1277,13 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
       )}
 
       {/* Start Over Button */}
-      <div className="start-over-button" onClick={() => resetScene()}>
+      <button type="button" className="start-over-button" onClick={() => resetScene()}>
         <span>🔄</span>
         <span>Start Over</span>
-      </div>
+      </button>
 
 
       <ResumeCountdown value={countdownValue} />
-
-      {/* Game Pause Menu */}
-      <GamePauseMenu
-        show={showPauseMenu}
-        gameName="Modak Mastery"
-        currentStars={sceneState.stars}
-        hasDesignOption={false}
-        onResume={() => setShowPauseMenu(false)}
-        onRestart={() => { setShowPauseMenu(false); resetScene(); }}
-        onComplete={() => { setShowPauseMenu(false); completeGame(); }}
-      />
 
       {/* Festival Square Completion */}
       {showSceneCompletion && (
