@@ -7,7 +7,6 @@ import { getCompletionModal } from '../../../lib/config/content';
 
 import FreeDraggableItem from '../../../lib/components/interactive/FreeDraggableItem';
 import SceneCompletionCelebration from "../../../lib/components/celebration/SceneCompletionCelebration";
-import GamePauseMenu from '../components/GamePauseMenu';
 import ZoneBadgeButton from '../../../lib/components/navigation/ZoneBadgeButton';
 import useAudioPreference from '../../../lib/hooks/useAudioPreference';
 import useVoiceGuidance from '../../../lib/hooks/useVoiceGuidance';
@@ -35,7 +34,6 @@ const MissionCompletionOverlay = ({
   missionName,
   starsEarned,
   totalTime,
-  bonusMessage,
   onPlayAgain,
   onTryAnother
 }) => {
@@ -83,9 +81,6 @@ const MissionCompletionOverlay = ({
             <p className="completion-time">⏱️ Time: {totalTime}s</p>
           )}
 
-          {bonusMessage && (
-            <p className="mandapCompletionBonus">{bonusMessage}</p>
-          )}
         </div>
 
         <div className="completion-buttons">
@@ -158,27 +153,6 @@ export function getMissionData(selectedMission, currentStep, progressCount = 0) 
     };
   }
 
-  // Eco Mandap Mission
-  if (selectedMission.type === 'eco') {
-    return {
-      type: 'eco',
-      currentProgress: progressCount,
-      totalSteps: selectedMission.targetEcoCount || 5,
-      instruction: 'Choose only eco-friendly decorations!'
-    };
-  }
-
-  // Light Challenge Mission
-  if (selectedMission.type === 'light') {
-    return {
-      type: 'light',
-      currentProgress: progressCount,
-      totalSteps: selectedMission.items?.length || 5,
-      instruction: 'Light up the mandap! Place all 5 lights! 💡'
-    };
-  }
-
-  // Puja Prep Mission
   // Puja Prep Mission
   const currentStepData = selectedMission.steps?.[currentStep - 1];
   return {
@@ -202,7 +176,7 @@ const GAME_MODES = {
 const MISSIONS = [
   {
     id: 'puja-prep',
-    name: 'Puja Prep',
+    name: 'Get Ready for Puja',
     icon: '🙏',
     description: 'Get ready for Ganesha\'s blessing ceremony!',
     difficulty: 1,
@@ -263,7 +237,7 @@ const MISSIONS = [
   // Keep your other missions the same
   {
     id: 'fix-mandap',
-    name: 'Mandap Mix-Up',
+    name: 'Fix the Mandap',
     icon: '🔧',
     description: 'Wind blew decorations everywhere!',
     difficulty: 2,
@@ -275,80 +249,6 @@ const MISSIONS = [
       { id: 'fruits_plate', wrongZone: 'pillar-right', correctZone: 'altar-left-coconut' },
       { id: 'jasmine_garland', wrongZone: 'altar-right', correctZone: 'entrance-arch' },
       { id: 'rose_petals', wrongZone: 'roof-left', correctZone: 'pillar-right' }
-    ]
-  },
-  {
-    id: 'eco-mandap',
-    name: 'Eco Mandap',
-    icon: '🌿',
-    description: "Let's make a nature-friendly mandap!",
-    difficulty: 2,
-    unlocked: true,
-    type: 'eco',
-    ecoItems: [
-      // Flowers - ALL ECO
-      'marigold_bunch',
-      'rose_petals',
-      'lotus_single',
-      'flower_petals',
-
-      // Garlands - Natural ones are ECO
-      'jasmine_garland_long',
-      'flower_leaf_mix',
-
-      // Lights - Only CLAY diyas are ECO
-      'clay_traditional',
-      'painted_decorative',
-      'golden_ornate',
-
-      // Offerings - ALL ECO (natural food items)
-      'coconut',
-      'fruits_plate',
-      'sweets_modak',
-      'incense_sticks',
-
-      // Special - Natural items are ECO
-      'kalash_pot',
-      'peacock_feathers',
-      'rangoli_base'
-    ],
-    nonEcoItems: [
-      // Garlands - Fabric/synthetic are NON-ECO
-      'toran_fabric_flowers',
-      'toran_mango',  // If using plastic mango leaves
-      'garland_mixed_chain',  // If synthetic
-
-      // Lights - Electric/battery/paper are NON-ECO
-      'string_festival',
-      'paper_lanterns',
-
-      // Fun - ALL NON-ECO (plastic/paper)
-      'balloons_cluster',
-      'streamers_flowing',
-      'bunting_colorful',
-      'confetti_scatter',
-
-      // Special - Synthetic items
-      'fabric_draping'
-    ],
-    targetEcoCount: 5,
-    maxNonEcoAllowed: 2
-  },
-  {
-    id: 'light-challenge',
-    name: 'Light Challenge',
-    icon: '💡',
-    description: 'Illuminate the sacred space',
-    difficulty: 3,
-    unlocked: true,
-    type: 'light',  // ✅ ADD THIS!
-    timeLimit: 60,  // ✅ ADD THIS!
-    items: [        // ✅ ADD THIS!
-      { id: 'clay_traditional', zone: 'altar-left' },
-      { id: 'painted_decorative', zone: 'altar-center' },
-      { id: 'golden_ornate', zone: 'altar-right' },
-      { id: 'string_festival', zone: 'roof-center' },
-      { id: 'paper_lanterns', zone: 'pillar-right' }
     ]
   }
 ];
@@ -763,10 +663,6 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
   const [guidanceMessage, setGuidanceMessage] = useState('');
   const [showStepSuccess, setShowStepSuccess] = useState(false);
 
-
-  const [missionStartTime, setMissionStartTime] = useState(null);
-  const [timeElapsed, setTimeElapsed] = useState(0);
-
   const [lastCompletedStep, setLastCompletedStep] = useState(null);
 
   // Fix mission states
@@ -774,17 +670,6 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
   const [selectedWrongItem, setSelectedWrongItem] = useState(null);
   const [fixedCount, setFixedCount] = useState(0);
 
-  const [ecoCount, setEcoCount] = useState(0);
-  const [nonEcoCount, setNonEcoCount] = useState(0);
-  const [placedEcoItems, setPlacedEcoItems] = useState([]);
-
-  // ADD LIGHT CHALLENGE STATE
-  const [lightsPlaced, setLightsPlaced] = useState(0);
-  const [timeElapsedLight, setTimeElapsedLight] = useState(0); // untimed: only counts up, for the speed bonus
-  const [placedLightIds, setPlacedLightIds] = useState([]);
-  const [timerActive, setTimerActive] = useState(false);
-
-  const [showPauseMenu, setShowPauseMenu] = useState(false);
   const { countdownValue } = useResumeCountdown(3);
   const { resetScene } = useSceneReset(sceneActions, 'festival-square', 'game4', getSceneResetConfig('game4'));
   const [showMissionComplete, setShowMissionComplete] = useState(false);
@@ -792,6 +677,7 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
   // Puja Prep is the guided first path; the other missions open once it is done.
   const pujaKey = `gmb_mandap_puja_done_${localStorage.getItem('activeProfileId') || 'guest'}`;
   const [pujaDone, setPujaDone] = useState(() => localStorage.getItem(pujaKey) === 'true');
+  const fixKey = pujaKey.replace('puja_done', 'fix_done');
   const [lockedTip, setLockedTip] = useState(false);
   const [completedMissionData, setCompletedMissionData] = useState(null);
 
@@ -867,27 +753,6 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
     };
   }, []);
 
-  // Timer effect for missions
-  useEffect(() => {
-    if (!missionStartTime || !selectedMission) return;
-
-    const interval = setInterval(() => {
-      const elapsed = Math.floor((Date.now() - missionStartTime) / 1000);
-      setTimeElapsed(elapsed);
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [missionStartTime, selectedMission]);
-
-  useEffect(() => {
-    if (selectedMission?.type === 'eco') {
-      setEcoCount(0);
-      setNonEcoCount(0);
-      setPlacedEcoItems([]);
-      setGuidanceMessage('Choose only eco-friendly decorations! 🌿');
-    }
-  }, [selectedMission]);
-
   // Auto-save game state whenever it changes
   useEffect(() => {
     saveGameState(gameState);
@@ -942,29 +807,22 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
     }
   }, [selectedMission, showMissionIntro]);
 
-  // Light Challenge: untimed. The clock only counts up (hidden from the child) for a speed bonus,
-  // and starts once the intro is dismissed. No fail state.
-  useEffect(() => {
-    if (selectedMission?.type === 'light' && timerActive && !showMissionIntro) {
-      const timer = setInterval(() => setTimeElapsedLight(prev => prev + 1), 1000);
-      return () => clearInterval(timer);
-    }
-  }, [selectedMission, timerActive, showMissionIntro]);
-
-  // Initialize Light Challenge
-  useEffect(() => {
-    if (selectedMission?.type === 'light') {
-      setLightsPlaced(0);
-      setPlacedLightIds([]);
-      setTimeElapsedLight(0);
-      setTimerActive(true);
-      setGuidanceMessage('Light up the mandap! Place all 5 lights! 💡');
-      setGameState(prev => ({ ...prev, selectedCategory: 'lights' }));
-    }
-  }, [selectedMission]);
+  // Set while a step is animating or a challenge is finishing, so taps cannot skip or repeat
+  const busyRef = useRef(false);
+  const fixedIdsRef = useRef(new Set());
 
   const resetMissionState = () => {
+    timeoutsRef.current.forEach(id => clearTimeout(id));
+    timeoutsRef.current = [];
+    busyRef.current = false;
+    fixedIdsRef.current = new Set();
+    setShowMissionComplete(false);
+    setIsDragging(false);
+    setNearDeleteZone(false);
+    setHeaderTip(null);
     setGameState({
+      stars: 0,
+      decorationCount: 0,
       selectedCategory: null,
       selectedDecoration: null,
       placedDecorations: new Map(),
@@ -974,15 +832,8 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
 
     setCurrentStep(1);
     setCompletedSteps([]);
-    setEcoCount(0);
-    setNonEcoCount(0);
-    setPlacedEcoItems([]);
     setFixedCount(0);
     setWrongItemsMap(new Map());
-    setLightsPlaced(0);        // ✅ ADD
-    setPlacedLightIds([]);
-    setTimeElapsedLight(0);
-    setTimerActive(false);     // ✅ ADD
     setSelectedWrongItem(null);
     setHighlightedZones(new Set());
     setGuidanceMessage('');
@@ -1026,7 +877,18 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
   };
 
   // Handle clicking wrong decoration in Fix mode
+  const completionResult = { completed: true, stars: 8, badges: { decoration: true } };
+
+  // Recorded as soon as a challenge is finished, so leaving by the map keeps it
+  const saveSceneCompletion = () => {
+    const profileId = localStorage.getItem('activeProfileId');
+    if (!profileId) return;
+    ProgressManager.updateSceneCompletion(profileId, 'festival-square', 'game4', completionResult);
+    GameStateManager.saveGameState('festival-square', 'game4', completionResult);
+  };
+
   const handleWrongItemClick = (decoration) => {
+    if (busyRef.current || fixedIdsRef.current.has(decoration.fixId)) return;
     console.log('🔧 Clicked wrong item:', decoration.id);
     setSelectedWrongItem(decoration);
     setGuidanceMessage(`Good! Now tap the GREEN glowing spot to fix it!`);
@@ -1054,50 +916,19 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
   };
 
   const handleDecorationSelect = (decoration) => {
-    if (gameState.phase === PHASES.COMPLETE) return;
+    if (busyRef.current || gameState.phase === PHASES.COMPLETE) return;
 
     setGameState(prev => ({
       ...prev,
       selectedDecoration: decoration
     }));
 
-    // For Light Challenge, highlight all valid zones for the selected decoration
-    if (selectedMission?.type === 'light') {
-      const validZones = new Set(decoration.validZones);
-      setHighlightedZones(validZones);
-    }
-    // For Eco Mandap, highlight valid zones
-    else if (selectedMission?.type === 'eco') {
-      const validZones = new Set(decoration.validZones);
-      setHighlightedZones(validZones);
-    }
-    // Normal highlighting for other modes
-    else {
-      const validZones = new Set(decoration.validZones);
-      setHighlightedZones(validZones);
-    }
-  };
-
-  // Helper function to get decoration name
-  const getDecorationName = (itemId) => {
-    const allItems = Object.values(DECORATION_CATEGORIES)
-      .flatMap(cat => cat.items);
-    const item = allItems.find(i => i.id === itemId);
-    return item?.name || itemId;
-  };
-
-  // Eco Mission Helper Functions
-  const isEcoItem = (itemId) => {
-    if (!selectedMission || selectedMission.type !== 'eco') return false;
-    return selectedMission.ecoItems?.includes(itemId) || false;
-  };
-
-  const isNonEcoItem = (itemId) => {
-    if (!selectedMission || selectedMission.type !== 'eco') return false;
-    return selectedMission.nonEcoItems?.includes(itemId) || false;
+    setHighlightedZones(new Set(decoration.validZones));
   };
 
   const handleZoneClick = (zoneId, event) => {
+    if (busyRef.current) return;
+
     // ===============================================
     // 1. FIX THE MANDAP MISSION LOGIC
     // ===============================================
@@ -1107,7 +938,11 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
         return;
       }
 
-      // Fix the item
+      // Fix the item (once)
+      if (fixedIdsRef.current.has(selectedWrongItem.fixId)) return;
+      fixedIdsRef.current.add(selectedWrongItem.fixId);
+      const totalToFix = selectedMission.wrongPlacements.length;
+      if (fixedIdsRef.current.size >= totalToFix) busyRef.current = true;
       const newPlacements = new Map(gameState.placedDecorations);
 
       // Remove from wrong zone
@@ -1124,7 +959,12 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
       correctZoneItems.push({ ...selectedWrongItem, isFixed: true, isWrong: false });
       newPlacements.set(zoneId, correctZoneItems);
 
-      setGameState(prev => ({ ...prev, placedDecorations: newPlacements }));
+      setGameState(prev => {
+        // Forget any dragged position, so the item lands in its correct place
+        const positions = new Map(prev.decorationPositions);
+        positions.delete(selectedWrongItem.fixId);
+        return { ...prev, placedDecorations: newPlacements, decorationPositions: positions };
+      });
 
       const newFixedCount = fixedCount + 1;
       setFixedCount(newFixedCount);
@@ -1141,60 +981,40 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
       setShowStepSuccess(true);
       setLastCompletedStep({
         emoji: '🔧',
-        successMessage: `Perfect! ${newFixedCount}/5 decorations fixed!`
+        successMessage: `Perfect! ${newFixedCount}/${totalToFix} decorations fixed!`
       });
       setShowSparkle(zoneId);
 
-      setTimeout(() => { setShowSparkle(null); setShowStepSuccess(false); }, 2000);
+      safeSetTimeout(() => { setShowSparkle(null); setShowStepSuccess(false); }, 2000);
       setSelectedWrongItem(null);
       clearHighlights();
 
       // Check Completion
-      if (newFixedCount >= 5) {
-        setTimeout(() => {
+      if (newFixedCount >= totalToFix) {
+        safeSetTimeout(() => {
           setMissionStars(prev => prev + 5);
           setCompletedMissions(prev => ({ ...prev, [selectedMission.id]: true }));
           setCompletedMissionData({ name: selectedMission.name, starsEarned: 5 });
-          setShowMissionComplete(true);
+          saveSceneCompletion();
+          // Fix opens only after Puja, so the first Fix finish completes the whole game
+          if (localStorage.getItem(fixKey) !== 'true') {
+            localStorage.setItem(fixKey, 'true');
+            setShowSceneCompletion(true);
+          } else {
+            setShowMissionComplete(true);
+          }
         }, 2000);
       }
       return;
     }
 
     // ===============================================
-    // 2. STANDARD VALIDATION (Free Play / Puja / Eco)
+    // 2. STANDARD VALIDATION (Free Play / Puja)
     // ===============================================
     if (!gameState.selectedDecoration) return;
 
-    // Eco Mode Validation
-    if (selectedMission?.type === 'eco') {
-      const isEco = selectedMission.ecoItems?.includes(gameState.selectedDecoration.id);
-      const isNonEco = selectedMission.nonEcoItems?.includes(gameState.selectedDecoration.id);
-
-      if (isNonEco) return; // Warning handled in click
-
-      if (isEco && !placedEcoItems.includes(gameState.selectedDecoration.id)) {
-        const newEcoCount = ecoCount + 1;
-        setEcoCount(newEcoCount);
-        setPlacedEcoItems([...placedEcoItems, gameState.selectedDecoration.id]);
-
-        // Eco Success
-        setShowStepSuccess(true);
-        setLastCompletedStep({ emoji: '🌿', successMessage: `Great! ${newEcoCount}/${selectedMission.targetEcoCount} eco items!` });
-        setTimeout(() => setShowStepSuccess(false), 2000);
-
-        if (newEcoCount >= selectedMission.targetEcoCount) {
-          setTimeout(() => {
-            setCompletedMissions(prev => ({ ...prev, [selectedMission.id]: true }));
-            setCompletedMissionData({ name: selectedMission.name, starsEarned: 5 });
-            setShowMissionComplete(true);
-          }, 2000);
-        }
-      }
-    }
-
-    // Zone Validation (Skip for Free Play/Eco)
-    if (currentMode === GAME_MODES.CHALLENGE && selectedMission && selectedMission.type !== 'eco' && selectedMission.type !== 'light' && !highlightedZones.has(zoneId)) {
+    // Zone Validation (Skip for Free Play)
+    if (currentMode === GAME_MODES.CHALLENGE && selectedMission && !highlightedZones.has(zoneId)) {
       return;
     }
 
@@ -1207,6 +1027,7 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
 
     // --- A. PUJA PREP (Animation Sequence) ---
     if (selectedMission?.id === 'puja-prep' && decoration.id) {
+      busyRef.current = true;
       const fixedPosition = PUJA_PREP_POSITIONS[decoration.id];
       const uniqueKey = `${decoration.id}-${Date.now()}`;
 
@@ -1215,7 +1036,7 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
         customPosition: fixedPosition || { left: '50%', top: '50%' },
         uniqueKey: uniqueKey,
         justPlaced: true,      // Triggers Poof
-        hasLightEffect: false, // Wait for sticker
+        hasLightEffect: !!decoration.hasLightEffect, // the diya lights as it lands
       };
 
       existingInZone.push(decorationWithPosition);
@@ -1232,7 +1053,7 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
       playPlacementSound(decoration);
 
       // 0.6s: Sticker Effect
-      setTimeout(() => {
+      safeSetTimeout(() => {
         setGameState(prev => {
           const updatedMap = new Map(prev.placedDecorations);
           const items = updatedMap.get(zoneId);
@@ -1246,7 +1067,7 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
       }, 600);
 
       // 1.0s: Success Popup
-      setTimeout(() => {
+      safeSetTimeout(() => {
         const currentStepData = selectedMission.steps[currentStep - 1];
         setLastCompletedStep(currentStepData);
         setShowStepSuccess(true);
@@ -1255,13 +1076,14 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
       }, 1000);
 
       // 4.0s: Cleanup & Next Step
-      setTimeout(() => {
+      safeSetTimeout(() => {
         setShowSparkle(null);
         setShowStepSuccess(false);
 
         if (currentStep < selectedMission.steps.length) {
           setCurrentStep(currentStep + 1);
           setGuidanceMessage(selectedMission.steps[currentStep].instruction);
+          busyRef.current = false;
         } else {
           setMissionStars(prev => prev + 5);
           setCompletedMissions(prev => ({ ...prev, [selectedMission.id]: true }));
@@ -1272,49 +1094,15 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
       return;
     }
 
-    // --- LIGHT CHALLENGE: count each of the mission's lights once, finish when all are placed ---
-    if (selectedMission?.type === 'light') {
-      const isMissionLight = selectedMission.items.some(i => i.id === decoration.id);
-      if (!isMissionLight || placedLightIds.includes(decoration.id)) {
-        setGuidanceMessage(isMissionLight ? 'That light is already glowing! Try another one. 💡' : 'Try one of the glowing lights! 💡');
-        setGameState(prev => ({ ...prev, selectedDecoration: null }));
-        clearHighlights();
-        return;
-      }
-
-      const newCount = lightsPlaced + 1;
-      setLightsPlaced(newCount);
-      setPlacedLightIds(prev => [...prev, decoration.id]);
-      setShowStepSuccess(true);
-      setLastCompletedStep({ emoji: '💡', successMessage: `${newCount}/${selectedMission.items.length} lights placed!` });
-      safeSetTimeout(() => setShowStepSuccess(false), 1500);
-
-      if (newCount >= selectedMission.items.length) {
-        setTimerActive(false);
-        const fast = timeElapsedLight < 60;
-        const earned = fast ? 8 : 5;
-        safeSetTimeout(() => {
-          setMissionStars(prev => prev + earned);
-          setCompletedMissions(prev => ({ ...prev, [selectedMission.id]: true }));
-          setCompletedMissionData({
-            name: selectedMission.name,
-            starsEarned: earned,
-            bonusMessage: fast ? '⚡ Lightning fast! +3 bonus stars!' : null
-          });
-          setShowMissionComplete(true);
-        }, 1500);
-      }
-    }
-
     // --- B. FREE PLAY & OTHERS (Instant Placement) ---
-    let decorationWithPosition = { ...decoration };
+    let decorationWithPosition = { ...decoration, uniqueKey: `${decoration.id}-${Date.now()}` };
 
-    // Exact Position for Free Play/Eco
-    if ((currentMode === GAME_MODES.FREE_PLAY || selectedMission?.type === 'eco') && event) {
+    // Exact Position for Free Play
+    if (currentMode === GAME_MODES.FREE_PLAY && event) {
       const rect = event.currentTarget.getBoundingClientRect();
       const clickX = ((event.clientX - rect.left) / rect.width) * 100;
       const clickY = ((event.clientY - rect.top) / rect.height) * 100;
-      decorationWithPosition = { ...decoration, customPosition: { left: `${clickX}%`, top: `${clickY}%` } };
+      decorationWithPosition = { ...decorationWithPosition, customPosition: { left: `${clickX}%`, top: `${clickY}%` } };
     }
 
     existingInZone.push(decorationWithPosition);
@@ -1483,6 +1271,20 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
   };
 
   // Show intro screen first with OpeningModal
+  const startMission = (missionId) => {
+    resetMissionState();
+    setSelectedMission(MISSIONS.find(m => m.id === missionId));
+    setCurrentMode(GAME_MODES.CHALLENGE);
+    setShowMissionIntro(true);
+  };
+
+  const backToModes = () => {
+    resetMissionState();
+    setShowMissionIntro(false);
+    setSelectedMission(null);
+    setCurrentMode(GAME_MODES.SELECTION);
+  };
+
   if (currentMode === GAME_MODES.INTRO) {
     return (
       <>
@@ -1511,11 +1313,36 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
           </h1>
 
           <div className="mandap-mode-options">
-            {/* Free Play Card - Purple Theme */}
+            <div
+              className={`mandap-option-card card-challenge ${pujaDone ? '' : 'mandap-locked'}`}
+              aria-disabled={!pujaDone}
+              onClick={() => {
+                if (!pujaDone) { setLockedTip(true); sfx.play('softWrong'); return; }
+                startMission('fix-mandap');
+              }}
+            >
+              <div className="option-icon-circle">
+                <span className="option-icon">{pujaDone ? '🔧' : '🔒'}</span>
+              </div>
+              <h2>Fix the Mandap</h2>
+              <p aria-live="polite">{!pujaDone && lockedTip ? 'Get ready for puja first, then this one opens!' : 'Find and fix the misplaced decorations.'}</p>
+              <button className="mandap-action-btn btn-challenge">Fix It</button>
+            </div>
+
+            <div className="mandap-option-card card-puja" onClick={() => startMission('puja-prep')}>
+              <div className="option-icon-circle">
+                <span className="option-icon">🪔</span>
+              </div>
+              <h2>Get Ready for Puja</h2>
+              <p>Help prepare the mandap for puja.</p>
+              <button className="mandap-action-btn btn-puja">Get Ready</button>
+            </div>
+
             <div
               className="mandap-option-card card-free"
               onClick={() => {
                 resetMissionState();
+                setSelectedMission(null);
                 setCurrentMode(GAME_MODES.FREE_PLAY);
               }}
             >
@@ -1523,106 +1350,11 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
                 <span className="option-icon">🎨</span>
               </div>
               <h2>Free Play</h2>
-              <p>Decorate however you like</p>
+              <p>Create your own beautiful mandap.</p>
               <button className="mandap-action-btn btn-free">Decorate Freely</button>
             </div>
-
-            {/* Challenge Mode Card - Green Theme */}
-            <div
-              className="mandap-option-card card-challenge"
-              onClick={() => setCurrentMode(GAME_MODES.CHALLENGE)}
-            >
-              <div className="option-icon-circle">
-                <span className="option-icon">🎯</span>
-              </div>
-              <h2>Challenge Mode</h2>
-              <p>Complete festival missions</p>
-              <button className="mandap-action-btn btn-challenge">Start Challenge</button>
-            </div>
           </div>
 
-        </div>
-      </div>
-    );
-  }
-
-  // Show mission selection when in Challenge mode
-  // Show mission selection when in Challenge mode
-  // Show mission selection when in Challenge mode
-  if (currentMode === GAME_MODES.CHALLENGE && !selectedMission) {
-    return (
-      <div className="mandap-game-container">
-        {/* 1. Dark Overlay */}
-        <div className="mandap-popup-overlay" />
-
-        {/* 2. Central Popup Card */}
-        <div className="mandap-selection-popup mission-popup-size">
-
-          {/* Header: Back Button + Title */}
-          <div className="mission-popup-header">
-            <button
-              className="popup-back-pill"
-              onClick={() => setCurrentMode(GAME_MODES.SELECTION)}
-            >
-              ← Back
-            </button>
-
-            <div className="mission-header-text">
-              <h1 className="mission-popup-title">
-                <span className="icon-bounce">🎯</span> Decoration Missions ✿
-              </h1>
-              <p className="mission-popup-subtitle" aria-live="polite">
-                {pujaDone ? 'Complete fun challenges to earn stars!'
-                  : lockedTip ? 'Do Puja Prep first, then this one opens!' : 'Start with Puja Prep!'}
-              </p>
-            </div>
-
-            {/* Invisible spacer to balance the header (keeps title centered) */}
-            <div style={{ width: '80px' }}></div>
-          </div>
-
-          {/* 3. The 2x2 Grid */}
-          <div className="mission-grid-refined">
-            {MISSIONS.map((mission) => {
-              const isCompleted = completedMissions[mission.id];
-
-              // Assign colors based on Mission ID
-              let colorClass = "theme-pink";
-              if (mission.id === 'fix-mandap') colorClass = "theme-yellow";
-              if (mission.id === 'eco-mandap') colorClass = "theme-green";
-              if (mission.id === 'light-challenge') colorClass = "theme-orange";
-
-              const locked = !pujaDone && mission.id !== 'puja-prep';
-
-              return (
-                <div
-                  key={mission.id}
-                  className={`mission-refined-card ${colorClass} ${isCompleted ? 'completed-glow' : ''} ${locked ? 'mandap-locked' : ''}`}
-                  aria-disabled={locked}
-                  onClick={() => {
-                    if (locked) { setLockedTip(true); sfx.play('softWrong'); return; }
-                    resetMissionState();
-                    setSelectedMission(mission);
-                    setShowMissionIntro(true);
-                  }}
-                >
-                  {/* Checkmark Badge if done */}
-                  {isCompleted && <div className="mission-check-badge">✓</div>}
-
-                  <div className="mission-card-icon">{locked ? '🔒' : mission.icon}</div>
-                  <h3 className="mission-card-title">{mission.name}</h3>
-                  <p className="mission-card-desc">{mission.description}</p>
-
-                  {/* Star Rating */}
-                  <div className="mission-card-stars">
-                    {Array.from({ length: 3 }).map((_, i) => (
-                      <span key={i} className={`star-icon ${i < mission.difficulty ? 'filled' : 'empty'}`}>⭐</span>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
         </div>
       </div>
     );
@@ -1642,11 +1374,7 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
             <div className="mission-intro-speech">
               {selectedMission.type === 'fix'
                 ? "Oh! Something feels messy…Can you help me fix it?"
-                : selectedMission.type === 'eco'
-                  ? "Let's protect Mother Earth! Choose only natural, eco-friendly decorations. Avoid plastic and artificial items! 🌿"
-                  : selectedMission.type === 'light'
-                    ? "Time to light up the mandap! Place all 5 diyas and lights, and watch it glow! 💡✨"
-                    : "Let's prepare for my puja together! Follow my steps carefully!"}
+                : "Let's prepare for my puja together! Follow my steps carefully!"}
             </div>
             <button
               className="mission-start-button"
@@ -1677,10 +1405,18 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
     const currentStepData = (isInMission && selectedMission.type !== 'fix' && selectedMission.steps)
       ? selectedMission.steps[currentStep - 1]
       : null;
+    const diyaLit = selectedMission?.id === 'puja-prep' && Array.from(gameState.placedDecorations.values())
+      .flat().some(d => d.id === 'golden_ornate');
 
     return (
 
-      <div className={`mandap-decoration-container ${isDragging ? 'dragging-active' : ''}`}>
+      <div className={`mandap-decoration-container ${isDragging ? 'dragging-active' : ''} ${diyaLit ? 'mandap-lit' : ''}`}>
+        <div className="mandap-exit">
+          <button type="button" onClick={backToModes} aria-label="Back to the three choices">← Back</button>
+          {!isInMission && (
+            <button type="button" onClick={resetMissionState} aria-label="Start the mandap again">Start Over</button>
+          )}
+        </div>
         {/* Background with mandap-bg image */}
         <div
           className="mandap-background"
@@ -1694,7 +1430,7 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
 
         {/* --- DYNAMIC HEADER PILL --- */}
         {/* Show in Free Play OR Puja Prep OR Fix Mode */}
-        {(currentMode === GAME_MODES.FREE_PLAY || selectedMission?.id === 'puja-prep' || selectedMission?.type === 'fix') && (
+        {!showAarti && (currentMode === GAME_MODES.FREE_PLAY || selectedMission?.id === 'puja-prep' || selectedMission?.type === 'fix') && (
           <div className="game-header-container">
             <div className="dynamic-header-pill header-bounce">
 
@@ -1803,6 +1539,7 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
         {showAarti && (
           <AartiMoment onDone={() => {
             localStorage.setItem(pujaKey, 'true');
+            saveSceneCompletion();
             setPujaDone(true);
             setShowAarti(false);
             setShowMissionComplete(true);
@@ -1822,8 +1559,8 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
           {Object.entries(MANDAP_ZONES).map(([zoneId, zone]) => {
             const isInMission = currentMode === GAME_MODES.CHALLENGE && selectedMission;
 
-            // 1. FREE PLAY & ECO MODE - Create one big clickable area
-            if (currentMode === GAME_MODES.FREE_PLAY || selectedMission?.type === 'eco') {
+            // 1. FREE PLAY - Create one big clickable area
+            if (currentMode === GAME_MODES.FREE_PLAY) {
               if (zoneId !== 'roof-left') return null; // Only render one zone that acts as the screen
               zone = { x: 0, y: 0, width: 100, height: 100 };
             }
@@ -1865,7 +1602,7 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
             }
 
             // Hide irrelevant zones in missions
-            if (isInMission && !isFixMode && !isPujaTarget && !isFixTarget && !isGenericHighlight && selectedMission?.type !== 'light' && selectedMission?.type !== 'eco') {
+            if (isInMission && !isFixMode && !isPujaTarget && !isFixTarget && !isGenericHighlight) {
               return null;
             }
 
@@ -1895,9 +1632,13 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
           {Array.from(gameState.placedDecorations.entries()).map(([zoneId, decorations]) => {
             const decorationsArray = Array.isArray(decorations) ? decorations : [decorations];
 
-            return decorationsArray.map((decoration, index) => (
+            return decorationsArray.map((decoration, index) => {
+              const itemKey = decoration.uniqueKey || decoration.fixId || `${zoneId}-${index}`;
+              return (
               <MandapItem
-                key={`deco-${zoneId}-${index}`}
+                key={itemKey}
+                itemKey={itemKey}
+                savedPosition={gameState.decorationPositions.get(itemKey)}
                 decoration={decoration}
                 zoneId={zoneId}
                 index={index}
@@ -1913,7 +1654,8 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
                 onDragEnd={() => setIsDragging(false)}
                 onWrongClick={handleWrongItemClick}
               />
-            ));
+              );
+            });
           })}
 
           {/* Sparkle Effects */}
@@ -2050,143 +1792,6 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
               </div>
             </div>
           )
-        )}
-
-        {/* ECO MISSION TRAY - Categories */}
-        {isInMission && selectedMission?.type === 'eco' && !gameState.selectedCategory && (
-          <div className="inventory-tray">
-            <div className="categories-title">Choose Eco Items: 🌿</div>
-            <div className="category-buttons">
-              {Object.entries(DECORATION_CATEGORIES)
-                .filter(([key]) => key !== 'FUN')
-                .map(([key, category]) => (
-                  <div
-                    key={key}
-                    className="category-button"
-                    onClick={() => handleCategorySelect(key.toLowerCase())}
-                  >
-                    <span className="category-icon">{category.icon}</span>
-                    <span className="category-name">{category.name}</span>
-                  </div>
-                ))}
-            </div>
-          </div>
-        )}
-
-        {/* ECO MISSION TRAY - Items */}
-        {isInMission && selectedMission?.type === 'eco' && gameState.selectedCategory && (
-          <div className={`inventory-tray ${isDragging ? 'dragging-active' : ''}`}>
-            <div className="items-header">
-              {/* 1. New Circular Back Button with Arrow Icon */}
-              <button
-                className="back-button"
-                onClick={() => {
-                  setGameState(prev => ({
-                    ...prev,
-                    selectedCategory: null,
-                    selectedDecoration: null
-                  }));
-                  clearHighlights();
-                }}
-              >
-                ←
-              </button>
-
-              {/* 2. Title */}
-              <div className="items-title">
-                {DECORATION_CATEGORIES[gameState.selectedCategory.toUpperCase()]?.name}
-              </div>
-
-
-            </div>
-            <div className="item-buttons">
-              {DECORATION_CATEGORIES[gameState.selectedCategory.toUpperCase()]?.items.map((item) => {
-                const isEco = selectedMission.ecoItems?.includes(item.id);
-                const isNonEco = selectedMission.nonEcoItems?.includes(item.id);
-
-
-                return (
-                  <div
-                    key={item.id}
-                    className={`item-button 
-              ${gameState.selectedDecoration?.id === item.id ? 'selected' : ''} 
-              ${isEco ? 'eco-item' : ''} 
-              ${isNonEco ? 'non-eco-item disabled' : ''}
-                  `}
-
-                    onClick={() => {
-                      if (isNonEco) {
-                        setGuidanceMessage('❌ Not eco-friendly! Choose green items only! 🌿');
-                        setTimeout(() => {
-                          setGuidanceMessage('Choose only natural, eco-friendly items! 🌿');
-                        }, 2000);
-                        return;
-                      }
-                      handleDecorationSelect(item);
-                    }}
-                  >
-                    <img
-                      src={DECORATION_IMAGES[item.image]}
-                      alt={item.name}
-                      className="item-image"
-                    />
-                    <span className="item-name">
-                      {item.name} {/* <--- NOW IT SHOWS FULL NAME */}
-                      {isEco && ' ✓'}
-                      {isNonEco && ' ✗'}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* LIGHT CHALLENGE TRAY - Categories */}
-        {isInMission && selectedMission?.type === 'light' && !gameState.selectedCategory && (
-          <div className="inventory-tray">
-            <div className="categories-title">
-              Choose Lights: 💡 {lightsPlaced}/{selectedMission.items.length}
-            </div>
-            <div className="category-buttons">
-              <div
-                className="category-button"
-                onClick={() => handleCategorySelect('lights_diyas')}
-              >
-                <span className="category-icon">🪔</span>
-                <span className="category-name">Lights & Diyas</span>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* LIGHT CHALLENGE TRAY - Items */}
-        {isInMission && selectedMission?.type === 'light' && gameState.selectedCategory && (
-          <div className={`inventory-tray ${isDragging ? 'dragging-active' : ''}`}>
-            <div className="items-header">
-              {/* The back button has been removed */}
-              <div className="items-title">
-                Place the Lights! 💡 {lightsPlaced}/{selectedMission.items.length}
-              </div>
-            </div>
-            <div className="item-buttons">
-              {DECORATION_CATEGORIES.LIGHTS_DIYAS?.items.map((item) => (
-
-                <div
-                  key={item.id}
-                  className={`item-button ${gameState.selectedDecoration?.id === item.id ? 'selected' : ''}`}
-                  onClick={() => handleDecorationSelect(item)}
-                >
-                  <img
-                    src={DECORATION_IMAGES[item.image]}
-                    alt={item.name}
-                    className="item-image"
-                  />
-                  <span className="item-name">{item.name.split(' ')[0]} 💡</span>
-                </div>
-              ))}
-            </div>
-          </div>
         )}
 
         {/* Inventory Tray - Items (for Free Play) 
@@ -2380,7 +1985,6 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
           missionName={completedMissionData?.name}
           starsEarned={completedMissionData?.starsEarned}
           totalTime={completedMissionData?.totalTime}
-          bonusMessage={completedMissionData?.bonusMessage}
 
           onPlayAgain={() => {
             setShowMissionComplete(false);
@@ -2399,45 +2003,6 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
 
 
 
-        {/* Game Pause Menu */}
-        <GamePauseMenu
-          show={showPauseMenu}
-          gameName="Mandap Decoration"
-          currentStars={gameState.stars}
-          hasDesignOption={false}
-          onResume={() => setShowPauseMenu(false)}
-          onRestart={() => {
-            setShowPauseMenu(false);
-            if (selectedMission) {
-              resetMissionState();
-              setShowMissionIntro(true);
-              if (selectedMission.type === 'light') { setTimeElapsedLight(0); setPlacedLightIds([]); setTimerActive(false); }
-            } else {
-              localStorage.removeItem('mandapGame');
-              setGameState({ phase: PHASES.DISCOVERY, selectedCategory: null, selectedDecoration: null, placedDecorations: new Map(), decorationPositions: new Map(), decorationCount: 0, stars: 0, gameStartTime: Date.now(), completed: false, showDoneButton: false });
-              resetMissionState();
-              setHighlightedZones(new Set());
-              setShowSparkle(null);
-              setShowCulturalNote(null);
-              setMilestoneSparkle(false);
-              setShowSceneCompletion(false);
-              setNearDeleteZone(false);
-              setGuidanceMessage('Start fresh! Choose decorations to begin! 🎨');
-            }
-          }}
-          onBackToModes={() => {
-            setShowPauseMenu(false);
-            resetMissionState();
-            setSelectedMission(null);
-            setCurrentMode(GAME_MODES.SELECTION);
-          }}
-          onComplete={() => {
-            setShowPauseMenu(false);
-            setGameState(prev => ({ ...prev, completed: true }));
-            safeSetTimeout(() => { setShowSceneCompletion(true); }, 1500);
-          }}
-        />
-
         {/* Festival Square Completion */}
         {showSceneCompletion && (
           <SceneCompletionCelebration
@@ -2453,35 +2018,13 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
               'mandap-build-icon': diyaIcon,
               'mandap-decorate-icon': flowerIcon
             }}
-            starsEarned={gameState.stars}
+            starsEarned={completionResult.stars}
             totalStars={8}
             nextSceneName="Modak Cooking"
             childName="little decorator"
-            completionData={{
-              completed: true,
-              stars: gameState.stars || 8,
-              badges: { decoration: true }
-            }}
+            completionData={completionResult}
             onContinue={() => {
-              console.log('🏛️ MANDAP CONTINUE: Completed all Festival games!');
-
-              const profileId = localStorage.getItem('activeProfileId');
-              if (profileId) {
-                ProgressManager.updateSceneCompletion(profileId, 'festival-square', 'game4', {
-                  completed: true,
-                  stars: gameState.stars,
-                  badges: { decoration: true }
-                });
-
-                GameStateManager.saveGameState('festival-square', 'game4', {
-                  completed: true,
-                  stars: gameState.stars,
-                  badges: { decoration: true }
-                });
-
-                console.log('✅ MANDAP CONTINUE: Completion data saved');
-                console.log('🎉 ALL FESTIVAL SQUARE GAMES COMPLETED!');
-              }
+              saveSceneCompletion();
 
               // Loop back to first scene (festival-square is circular)
               setTimeout(() => {
@@ -2493,38 +2036,24 @@ const MandapDecorationContent = ({ sceneState, sceneActions, isReload, onComplet
             }}
 
             onReplay={() => {
-              console.log('🎮 MANDAP REPLAY: Play Again');
-
               const profileId = localStorage.getItem('activeProfileId');
               if (profileId) {
-                // Clear ALL storage
                 localStorage.removeItem(`temp_session_${profileId}_festival-square_game4`);
                 localStorage.removeItem(`replay_session_${profileId}_festival-square_game4`);
                 localStorage.removeItem(`play_again_${profileId}_festival-square_game4`);
-                localStorage.removeItem('mandapGame');
-
                 SimpleSceneManager.setCurrentScene('festival-square', 'game4', false, false);
-                console.log('🗑️ MANDAP: All storage cleared');
               }
 
-              // RESET ALL GAME STATE - fresh start
-              resetScene();
-              setGameState({
-                phase: 'intro',
-                placedDecorations: new Map(),
-                decorationPositions: new Map(),
-                stars: 0,
-                showDoneButton: false,
-                completed: false
-              });
-              setHighlightedZones(new Set());
-              setShowSparkle(null);
-              setShowCulturalNote(null);
-              setMilestoneSparkle(false);
-              setShowSceneCompletion(false);
-              setNearDeleteZone(false);
+              // Every saved flag the game reads, so it starts fresh from Puja
+              localStorage.removeItem('mandapGame');
+              localStorage.removeItem(pujaKey);
+              localStorage.removeItem(fixKey);
+              setPujaDone(false);
+              setLockedTip(false);
 
-              console.log('🔄 MANDAP: Game reset complete');
+              resetScene();
+              setShowSceneCompletion(false);
+              backToModes();
             }}
 
             onBackToMap={() => {

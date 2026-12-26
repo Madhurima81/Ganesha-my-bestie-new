@@ -12,12 +12,15 @@ const MandapItem = ({
   onWrongClick, 
   onUpdatePosition,
   onDragStart,
-  onDragEnd 
+  onDragEnd,
+  itemKey,
+  savedPosition
 }) => {
 
   // 1. Calculate Position
   // If customPosition exists (Free Play/Puja), use it. Otherwise calculate based on zone.
-  const currentPosition = decoration.customPosition || {
+  // A dragged position (owned by the parent) wins, so items stay where the child put them
+  const currentPosition = savedPosition || decoration.customPosition || {
     top: `${zoneData.y + zoneData.height/2 + Math.floor(index / 3) * 3}%`,
     left: `${zoneData.x + zoneData.width/2 + (index % 3) * 3}%`
   };
@@ -65,7 +68,7 @@ const MandapItem = ({
     return sizes[imgName] ? `${parseInt(sizes[imgName]) + 25}px` : '85px';
   };
 
-  const decorationKey = `decoration-${zoneId}-${index}`;
+  const decorationKey = itemKey;
 
   return (
     <FreeDraggableItem

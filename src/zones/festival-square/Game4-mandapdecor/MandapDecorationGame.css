@@ -506,8 +506,6 @@
 
 /* The Main Cream Colored Card Container */
 
-
-
 /* Title Styling */
 .mandap-popup-title {
   font-family: 'Baloo 2', cursive;
@@ -553,8 +551,6 @@
   transform: translateY(-5px);
 }
 
-
-
 .mandap-action-btn.btn-free {
   background: #9575CD; /* Medium Purple Button */
   box-shadow: 0 4px 0 #5E35B1;
@@ -576,8 +572,6 @@
   box-shadow: 0 4px 0 #388E3C;
 }
 
-
-
 .mandap-option-card h2 {
   font-family: 'Baloo 2', cursive;
   font-size: 1.5rem;
@@ -590,8 +584,6 @@
   font-size: 0.9rem;
   margin-bottom: 20px;
 }
-
-
 
 .mandap-action-btn:active {
   transform: translateY(4px);
@@ -618,8 +610,6 @@
     font-size: 1.8rem;
   }
 }
-
-
 
 /* ===============================================
    MANDAP SELECTION SCREEN (LARGE POPUP STYLE)
@@ -969,28 +959,6 @@ animation: fadeIn 0.3s ease-out;
    =============================================== */
 
 /* 1. Force the Popup to be Centered */
-.mandap-selection-popup.mission-popup-size {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 100;
-  
-  background-color: #FFF9E6;
-  border: 6px solid #FFC107;
-  border-bottom-width: 12px;
-  border-radius: 35px;
-  
-  width: 90%;
-  max-width: 850px; /* Wider for the grid */
-  padding: 30px 40px;
-  
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  box-shadow: 0 15px 40px rgba(0,0,0,0.4);
-  animation: fadeIn 0.3s ease-out;
-}
 
 @keyframes fadeIn {
   from {
@@ -1004,70 +972,12 @@ animation: fadeIn 0.3s ease-out;
 }
 
 /* 2. Header Layout */
-.mission-popup-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-  margin-bottom: 25px;
-}
-
-.mission-popup-title {
-  font-family: 'Baloo 2', cursive;
-  font-size: 2rem;
-  color: #D35400;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.mission-popup-subtitle {
-  color: #8D6E63;
-  font-size: 1.4rem;
-  margin: 4px 0 0 0;
-  text-align: center;
-}
 
 /* 3. Back Button Pill */
-.popup-back-pill {
-  background: #FFF;
-  border: 2px solid #D35400;
-  color: #D35400;
-  padding: 8px 16px;
-  border-radius: 20px;
-  font-weight: bold;
-  cursor: pointer;
-  box-shadow: 0 4px 0 rgba(211, 84, 0, 0.15);
-  transition: transform 0.1s;
-}
-.popup-back-pill:hover { transform: translateY(-2px); background: #FFE0B2; }
-.popup-back-pill:active { transform: translateY(0); box-shadow: none; }
 
 /* 4. The 2x2 Grid Layout */
-.mission-grid-refined {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-  width: 100%;
-}
-/* 5. Card Styles (Tactile & 3D) */
-.mission-refined-card {
-  border-radius: 24px;
-  padding: 24px 20px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  cursor: pointer;
-  transition: all 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Bouncy feel */
-  position: relative;
-  min-height: 200px;
-  border-width: 4px; /* Thicker for a play-set look */
-  border-style: solid;
-    animation: btn-heartbeat1 3s infinite ease-in-out;
 
-}
+/* 5. Card Styles (Tactile & 3D) */
 
 @keyframes btn-heartbeat1 {
   0% { transform: scale(1); filter: brightness(1); }
@@ -1076,101 +986,24 @@ animation: fadeIn 0.3s ease-out;
 }
 
 /* Offset the heartbeat so all 4 cards don't pulse at once */
-.theme-yellow { animation-delay: 0.2s; }
-.theme-green { animation-delay: 0.4s; }
-.theme-orange { animation-delay: 0.6s; }
 
 /* The "Squish" Effect on Hover/Press */
-.mission-refined-card:hover {
-  transform: translateY(-4px); /* Lift slightly */
-}
-
-.mission-refined-card:active {
-  animation: none; /* Stops heartbeat while pressing */
-  transform: translateY(6px) scale(0.98); /* Sinks into the screen */
-  box-shadow: 0 2px 0 rgba(0,0,0,0.1); /* Shadow flattens */
-  filter: brightness(0.9); /* Subtle "pressed" darkening */
-}
 
 /* --- REFINED COLOR THEMES --- */
 
 /* Warm Plum (Puja Prep) - Changed from pink to be deeper */
-.theme-pink { 
-  background: #FAF5FF; 
-  border-color: #B39DDB; 
-  box-shadow: 0 8px 0 #9575CD; /* 3D Depth */
-}
-.theme-pink .mission-card-title { color: #5E35B1; font-family: 'Baloo 2', cursive; }
 
 /* Golden Honey (Fix Mandap) */
-.theme-yellow { 
-  background: #FFFDE7; 
-  border-color: #FFE082; 
-  box-shadow: 0 8px 0 #FBC02D; 
-}
-.theme-yellow .mission-card-title { color: #BF360C; font-family: 'Baloo 2', cursive; }
 
 /* Sage Green (Eco Mandap) */
-.theme-green { 
-  background: #F1F8E9; 
-  border-color: #C5E1A5; 
-  box-shadow: 0 8px 0 #7CB342; 
-}
-.theme-green .mission-card-title { color: #2E7D32; font-family: 'Baloo 2', cursive; }
 
 /* Sunset Orange (Light Challenge) */
-.theme-orange { 
-  background: #FFF8E1; 
-  border-color: #FFCC80; 
-  box-shadow: 0 8px 0 #F57C00; 
-}
-.theme-orange .mission-card-title { color: #E65100; font-family: 'Baloo 2', cursive; }
 
 /* 6. Card Internals */
-.mission-card-title { 
-  font-size: 1.8rem; 
-  margin-top: 10px;
-  margin-bottom: 8px; 
-}
-
-.mission-card-desc { 
-  font-family: 'Nunito', sans-serif;
-  font-size: 1.3rem; 
-  color: #5D4037; /* Deep Brown for readability */
-  margin-bottom: 18px; 
-  font-weight: 600;
-  line-height: 1.3; 
-}
 
 /* 6. Card Internals - The Circle "Sticker" */
-.mission-card-icon {
-  background: #F8F4DE;      /* Warm Cream Circle to match Mode Selection */
-  width: 90px;              /* Consistent size */
-  height: 90px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 10px auto 15px auto;
-
-  font-size: 3rem; /* Add this here directly! */
-  line-height: 1;  /* Ensure emoji centers vertically */
-  
-  /* Solid 3D Depth for the circle */
-  box-shadow: 0 5px 0 rgba(0,0,0,0.08), 0 4px 10px rgba(0,0,0,0.1);
-  
-  /* The "Playful Float" - Unified for all scenes */
-  animation: playful-float 3s ease-in-out infinite;
-  transition: all 0.3s ease;
-}
 
 /* The Emoji/Icon inside the circle */
-.mission-card-icon span, 
-.mission-card-icon i {
-  font-size: 3rem; 
-  filter: drop-shadow(0 2px 2px rgba(0,0,0,0.1));
-  display: inline-block;
-}
 
 /* --- ANIMATION LOGIC --- */
 
@@ -1185,10 +1018,6 @@ animation: fadeIn 0.3s ease-out;
 }
 
 /* Hover Effect: The whole circle wiggles! */
-.mission-refined-card:hover .mission-card-icon {
-  animation: icon-active-wiggle 0.6s ease-in-out infinite;
-  background: #FFFFFF; /* Brightens on hover */
-}
 
 @keyframes icon-active-wiggle {
   0%, 100% { transform: rotate(0deg) scale(1.1); }
@@ -1197,20 +1026,9 @@ animation: fadeIn 0.3s ease-out;
 }
 
 /* Offset timing to prevent robotic movement */
-.theme-yellow .mission-card-icon { animation-delay: 0.2s; }
-.theme-green .mission-card-icon  { animation-delay: 0.4s; }
-.theme-orange .mission-card-icon { animation-delay: 0.6s; }
 
 /* Stars Refinement */
 /* The Star Badge */
-.mission-card-stars {
-  background: #FFFFFF;
-  border: 2px solid #FFCC80;
-  border-radius: 20px;
-  padding: 5px 15px;
-  margin-top: auto; /* Pushes stars to the bottom */
-  box-shadow: 0 3px 0 rgba(255, 204, 128, 0.5);
-}
 
 .star-icon.empty { 
   opacity: 0.4; 
@@ -1222,16 +1040,6 @@ animation: fadeIn 0.3s ease-out;
 }
 
 /* Completed Badge */
-.mission-check-badge {
-  position: absolute;
-  top: -8px; right: -8px;
-  background: #4CAF50; color: white;
-  width: 28px; height: 28px;
-  border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  border: 3px solid white;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-}
 
 /* ===============================================
    FIX MODE - NEW STYLES
@@ -1330,33 +1138,8 @@ animation: fadeIn 0.3s ease-out;
 }
 
 /* Eco Mission Item Highlighting */
-.item-button.eco-item {
-  border: 4px solid #4CAF50 !important;
-  background: linear-gradient(135deg, #C8E6C9, #A5D6A7) !important;
-}
-
-.item-button.eco-item:hover {
-  border-color: #2E7D32 !important;
-  transform: scale(1.08);
-}
-
-.item-button.non-eco-item {
-  border: 4px solid #F44336 !important;
-  background: linear-gradient(135deg, #FFCDD2, #EF9A9A) !important;
-  opacity: 0.6;
-}
-
-.item-button.non-eco-item:hover {
-  border-color: #C62828 !important;
-  transform: scale(1.05);
-}
 
 /* Light Challenge - Next Required Item */
-.item-button.next-light-item {
-  border: 4px solid #FFD700;
-  background: linear-gradient(135deg, rgba(255, 248, 220, 0.95), rgba(255, 235, 59, 0.3));
-  animation: pulse-glow 1.5s ease-in-out infinite;
-}
 
 @keyframes pulse-glow {
   0%, 100% {
@@ -1374,11 +1157,6 @@ animation: fadeIn 0.3s ease-out;
   cursor: not-allowed;
   opacity: 0.5;
   pointer-events: auto; /* Allow click for feedback */
-}
-
-.item-button.non-eco-item.disabled:hover {
-  transform: none;
-  border-color: #F44336;
 }
 
 /* ===============================================
@@ -1818,7 +1596,6 @@ filter:
   transform: scale(1.2) !important;
 }
 
-
 /* Active zone (correct one) */
 .zone-active {
   background: rgba(0, 255, 0, 0.2);
@@ -1827,8 +1604,6 @@ filter:
   cursor: pointer;
   box-shadow: 0 0 20px lime;
 }
-
-
 
 @keyframes pulse-green {
   0%, 100% { box-shadow: 0 0 20px lime; }
@@ -2052,7 +1827,6 @@ filter:
   animation: fadeIn 0.3s ease-out;
   overflow: hidden; /* Keeps confetti inside the screen */
 }
-
 
 .step-success-message {
   background: #f9f4e0; 
@@ -2791,7 +2565,6 @@ filter:
   display: none;
 }
 
-
 /* Progress & Done Button */
 .progress-display { position: absolute; top: 20px; left: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 9; }
 .progress-item { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.9); padding: 8px 12px; border-radius: 20px; }
@@ -2807,7 +2580,6 @@ filter:
 @keyframes sparkle-dance { from { opacity: 0; transform: scale(0.5); } 50% { opacity: 1; transform: scale(1.2); } to { opacity: 0; transform: scale(0.8); } }
 .celebration-sparkle { position: absolute; width: 12px; height: 12px; background: radial-gradient(circle, #FFD700, #FF8C00); border-radius: 50%; animation: celebration-sparkle 3s ease-out infinite; }
 @keyframes celebration-sparkle { 0%{opacity:0;transform:scale(0.3) translateY(0);} 20%{opacity:1;transform:scale(1.2) translateY(-20px);} 80%{opacity:1;transform:scale(1) translateY(-40px);} 100%{opacity:0;transform:scale(0.5) translateY(-60px);} }
-
 
 /* ===================================================================
    NEW STYLES: Intro, Mode Selection & Mission Carousel Screens
@@ -2898,11 +2670,11 @@ filter:
 }
 
 /* --- Mission-Specific UI Elements --- */
-.fix-counter, .timer-display, .eco-hearts-display, .step-banner { position: absolute; z-index: 50; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+.fix-counter, .step-banner { position: absolute; z-index: 50; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
 .fix-counter { top: 100px; right: 20px; background: linear-gradient(135deg, #ff9800, #ff5722); color: white; padding: 15px 30px; border-radius: 50px; font-size: 1.3rem; }
-.timer-display { top: 100px; right: 20px; }
+
 .darkness-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle, rgba(0,0,20,0.7), rgba(0,0,0,0.95)); pointer-events: none; z-index: 5; }
-.eco-hearts-display { top: 100px; right: 20px; background: linear-gradient(135deg, #4caf50, #81c784); padding: 20px 30px; border-radius: 25px; }
+
 .step-banner { top: 100px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #ffd54f, #ffb300); padding: 20px 40px; border-radius: 30px; text-align: center; }
 .puja-step-progress { position: absolute; top: 180px; left: 50%; transform: translateX(-50%); z-index: 50; }
 .ganesha-speech-bubble { position: absolute; top: 20%; left: 50%; transform: translateX(-50%); background: white; padding: 20px 30px; border-radius: 25px; z-index: 100; }
@@ -2915,7 +2687,7 @@ filter:
   .intro-begin-button { font-size: 1.5rem; }
   .mode-subtitle { font-size: 2rem; }
   .mode-cards, .mission-cards { flex-direction: column; gap: 20px; }
-  .timer-display, .eco-hearts-display, .fix-counter { top: 80px; right: 10px; padding: 10px 20px; }
+   .fix-counter { top: 80px; right: 10px; padding: 10px 20px; }
 }
 
 /* ===============================================
@@ -3044,7 +2816,6 @@ filter:
   background: #F57C00;
 }
 
-
 /* ===============================================
    PUJA PREP SIDEBAR (PREMIUM TACTILE STYLE)
    =============================================== */
@@ -3080,8 +2851,6 @@ filter:
 .puja-item-pill:nth-child(3) { background: #FFFDE7; color: #BF360C; } /* Diya */
 .puja-item-pill:nth-child(4) { background: #FFF3E0; color: #E65100; } /* Sweet */
 .puja-item-pill:nth-child(5) { background: #F3E5F5; color: #4A148C; } /* Rangoli */
-
-
 
 /* --- INTERNAL ELEMENTS --- */
 
@@ -3187,7 +2956,6 @@ filter:
 .fix-item-pill:nth-child(3) { background: #FFF9C4; box-shadow: 0 6px 0 #FFF176; }
 .fix-item-pill:nth-child(4) { background: #E8F5E9; box-shadow: 0 6px 0 #C8E6C9; }
 .fix-item-pill:nth-child(5) { background: #F3E5F5; box-shadow: 0 6px 0 #E1BEE7; }
-
 
 /* --- STATES --- */
 
@@ -3498,17 +3266,84 @@ filter:
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-3px); }
 }
-.mandapCompletionBonus {
-  font-family: 'Baloo 2', cursive;
-  font-size: clamp(18px, 2.4vw, 26px);
-  font-weight: 700;
-  color: #e65100;
-  margin: 6px 0 0;
-}
 
 /* ========== GUIDED PATH + AARTI ========== */
-.mandap-game-container .mission-refined-card.mandap-locked { opacity: 0.5; }
+
 .mandap-decoration-container .mandap-aarti { position: fixed; left: 0; right: 0; top: 14vh; bottom: 2vh; z-index: 2500; display: flex; flex-direction: column; align-items: center; justify-content: space-between; pointer-events: none; }
 .mandap-decoration-container .mandap-aarti-text { margin: 0; padding: 10px 22px; border-radius: 22px; background: #FFF3E0; color: #5D2E0F; font-family: 'Baloo 2', cursive; font-weight: 700; font-size: clamp(18px, 3vw, 30px); text-align: center; }
 .mandap-decoration-container .mandap-aarti-lamp { pointer-events: auto; width: clamp(100px, 16vw, 170px); height: clamp(100px, 16vw, 170px); padding: 14px; border: 4px solid #FFD54F; border-radius: 50%; background: radial-gradient(circle, rgba(255, 240, 180, 0.95), rgba(255, 153, 51, 0.65)); cursor: grab; }
 .mandap-decoration-container .mandap-aarti-lamp img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+
+/* ===== Three choices: Fix the Mandap, Get Ready for Puja, Free Play ===== */
+.mandap-game-container .mandap-option-card.card-puja { border: 5px solid #FFCC80; background: #FFF8EE; box-shadow: 0 8px 0 #FFB74D; border-radius: 24px; }
+.mandap-game-container .mandap-option-card.card-puja p { color: #5D4037; font-family: 'Nunito', sans-serif; font-weight: 600; }
+.mandap-game-container .mandap-action-btn.btn-puja { background: #F29A3F; box-shadow: 0 6px 0 #C9761F; font-family: 'Baloo 2', cursive; }
+.mandap-game-container .mandap-option-card.mandap-locked { opacity: 0.6; }
+.mandap-game-container .mandap-action-btn { min-height: 60px; }
+@media (orientation: landscape) {
+  .mandap-game-container .mandap-selection-popup { width: min(1080px, 95vw); max-height: 96%; padding: 16px; }
+  .mandap-game-container .mandap-mode-options { flex-direction: row; align-items: stretch; gap: clamp(10px, 2vw, 28px); }
+  .mandap-game-container .mandap-option-card { flex: 1 1 0; width: auto; min-width: 0; max-width: 320px; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .mandap-game-container .mandap-popup-title { font-size: 24px; margin: 0 0 8px; }
+  .mandap-game-container .mandap-option-card { padding: 10px 8px; }
+  .mandap-game-container .option-icon-circle { width: 56px; height: 56px; margin-bottom: 6px; }
+  .mandap-game-container .option-icon { font-size: 28px; }
+  .mandap-game-container .mandap-option-card h2 { font-size: 18px; margin: 0 0 4px; }
+  .mandap-game-container .mandap-option-card p { font-size: 13px; margin: 0 0 8px; flex: 1; }
+  .mandap-game-container .mandap-action-btn { font-size: 15px; padding: 6px 12px; margin: 0; }
+}
+
+/* Back and Start Over, under the zone badge */
+.mandap-decoration-container .mandap-exit { position: fixed; top: max(116px, calc(clamp(12px, 1.5vw, 24px) + clamp(60px, 5.5vw, 68px) + 8px)); left: clamp(12px, 1.5vw, 24px); z-index: 95; display: flex; flex-direction: column; gap: 8px; }
+.mandap-decoration-container .mandap-exit button { min-width: 60px; min-height: 60px; padding: 0 10px; border: 2px solid #E7D6EE; border-radius: 999px; background: #FFF9E6; color: #5D2E0F; font: 700 15px 'Baloo 2', cursive; box-shadow: 0 3px 0 rgba(98,71,117,.18); cursor: pointer; }
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .mandap-decoration-container .mandap-exit { top: calc(var(--gmb-safe-top, 0px) + 116px); left: calc(var(--gmb-safe-left, 0px) + 2px); }
+}
+
+/* Puja Prep: the lit diya glows and the mandap brightens */
+.mandap-decoration-container .placed-item-sticker.glowing { animation: gentle-glow 2s ease-in-out infinite alternate; }
+.mandap-decoration-container .mandap-background,
+.mandap-decoration-container .mandap-base-image { transition: filter 1.2s ease; }
+.mandap-decoration-container.mandap-lit .mandap-background { filter: brightness(1.18) saturate(1.08); }
+.mandap-decoration-container.mandap-lit .mandap-base-image { filter: brightness(1.12) drop-shadow(0 0 24px rgba(255, 200, 80, 0.75)); }
+.mandap-decoration-container .decor-btn-green, .mandap-decoration-container .decor-btn-orange { min-height: 60px; }
+
+/* ===== Phones held sideways: a narrow tray, so the whole mandap stays clear ===== */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .mandap-decoration-container { --mandap-tray-w: 176px; }
+  .mandap-decoration-container .inventory-tray { width: var(--mandap-tray-w); right: calc(var(--gmb-safe-right, 0px) + 4px); box-sizing: border-box; max-height: calc(100% - 8px); min-height: 0; padding: 6px; border-width: 3px; border-radius: 18px; }
+  .mandap-decoration-container .inventory-tray.collapsed { width: 76px; padding: 6px 4px; }
+  .mandap-decoration-container .categories-title,
+  .mandap-decoration-container .items-title { font-size: 13px; margin: 0 0 6px !important; padding-bottom: 4px; }
+  .mandap-decoration-container .puja-steps-list,
+  .mandap-decoration-container .fix-steps-list,
+  .mandap-decoration-container .category-buttons,
+  .mandap-decoration-container .item-buttons { gap: 6px; padding: 2px 2px 6px; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+  .mandap-decoration-container .puja-item-pill,
+  .mandap-decoration-container .fix-item-pill,
+  .mandap-decoration-container .category-button,
+  .mandap-decoration-container .item-button { box-sizing: border-box; width: 100%; margin: 0; flex-shrink: 0; min-height: 60px; gap: 6px; padding: 4px 6px; border-radius: 16px; }
+  .mandap-decoration-container .puja-icon-circle,
+  .mandap-decoration-container .fix-icon-circle,
+  .mandap-decoration-container .category-icon { width: 36px; height: 36px; flex-shrink: 0; font-size: 20px; }
+  .mandap-decoration-container .puja-icon-img,
+  .mandap-decoration-container .fix-icon-img { width: 28px; height: 28px; }
+  .mandap-decoration-container .item-image { width: 40px; height: 40px; }
+  .mandap-decoration-container .puja-item-name,
+  .mandap-decoration-container .fix-item-name,
+  .mandap-decoration-container .category-name,
+  .mandap-decoration-container .item-name { font-size: 12px; line-height: 1.2; text-align: left; }
+  .mandap-decoration-container .category-name::after { display: none; }
+  .mandap-decoration-container .inventory-tray .back-button { width: 60px; height: 60px; flex-shrink: 0; font-size: 28px; }
+
+  /* Header sits over the play area, not over the tray */
+  .mandap-decoration-container .game-header-container { top: 4px; left: calc((100% - var(--mandap-tray-w)) / 2 + 40px); }
+  .mandap-decoration-container .dynamic-header-pill { min-width: 0; padding: 4px 14px; font-size: 14px; white-space: nowrap; }
+  .mandap-decoration-container .header-decoration { display: none; }
+
+  /* The mandap, its drop spots and Ganesha move together into the space left of the tray.
+     Resized rather than scaled, so dragging still follows the finger. */
+  .mandap-decoration-container .mandap-structure { left: calc((100% - var(--mandap-tray-w)) / 2 + 40px); width: 70%; height: 74%; top: 20%; }
+}

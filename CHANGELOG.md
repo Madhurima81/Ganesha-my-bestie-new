@@ -184,6 +184,12 @@
 **Changed:** new reveal (appear + collect), chime, flower landing, garland petal, Mooshika hold and celebration sounds; shared fireworks now play the celebration; chimes after the six flowers removed; dev-only [sfx] console log. Tap, reveal appear and hold are frozen (DECISIONS).
 **Open:** confirm chime, collect, flower, petal and celebration by ear; wrong-tap sound; Mahakaya reveal sound reported silent, not diagnosed.
 
+## [2026-12-26]
+**Touched:** Game4-mandapdecor/MandapDecorationGame.jsx + .css, components/MandapItem.jsx
+**Changed:** Mandap game cut to three modes (Fix the Mandap, Get Ready for Puja, Free Play) on one screen. Eco Mandap and Light Challenge removed; the diya now lights and brightens the mandap inside Puja. Fixed double progress, hard-coded /5, dragged positions not being kept, and stale timers on mode change. Added Back and Start Over.
+**Also:** Phones now get a narrow tray with the mandap beside it. Game4 progress saves when Puja or Fix is finished; the scene celebration shows after the first Fix finish, and its Play Again clears the puja/fix flags. Unreachable pause menu removed from this game.
+**Open:** Not tested with real touch or on an iPad.
+
 ## [2026-12-26] - Modak cooking: reliability fixes (branch festival-square-fixes)
 **Touched:** ModakCookingGame.jsx/.css, useCookingGesture.js
 **Changed:** one steaming timer from the saved start time; hooks no longer after an early return; taps counted per item and expire; scribbles no longer stir; sliding off cancels a hold; Start Over clears gestures; items are buttons (80px); unused Pause menu removed; text bubble wraps.
