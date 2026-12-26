@@ -179,6 +179,43 @@
 **Changed:** new reveal (appear + collect), chime, flower landing, garland petal, Mooshika hold and celebration sounds; shared fireworks now play the celebration; chimes after the six flowers removed; dev-only [sfx] console log. Tap, reveal appear and hold are frozen (DECISIONS).
 **Open:** confirm chime, collect, flower, petal and celebration by ear; wrong-tap sound; Mahakaya reveal sound reported silent, not diagnosed.
 
+## [2026-12-26] - Modak cooking: reliability fixes (branch festival-square-fixes)
+**Touched:** ModakCookingGame.jsx/.css, useCookingGesture.js
+**Changed:** one steaming timer from the saved start time; hooks no longer after an early return; taps counted per item and expire; scribbles no longer stir; sliding off cancels a hold; Start Over clears gestures; items are buttons (80px); unused Pause menu removed; text bubble wraps.
+**Open:** voice guidance left reading `phase` (using `currentStep` only adds a nudge sound every 20s: no lines for this game, and it never records interaction); duplicated local state kept; iPad touch check.
+
+## [2026-12-26] - Rangoli: four fixes (branch festival-square-fixes)
+**Touched:** FestivalRangoliGame.jsx/.css
+**Changed:** two designs offered (Festival Mandala deferred); 60px swatches and buttons, side columns on sideways phones; Play Again starts the finished design blank; completion saves on Done; design name clear of the zone badge; small Back button to the design choice.
+**Open:** Inkscape Lotus and Peacock artwork; small regions about 23px on a 667x375 screen; iPad touch check.
+
+## [2026-12-26] - Piano: cream instruction card (branch festival-square-fixes)
+**Touched:** FestivalPianoGame.jsx/.css
+**Changed:** Ganesha, song title, turn text, progress, lamps and Hear Again now sit in one cream card, smaller on short landscape screens.
+**Checked:** desktop browser at 667x375, 812x375 and 1024x768: card and keys fit. Sideways-phone keys made taller (115px cap to 130px).
+**Also:** Pause button and pause menu removed from the piano (no other zone has them); a small Back button returns to the three choices.
+**Open:** unlit lamp emoji look like grey blobs; real iPad check.
+
+## [2026-12-11] - Piano: two levels, whole-song round, lamps (branch festival-square-fixes)
+**Touched:** FestivalPianoGame.jsx/.css
+**Changed:** Follow the Lights (next key glows) and Play from Memory; after four parts the child plays the whole refrain; a lamp lights per part; Hear My Tune replays that performance.
+**Open:** iPad and sound check by ear. Lamps use the emoji glyph; art may look better.
+
+## [2026-12-11] - Mandap: guided path, item names, aarti (branch festival-square-fixes)
+**Touched:** MandapDecorationGame.jsx/.css, AartiMoment.jsx
+**Changed:** Puja Prep first (other missions locked until done, per profile); each placed item shows its name and meaning; Puja Prep ends with a three-circle aarti.
+**Open:** iPad check. Meanings and new lines are drafts, not voiced. Free Play unchanged. Puja Prep still saves no scene progress unless the game's completion screen is reached.
+
+## [2026-12-11] - Modak cooking: gestures and offering (branch festival-square-fixes)
+**Touched:** ModakCookingGame.jsx/.css, useCookingGesture.js, FestivalPianoGame.jsx
+**Changed:** circle to stir/mix, press-and-hold to flatten, swipe up to shape (3 taps also works); ends by offering 5 modaks to Ganesha; Start Over/Play Again now reset the cooking steps; piano saves 3 stars, not 0.
+**Open:** iPad check of the gestures. New text lines need voice. Existing setState-in-render warning from the steam timer.
+
+## [2026-12-11] - Lotus Square: progress save, 3-2-1 countdown, mandap font (branch festival-square-fixes)
+**Touched:** FestivalPianoGame.jsx, ModakCookingGame.jsx, FestivalRangoliGame.jsx, MandapDecorationGame.jsx/.css
+**Changed:** piano and modak now save progress on completion; all four games show the 3-2-1 countdown on return (piano also stops and replays its tune); mandap uses Baloo 2.
+**Open:** iPad check. Modak steam timer keeps running under the countdown. Rangoli and mandap still save only on Next Adventure. No narration yet.
+
 ## [2026-12-11] - Modak natural sound set
 **Touched:** sfx.js, sfxNames.js, FlowerJourneyGame2.jsx, NewModakSceneV7.jsx, public/audio/sfx/
 **Changed:** bamboo knock per flower, bamboo chimes when all six are in, breeze as the belly glows, kalimba on symbol reveals, new sound before the mandala. No metallic sounds.
@@ -668,7 +705,7 @@ Append one entry per work session. Newest on top.
 **NOT verified:** layout on an iPad or phone; four tiles in a row. A blank staging page seen on a laptop was a stale cached copy (assets load fine from staging), not a build fault, unconfirmed after a clean load.
 **Open:** the Terms and Copyright pages are DRAFT placeholder wording (and use the [SUPPORT EMAIL] placeholder); they need Madhurima's or legal review before release. PinScreen.jsx, the PIN helpers and the old long-press delete CSS are still unused.
 
-## [2026-11-06] - For Parents: thumbnail grid + one inline detail card (branch festival-square-fixes, uncommitted)
+## [2026-11-06] - For Parents: thumbnail grid + one inline detail card (branch festival-square-fixes)
 **Touched:** lib/components/navigation/{ParentDashboard.jsx, ParentDiscoveries.jsx, ParentDiscoveries.css, parentDiscoveryImages.js}
 **Changed (handoff section E only):** the For Parents tab now shows a thumbnail grid of the current explorer's unlocked discoveries and one inline card (What your child discovered / Their words / Ask your child), replacing the 5-section card + pill buttons. Text comes from learningCatalog.js (the handoff's ParentDiscoveries.data.js was not in Downloads, and the catalog already holds the 16 entries); catalog ids (bigBelly/mahakaay/kuruMeDeva) are used, so the existing PROGRESS_KEY_TO_CATALOG_ID mapping still applies. Art reuses the symbol-card icons and Shloka River app icons.
 **Changed (Chant Now, parent):** shloka cards in For Parents get a secondary "Chant Now" button that opens the existing ChantCardModal then SanskritVoiceRecorder. Symbol cards and thumbnails have none.
@@ -676,7 +713,7 @@ Append one entry per work session. Newest on top.
 **Verified:** lint (only old errors remain). Build running, not confirmed. NOT run in the app.
 **Open:** handoff sections A-D and F (single collect card, review-mode AffirmationCard from Mandala/sidebar, removal of the long "Do you know why I ride Mooshika?" dialog in symbolCardContent.js, no auto-opened sidebar) NOT started: need Madhurima's go-ahead on scope. Parent "Try" and "Watch for" text is no longer shown (handoff says three sections only); the unused GuidanceSection helper is still in ParentDashboard.jsx. Handoff flags several parent questions as proposed wording needing a meaning-fidelity review.
 
-## [2026-11-04] - Voice mute removed; replay button + hint-clock hardening (branch festival-square-fixes, uncommitted)
+## [2026-11-04] - Voice mute removed; replay button + hint-clock hardening (branch festival-square-fixes)
 **Touched:** lib/utils/voiceMute.js, main.jsx, pages/CleanMapZone.jsx, lib/components/navigation/{ParentDashboard,CleanGameWelcomeScreen,CleanProfileSelector}.jsx, lib/components/feedback/VOReplayButton.jsx, new lib/hooks/useOnVoiceReplay.js, lib/hooks/useRepeatedHintCycle.js, scenes Pond (PondSceneSimplifiedV4), Tusk (SymbolMountainSceneV3), Modak (NewModakSceneV7), CLAUDE.md, DECISIONS.md.
 **Changed (voice mute removed, DECISIONS 2026-11-04 supersedes 09-29 and 10-09):** voice is always on; parents use device volume. Home HoldMuteButton, Parent Dashboard "Voice & pronunciation" toggle and the welcome/profile AudioToggles are commented out (not deleted, marked "uncomment to restore"). One-time `resetVoiceMuteOnce()` in main.jsx (marker gmb_voice_mute_removed_v1) forces ganesha_audio_enabled back to 'true' so nobody stays muted. Settings help text now points at device volume. Music/SFX controls unchanged. Reason: app is fully voice-guided; Khan Academy Kids, Duolingo ABC, Sesame Street, Toca Boca and Sago have no voice mute.
 **Changed (replay button):** VOReplayButton blocks double-taps with a ref, and a scene's replay function that takes a `done` argument keeps the button locked until its line really ends (10s failsafe); no-argument handlers keep the 2.5s lock; timers cleared on unmount. Each accepted tap fires window event `ganesha:vo-replay`. Pond opts into `done` and resets its idle baseline at replay start and end.
@@ -684,14 +721,14 @@ Append one entry per work session. Newest on top.
 **Verified:** esbuild syntax check on every changed file only. NOT run in the app, no build.
 **Open:** (1) Favorite Food, Obstacle Remover (Dreams & Wishes), My Indian Story, Family Tree and Sacred Assembly have their own idle timers and were NOT wired (Favorite Food's resetIdleHints cancels timers without re-arming, so it needs its own design). (2) Only Pond locks the button to the real line end. (3) Test in the app: replay mid success line must not advance the scene (a cancelled line's onEnd may fire early); no hint over a replayed line in Pond, Tusk, Modak and a Shloka River game; iPad silent switch is now the only way to silence the app. (4) Silent-timer code in useVoiceGuidance/useGaneshaVoice left dormant, strip in a separate pass. (5) Ignoring replay taps during success/transition lines not done.
 
-## [2026-11-01] - Rangoli replaced with the supplied simplified version (branch festival-square-fixes, uncommitted)
+## [2026-11-01] - Rangoli replaced with the supplied simplified version (branch festival-square-fixes)
 **Touched:** Game2-Rangoli/FestivalRangoliGame.jsx and .css (from Downloads/FestivalRangoliGame.updated.*).
 **Changed:** Three SVG designs (Lotus 16, Peacock 20, Mandala 24 regions), 8 colours, recolour, Undo (stack of 50), I'm Done, per-design save/resume in localStorage (gmb-rangoli-progress-<profile>), no stars or hint ladder, input blocked while paused, simpler completion overlay (Done / Start Over / Make Another). Done leads to the scene celebration.
 **Fixed in the supplied JSX:** one stray </div> in DesignCompletionOverlay (would not compile).
 **Verified:** build passes; harness: recolour + Undo restore the previous colour, save/reopen restores colours, pause blocks taps, region counts 16/20/24, Done -> scene celebration; no console errors.
 **Open (measured at 360px):** colour swatches 36px and Undo 48px tall (below the 60px rule); smallest regions Lotus 25px, Peacock 29px, Mandala 16px (inner petals overlap); design cultural notes are never shown; no tap sound; the completion screen still passes stars=8 to the celebration; unused dead code (design confirmation modal).
 
-## [2026-10-31] - Piano background: Festive Diwali ground (branch festival-square-fixes, uncommitted)
+## [2026-10-31] - Piano background: Festive Diwali ground (branch festival-square-fixes)
 **Touched:** Game1-piano/FestivalPianoGame.css, new assets/images/festive-diwali-ground-bg.webp.
 **Changed:** Piano background switched from pianogame-bg.png to "Festive Diwali Ground with Rangoli and Diyas" (supplied PNG 2.1 MB converted to 55 KB WebP, 1672x941). Old pianogame-bg.png left in place (unused by the live scene now).
 **Verified:** challenge screen in the harness: title, status, Hear Again and keys read clearly on the new background. Build not re-run.
@@ -708,20 +745,20 @@ Append one entry per work session. Newest on top.
 **Verified:** in the harness: demo, four parts (4/4/4/3 dots), completion dialog, Hear My Tune; no errors.
 **Open:** timing is an approximation of the page's sustain marks - check against the chosen vocal recording; confirm pitches match the family version; test whether E E E E (Part 2) works for ages 5-7; stars still 0 in the celebration.
 
-## [2026-10-28] - Piano replaced with the supplied FestivalPianoGame.updated files (branch festival-square-fixes, uncommitted)
+## [2026-10-28] - Piano replaced with the supplied FestivalPianoGame.updated files (branch festival-square-fixes)
 **Touched:** Game1-piano/FestivalPianoGame.jsx and .css (replaced from Downloads/FestivalPianoGame.updated.*), plus a 60px min-height rule.
 **Changed:** Minimal rewrite: 5 pitched keys (Sa-Re-Ga-Ma-Pa, no instrument art), one song with 3 phrases, auto demo then child's turn, 2 misses replay the phrase, 3-step hint ladder (10s/18s/26s), pause-safe timers, Hear Again, Free Play with timed record/playback, completion dialog. Replaces the 4-song list, animals, stars, orchestra payoff and idle voice hints from commit 5956b389 (still in git history).
 **Verified:** build passes; in the harness: modes, demo -> your turn, miss replay, three phrases, completion dialog, Done -> scene celebration; no console errors; 360px keys 59x141 (Hear Again was 44px tall, now min 60).
 **Open:** the melody is the old placeholder, not verified Jai Ganesh Deva notation; stars/totalStars are 0 in the celebration; Downloads also has lotus_colouring_page.svg and Symmetrical Lotus Coloring Page.png (not yet used, for Rangoli).
 
-## [2026-10-27] - Piano gameplay: phrases with auto-listen (branch festival-square-fixes, uncommitted)
+## [2026-10-27] - Piano gameplay: phrases with auto-listen (branch festival-square-fixes)
 **Touched:** Game1-piano/FestivalPianoGame.jsx, FestivalPianoGame.css.
 **Changed:** Challenge songs are split into 3-note phrases: Ganesha plays a phrase, the game then listens automatically (Hear Song / Record buttons removed; status shows Listen / Your turn plus Phrase n of N). 2 misses pulse the right key, 3 misses replay the phrase; wrong notes are no longer recorded. Try Another returns to the song list; Play Again and the replay button restart from the current phrase. Free Play: finding all 5 instruments plays an orchestra with all animals dancing; cultural note stays 3s; dancing animals use a ref (stale-state fix). Song cards show note count, not difficulty stars. A reloaded mid-phrase song restarts that phrase.
 **Verified:** built; driven in the game harness (phrase flow, misses and hint, replay, song complete, Try Another, orchestra). Audio not heard.
 **Also:** audio context resumes on first tap; keys are centred on their x% and sized with clamp(60-100px) plus a phone breakpoint (checked at 360px: five 60x72 keys, no overlap, no sideways scroll); the Save-as-JSON button and its function are removed.
 **Open:** real aarti vocal clips (needs recordings); FestivalPianoMusicalChallenge.jsx and FestivalPianoModeSelection.jsx are unused dead code.
 
-## [2026-10-26] - DrawingPad rebuilt (branch festival-square-fixes, uncommitted)
+## [2026-10-26] - DrawingPad rebuilt (branch festival-square-fixes)
 **Touched:** about-me-hut/components/Drawingpad.jsx + .css, food/Favoritefoodgame.css, enjoy/DreamsWishesGame.css.
 **Changed:** The text tool was broken (typed text lost on canvas tap, no confirm button, saved text twice the preview size, drifted on phone layouts), so the whole pad was rebuilt. Fixed 900x600 canvas, pointer events with smoothed strokes, 9 colours, brush/eraser/text, 3 sizes, Undo + Redo, big Done. Text is a typed box with a green tick; it is drawn onto the canvas at the size shown, so Undo, eraser and the saved PNG treat it like any stroke. All classes are `dpad-` prefixed (the old `.done-btn`/`.undo-btn` leaked globally). Removed the Food pad overrides and the Dreams scale(0.8/1.3) transforms; the pad sizes itself. Props unchanged (prompt, onSave, onCancel, initialData, onAutoSave). Save file is now my-drawing.png.
 **Verified:** build passes. Checked in a throwaway page (1180x820 and 812x375): stroke, text via Enter, Undo, Redo, Done returns the PNG. Not tested on a real iPad, inside the Food/Dreams scenes themselves, or with a restored draft.
@@ -729,13 +766,13 @@ Append one entry per work session. Newest on top.
 **iPad:** landscape (1024x768) keeps tools + actions on the left with a thin wood frame on the paper; portrait iPad and phones stack paper on top, tools and actions underneath. Checked 1024x768 and 820x1180 in a test page.
 **Text simplified (2026-10-29, after staging feedback):** tapping Aa puts a text box straight on the paper (no tap-then-place, no tick). It is one box: move handle, your words at the size they will be drawn, delete. Drag it from anywhere except the typing field; recolour/resize while it floats; it is drawn onto the picture when a tool, the paper, Done or Save is tapped. Removed the placed/editing split and the cream bubble with the browser focus box. Not yet pushed to staging.
 **Open:** play Food and Dreams drawing steps on device. Text stays floating (draggable, tap to edit, recolours) after ✓/Enter until the child taps a tool, the canvas, Done or Save, which draws it onto the picture. No audio feedback on pad buttons.
-## [2026-10-26] - Festival Square chrome matched to live zones (branch festival-square-fixes, uncommitted)
+## [2026-10-26] - Festival Square chrome matched to live zones (branch festival-square-fixes)
 **Touched:** FestivalPianoGame/RangoliGame/ModakCookingGame/MandapDecorationGame .jsx, GamePauseMenu.jsx/.css (reverted to pre-trigger state), src/dev/GameTestHarness.jsx.
 **Changed:** Added fs-piano/fs-rangoli/fs-modak/fs-mandap to the game harness. Removed TocaBocaNav, HomeButton, per-scene AudioToggle, BackToMapButton and the shared pause trigger from the four scenes; ZoneBadgeButton now uses variant="gameplay" like Pond. Live-zone chrome is zone badge + voice replay.
 **Verified:** build passes. Modak opening modal and font checked in the harness; other scenes not viewed.
 **Open:** no VOReplayButton: Festival scenes only use useVoiceGuidance for idle hints and play no per-phase VO line to replay. Modak and Mandap pause menus now have no trigger (Piano keeps GameLayout pause, Rangoli Esc only). Replace with useSidebarPause if wanted.
 
-## [2026-10-22] - Festival Square gameplay: untimed Light Challenge, Rangoli Finish (branch festival-square-fixes, uncommitted)
+## [2026-10-22] - Festival Square gameplay: untimed Light Challenge, Rangoli Finish (branch festival-square-fixes)
 **Touched:** MandapDecorationGame.jsx/.css, FestivalRangoliGame.jsx/.css.
 **Changed:** Light Challenge had no win path (lightsPlaced never incremented; only a time-up fail). It is now untimed: counts each of the 5 lights once, header shows 💡 n/5, finishes with 5 stars, or 8 plus a "Lightning fast" message if under 60s (hidden count-up clock, starts after the intro). Rangoli: completion overlay gets a Finish! button that sets completed and opens SceneCompletionCelebration (previously unreachable).
 **Verified:** `npm run build` passes. Not played in a browser.
