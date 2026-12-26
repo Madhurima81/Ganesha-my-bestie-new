@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## [2026-12-26] - Piano: cream instruction card (branch festival-square-fixes)
+**Touched:** FestivalPianoGame.jsx/.css
+**Changed:** Ganesha, song title, turn text, progress, lamps and Hear Again now sit in one cream card, smaller on short landscape screens.
+**Checked:** desktop browser at 667x375, 812x375 and 1024x768: card and keys fit. Sideways-phone keys made taller (115px cap to 130px).
+**Also:** Pause button and pause menu removed from the piano (no other zone has them); a small Back button returns to the three choices.
+**Open:** unlit lamp emoji look like grey blobs; real iPad check.
+
 ## [2026-12-11] - Piano: two levels, whole-song round, lamps (branch festival-square-fixes)
 **Touched:** FestivalPianoGame.jsx/.css
 **Changed:** Follow the Lights (next key glows) and Play from Memory; after four parts the child plays the whole refrain; a lamp lights per part; Hear My Tune replays that performance.

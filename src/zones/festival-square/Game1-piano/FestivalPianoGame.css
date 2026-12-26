@@ -44,7 +44,7 @@
   .fp-key strong { font-size: clamp(19px, 5vw, 26px); }
   .fp-key small { font-size: 13px; }
 }
-@media(max-height: 560px) and (orientation: landscape) { .fp-play { padding-top: 24px; padding-bottom: 28px; } .fp-ganesha { width: 64px; height: 72px; } .fp-keyboard { width: min(85%, 760px); padding: 9px; margin: 8px 0; } .fp-key { height: clamp(80px, 23vh, 115px); } }
+@media(max-height: 560px) and (orientation: landscape) { .fp-play { padding-top: 24px; padding-bottom: 28px; } .fp-ganesha { width: 64px; height: 72px; } .fp-keyboard { width: min(85%, 760px); padding: 9px; margin: 8px 0; } .fp-key { height: clamp(80px, 30vh, 130px); } }
 @media(prefers-reduced-motion: reduce) { .fp-key, .fp-mode { transition: none; } .fp-key.fp-hint { animation: none; outline: 4px solid #FFE168; } }
 /* Touch targets: every button at least 60px tall (project rule) */
 .fp-hear, .fp-controls button, .fp-complete-actions button { min-height: 60px; }
@@ -56,3 +56,25 @@
 .festival-piano-game .fp-diyas span { filter: grayscale(1); opacity: 0.4; }
 .festival-piano-game .fp-diyas span.lit { filter: drop-shadow(0 0 10px #FFB300); opacity: 1; }
 @media (max-width: 600px) { .festival-piano-game .fp-modes { grid-template-columns: 1fr; } .festival-piano-game .fp-mode { min-height: 96px; } }
+
+/* One cream instruction card: Ganesha, song, turn, progress and Hear Again */
+.festival-piano-game .fp-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 18px; width: fit-content; max-width: min(720px, 100%); padding: 10px 20px; background: #FFF9E6; border-radius: 24px; box-shadow: 0 6px 16px rgba(93,46,15,.18); position: relative; z-index: 5; }
+.festival-piano-game .fp-card .fp-head { width: auto; max-width: 100%; gap: 12px; }
+.festival-piano-game .fp-card .fp-ganesha { width: clamp(64px, 9vw, 104px); height: clamp(76px, 11vw, 122px); }
+.festival-piano-game .fp-card .fp-diyas { margin: 2px 0 6px; }
+.festival-piano-game .fp-card .fp-hear { background: #FFE9A8; }
+.festival-piano-game .fp-card h1 { text-align: left; }
+@media (max-height: 560px) and (orientation: landscape) {
+  .festival-piano-game .fp-card { padding: 6px 16px; border-radius: 18px; }
+  .festival-piano-game .fp-card .fp-ganesha { width: 56px; height: 66px; }
+  .festival-piano-game .fp-card h1 { font-size: 22px; }
+  .festival-piano-game .fp-card .fp-status { font-size: 15px; margin: 2px 0; }
+  .festival-piano-game .fp-card .fp-progress { margin: 0; }
+  .festival-piano-game .fp-card .fp-diyas { font-size: 20px; margin: 0 0 4px; }
+}
+
+/* Small way back to the three choices, under the zone badge */
+.festival-piano-game .fp-back { position: fixed; top: calc(clamp(12px, 1.5vw, 24px) + clamp(60px, 5.5vw, 68px) + 8px); left: clamp(12px, 1.5vw, 24px); z-index: 95; min-width: 60px; min-height: 60px; padding: 0 10px; border: 2px solid #E7D6EE; border-radius: 999px; background: #FFF9E6; color: #5D2E0F; font: 700 15px 'Baloo 2', cursive; box-shadow: 0 3px 0 rgba(98,71,117,.18); cursor: pointer; }
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .festival-piano-game .fp-back { top: calc(var(--gmb-safe-top, 0px) + 70px); left: calc(var(--gmb-safe-left, 0px) + 2px); }
+}
