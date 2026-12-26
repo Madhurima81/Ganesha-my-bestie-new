@@ -1082,17 +1082,22 @@ clearSceneState(zoneId, sceneId) {
   // Reset current profile's game
   resetGame() {
     if (!this.activeProfileId) return;
-    
-    // Clear all game data for current profile
-    const keysToRemove = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key && key.startsWith(this.activeProfileId) && key !== `${this.activeProfileId}_profileData`) {
-        keysToRemove.push(key);
-      }
-    }
-    
-    keysToRemove.forEach(key => localStorage.removeItem(key));
+    const id = this.activeProfileId;
+
+    // Every key that names this child, not only `<id>_…`: half-finished scenes
+    // live in `temp_session_<id>_…` / `replay_session_<id>_…`. The intro story
+    // flag stays, so a reset child is not treated as brand new.
+    const keep = [`${id}_profileData`, `ganeshaStoryShown_${id}`];
+    Object.keys(localStorage)
+      .filter((key) => key.includes(id) && !keep.includes(key))
+      .forEach((key) => localStorage.removeItem(key));
+
+    // "Where was I" pointers hold the id in their value.
+    ['lastSceneLocation', 'currentSceneLocation'].forEach((key) => {
+      if (localStorage.getItem(key)?.includes(id)) localStorage.removeItem(key);
+    });
+    // Favourite Food answers are not saved per child.
+    localStorage.removeItem('childFavorites');
     
     // Initialize fresh game state for this profile
     this.initializeProfileProgress(this.activeProfileId);

@@ -702,3 +702,6 @@ Scenes can be played out of order. Modak scene 4 showed "Zone Mastered" with sce
 ## 83. "Delete all data" that lists keys misses the new ones
 - **Symptom:** the food game's answers, drawings and a friend's name (`childFavorites`) survived Parent Dashboard > Delete all data.
 - **Rule:** delete-everything clears the whole store (`localStorage.clear()` + `sessionStorage.clear()`), never a hand-picked key list.
+
+## 84. Reset / delete by key prefix misses saved scenes
+Scene saves are `temp_session_<id>_…` and `replay_session_<id>_…`, so `key.startsWith(id)` skips them and a reset child resumes mid-scene. Match the id anywhere in the key, and refresh any on-screen state read from those keys.

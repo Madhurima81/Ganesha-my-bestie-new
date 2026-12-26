@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-26] Parent Dashboard test
+**Touched:** GameStateManager.js, ParentDashboard.jsx
+**Changed:** Discoveries list and the two sound switches work. Reset progress is broken: a half-finished scene (temp_session_*) survives and resumes, and the discoveries list does not refresh.
+**Fixed:** Reset progress now removes every saved entry naming the child (incl. half-finished scenes), childFavorites and the last-scene pointers, and refreshes the discoveries list. Retested locally: pass.
+
 ## [2026-12-26] Continue test, Lodge 3-4 and Shloka River 3
 **Touched:** -
 **Changed:** Progress was kept after a reload in all three (played, not forced; desktop, local test page): Lodge 3 first wish, Lodge 4 map search and home region, Shloka River 3 first obstacle.

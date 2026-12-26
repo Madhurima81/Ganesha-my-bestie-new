@@ -160,6 +160,7 @@ export default function ParentDashboard({ onBack, onOpenChildProfile, initialUnl
       GameStateManager.setActiveProfile?.(profileId)
       GameStateManager.resetGame()
       localStorage.removeItem(unlockedKey(profileId)) // a fresh start also clears the remembered learnings
+      setUnlockedLearnings(getUnlockedLearnings(profileId))
       window.alert(`${who}'s progress has been reset. They can begin again from the start.`)
     } catch (error) {
       console.error('Failed to reset progress:', error)
