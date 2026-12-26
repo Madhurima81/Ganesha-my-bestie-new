@@ -1,5 +1,18 @@
 # CHANGELOG.md
 
+## [2026-12-26] Play Again test, Lambodara Lodge
+**Touched:** -
+**Changed:** All 4 Lodge scenes passed Play Again from the completion screen (game-test harness, desktop, local). That makes all 13 live scenes passed. Completion was forced, not played through.
+
+## [2026-12-26] Play Again test, Shloka River
+**Touched:** -
+**Changed:** All 5 Shloka River scenes passed Play Again from the completion screen (game-test harness, desktop, local); the next run started fresh. Completion was forced, not played through.
+
+## [2026-12-26] Play Again test
+**Touched:** DECISIONS.md (two hint levels only).
+**Changed:** Play Again checked on all 4 Modak Mountain scenes (desktop, local): each returned to its opening card with saved flags reset. Completion was forced, not played through.
+**Open:** -
+
 ## [2026-12-26]
 **Touched:** ParentDashboard.jsx, docs/KNOWN_PITFALLS.md
 **Changed:** Delete all data now clears all stored data; before, the food game's answers and drawings stayed. Tested locally with seeded entries.
