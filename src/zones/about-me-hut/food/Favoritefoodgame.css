@@ -1945,6 +1945,12 @@
   }
 }
 
+/* The mouse and peacock art reach the bottom of their boxes, so the pull-up above covered their names. */
+.favorite-food-game .friend-scene .choice-card[data-id="mouse"] .choice-name,
+.favorite-food-game .friend-scene .choice-card[data-id="peacock"] .choice-name {
+  margin-top: 2px !important;
+}
+
 /* Shorter iPads (1024x670, mini): the choice rows sat too close to the bottom edge. */
 @media (orientation: landscape) and (max-height: 900px) {
   .favorite-food-game .choices-container {

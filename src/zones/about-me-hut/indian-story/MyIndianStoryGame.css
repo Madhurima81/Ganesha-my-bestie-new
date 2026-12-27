@@ -1464,7 +1464,24 @@
   /* avatar sits beside the heading in the shared frame; only tighten the column here */
   .mis-wrapper .aboutme-comparison--story-connect .aboutme-comparison-column { padding: 6px 8px; gap: 4px; }
   .mis-wrapper .aboutme-comparison--story-connect .aboutme-comparison-avatar { width: 34px; height: 34px; }
-  .mis-wrapper .aboutme-comparison--story-connect .aboutme-comparison-item { min-height: 0; padding: 4px 8px; }
+  /* Each row lies on one line (heading, picture, name); stacked rows pushed Continue off screen. */
+  .mis-wrapper .aboutme-comparison--story-connect .aboutme-comparison-item {
+    min-height: 0;
+    padding: 4px 8px;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+  .mis-wrapper .aboutme-comparison--story-connect .aboutme-comparison-item-label { width: 80px; flex-shrink: 0; text-align: left; }
+  .mis-wrapper .aboutme-comparison--story-connect .aboutme-comparison-item-label + div { flex: 1; min-width: 0; }
+  .mis-wrapper .aboutme-comparison--story-connect .aboutme-comparison-column-header { min-height: 0; }
+  /* Up to four languages / festivals: smaller unit, and picture beside name (the tiles are inline-styled). */
+  .mis-wrapper .aboutme-comparison--story-connect { --u: 4px; }
+  .mis-wrapper .aboutme-comparison--story-connect .aboutme-comparison-column-title { font-size: 1rem; }
+  .mis-wrapper .aboutme-comparison--story-connect .aboutme-comparison-grid { max-width: 100%; flex-wrap: nowrap; margin-top: 4px; }
+  .mis-wrapper .aboutme-comparison--story-connect .aboutme-comparison-column { max-width: 46%; }
+  .mis-wrapper .aboutme-comparison--story-connect .aboutme-comparison-item-label + div { gap: 2px 10px !important; }
+  .mis-wrapper .aboutme-comparison--story-connect .aboutme-comparison-item-label + div > div { flex-direction: row !important; gap: 4px !important; }
   .mis-wrapper .aboutme-comparison--story-connect .aboutme-comparison-continue-btn {
     min-height: 60px;
     margin: 6px 0 0;

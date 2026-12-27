@@ -3159,14 +3159,17 @@ const handleComplete = () => {
                 label: 'Language',
                 wide: true,
                 custom: (
-                  <div style={{ display: 'flex', gap: 'calc(var(--u) * 3.5)', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center' }}>
-                    {selectedLanguages.map(lang => (
-                      <div key={lang.id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'calc(var(--u) * 0.5)' }}>
-                        <img src={lang?.icon} alt={lang?.label} style={{ width: 'calc(var(--u) * 5)', height: 'calc(var(--u) * 5)', objectFit: 'contain' }} />
-                        <div style={{ fontFamily: "'Baloo 2', cursive", fontSize: 'max(13px, calc(var(--u) * 1.6))', fontWeight: 700, color: '#3e2723', textAlign: 'center' }}>{lang?.label}</div>
-                      </div>
-                    ))}
-                  </div>
+                  <>
+                    <div className="aboutme-comparison-item-label">Language</div>
+                    <div style={{ display: 'flex', gap: 'calc(var(--u) * 3.5)', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center' }}>
+                      {selectedLanguages.map(lang => (
+                        <div key={lang.id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'calc(var(--u) * 0.5)' }}>
+                          <img src={lang?.icon} alt={lang?.label} style={{ width: 'calc(var(--u) * 5)', height: 'calc(var(--u) * 5)', objectFit: 'contain' }} />
+                          <div style={{ fontFamily: "'Baloo 2', cursive", fontSize: 'max(13px, calc(var(--u) * 1.6))', fontWeight: 700, color: '#3e2723', textAlign: 'center' }}>{lang?.label}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </>
                 )
               },
               // Row 3: Festivals (grouped custom rendering)
@@ -3174,14 +3177,17 @@ const handleComplete = () => {
                 label: 'Festivals',
                 wide: true,
                 custom: (
-                  <div style={{ display: 'flex', gap: 'calc(var(--u) * 1.8)', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center' }}>
-                    {selectedFestivals.map(fest => (
-                      <div key={fest.id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'calc(var(--u) * 0.5)' }}>
-                        <img src={fest?.icon} alt={fest?.label} style={{ width: 'calc(var(--u) * 3.6)', height: 'calc(var(--u) * 3.6)', objectFit: 'contain' }} />
-                        <div style={{ fontFamily: "'Baloo 2', cursive", fontSize: 'max(12px, calc(var(--u) * 1.4))', fontWeight: 700, color: '#3e2723', textAlign: 'center', whiteSpace: 'nowrap' }}>{fest?.label}</div>
-                      </div>
-                    ))}
-                  </div>
+                  <>
+                    <div className="aboutme-comparison-item-label">Festivals</div>
+                    <div style={{ display: 'flex', gap: 'calc(var(--u) * 1.8)', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center' }}>
+                      {selectedFestivals.map(fest => (
+                        <div key={fest.id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'calc(var(--u) * 0.5)' }}>
+                          <img src={fest?.icon} alt={fest?.label} style={{ width: 'calc(var(--u) * 3.6)', height: 'calc(var(--u) * 3.6)', objectFit: 'contain' }} />
+                          <div style={{ fontFamily: "'Baloo 2', cursive", fontSize: 'max(12px, calc(var(--u) * 1.4))', fontWeight: 700, color: '#3e2723', textAlign: 'center', whiteSpace: 'nowrap' }}>{fest?.label}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </>
                 )
               }
             ]
