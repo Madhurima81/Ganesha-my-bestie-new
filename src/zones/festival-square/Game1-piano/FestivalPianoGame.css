@@ -78,3 +78,11 @@
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
   .festival-piano-game .fp-back { top: calc(var(--gmb-safe-top, 0px) + 70px); left: calc(var(--gmb-safe-left, 0px) + 2px); }
 }
+
+/* Festival Square orange: match the zone's opening and closing screens */
+.festival-piano-game .fp-mode { background: #FFF9E6; color: #8B4513; border: 2px solid #E67E22; box-shadow: 0 4px 0 rgba(179,95,20,.3); }
+.festival-piano-game .fp-back { background: #FFF9E6; color: #8B4513; border: 2px solid #E67E22; box-shadow: 0 4px 0 rgba(179,95,20,.3); }
+.festival-piano-game .fp-controls button, .festival-piano-game .fp-complete-actions button, .festival-piano-game .fp-card .fp-hear { background: #FFF9E6; color: #8B4513; border: 2px solid #E67E22; box-shadow: 0 4px 0 rgba(179,95,20,.3); }
+.festival-piano-game h1, .festival-piano-game h2 { color: #8B4513; }
+.festival-piano-game .fp-dots span { background: #F3D3AE; }
+.festival-piano-game .fp-dots span.done { background: #E67E22; }

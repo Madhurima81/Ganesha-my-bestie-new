@@ -18,7 +18,7 @@
   height: 100%;
   position: relative;
   overflow: hidden;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-family: 'Nunito', sans-serif;
   user-select: none;
   touch-action: manipulation;
 }
@@ -913,7 +913,7 @@ animation: fadeIn 0.3s ease-out;
 }
 
 .mode-card p {
-  font-family: sans-serif;
+  font-family: 'Nunito', sans-serif;
   font-size: 1rem;
   color: #a1887f;
   line-height: 1.4;
@@ -2649,7 +2649,7 @@ filter:
 }
 .mission-card h3 { font-size: 1.6rem; }
 .mode-card p, .mission-card p {
-  font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 1rem;
+  font-family: 'Nunito', sans-serif; font-size: 1rem;
   color: #a1887f; line-height: 1.4; margin: 0 0 20px 0; flex-grow: 1;
 }
 .mission-card p { margin-bottom: 10px; }
@@ -3347,3 +3347,14 @@ filter:
      Resized rather than scaled, so dragging still follows the finger. */
   .mandap-decoration-container .mandap-structure { left: calc((100% - var(--mandap-tray-w)) / 2 + 40px); width: 70%; height: 74%; top: 20%; }
 }
+
+/* Festival Square orange: match the zone's opening and closing screens */
+.mandap-game-container .mandap-option-card { background: #FFF9E6 !important; border-color: #E67E22 !important; box-shadow: 0 6px 0 rgba(179,95,20,.3) !important; }
+.mandap-game-container .mandap-option-card :is(h2, h3, h4), .mandap-game-container .mandap-popup-title { color: #8B4513 !important; font-family: 'Baloo 2', cursive !important; }
+.mandap-game-container .mandap-selection-popup { border-color: #E67E22 !important; }
+.mandap-game-container .option-icon-circle { background: #FFE8CE !important; }
+.mandap-game-container .mandap-action-btn { background: linear-gradient(180deg, #F4962A, #E67E22) !important; color: #FFFFFF !important; border: 0 !important; border-radius: 999px !important; box-shadow: 0 5px 0 #B35F14 !important; font-family: 'Baloo 2', cursive !important; }
+:is(.mandap-game-container, .mandap-decoration-container) .mission-start-button { background: linear-gradient(180deg, #F4962A, #E67E22) !important; color: #FFFFFF !important; border: 0 !important; border-radius: 999px !important; box-shadow: 0 5px 0 #B35F14 !important; font-family: 'Baloo 2', cursive !important; }
+:is(.mandap-game-container, .mandap-decoration-container) .done-decorating-button { background: linear-gradient(180deg, #F4962A, #E67E22) !important; color: #FFFFFF !important; border: 0 !important; border-radius: 999px !important; box-shadow: 0 5px 0 #B35F14 !important; font-family: 'Baloo 2', cursive !important; }
+:is(.mandap-game-container, .mandap-decoration-container) .decor-btn-green { background: linear-gradient(180deg, #F4962A, #E67E22) !important; color: #FFFFFF !important; border: 0 !important; border-radius: 999px !important; box-shadow: 0 5px 0 #B35F14 !important; font-family: 'Baloo 2', cursive !important; }
+:is(.mandap-game-container, .mandap-decoration-container) .decor-btn-orange { background: linear-gradient(180deg, #F4962A, #E67E22) !important; color: #FFFFFF !important; border: 0 !important; border-radius: 999px !important; box-shadow: 0 5px 0 #B35F14 !important; font-family: 'Baloo 2', cursive !important; }
