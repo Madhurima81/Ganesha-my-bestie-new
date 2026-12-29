@@ -5444,6 +5444,8 @@
   }
 
   .family-tree-game .flip-card-overlay {
+    /* Above .tree-done-btn (1500 on small screens): on phones Continue covered the card's text. */
+    z-index: 1501;
     padding:
       calc(env(safe-area-inset-top, 0px) + 10px)
       calc(env(safe-area-inset-right, 0px) + 16px)

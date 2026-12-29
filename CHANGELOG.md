@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-29] Family Tree card above the Continue button on phones
+**Touched:** Familytreegame.css
+**Changed:** on landscape phones the Continue button covered the text of the "Me" description card; the card now sits above it. Checked at 812x375 and 1024x768 on the local harness.
+**Open:** real phone check.
+
 ## [2026-12-29] - Lotus Square badge and game opening backdrop (branch festival-square-fixes)
 **Touched:** ZoneBadgeButton.jsx, OpeningModal.jsx, images/zone-badge/icon-lotussquare.webp
 **Changed:** pastel lotus badge cropped from the welcome art, labelled Lotus Square; game opening cards use the same lotus scene.
