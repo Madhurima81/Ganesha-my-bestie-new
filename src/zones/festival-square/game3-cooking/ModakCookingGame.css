@@ -1019,3 +1019,20 @@
 .modak-cooking-container .done-cooking-button { background: linear-gradient(180deg, #F4962A, #E67E22); color: #FFFFFF; border: 0; border-radius: 999px; box-shadow: 0 5px 0 #B35F14; font-family: 'Baloo 2', cursive; }
 .modak-cooking-container button.start-over-button { background: #FFF9E6; color: #8B4513; border: 2px solid #E67E22; box-shadow: 0 4px 0 rgba(179,95,20,.3); }
 .modak-cooking-container .step-complete-message { color: #E67E22; }
+
+/* Picture set v2: cut-out art, so no card shadow around it */
+.modak-cooking-container .clickable-item img { box-shadow: none; border-radius: 0; width: clamp(80px, 13vw, 140px); height: clamp(80px, 13vw, 140px); }
+.modak-cooking-container .clickable-item.used { opacity: 0.45; }
+.modak-cooking-container .clickable-item.inactive { opacity: 0.4; }
+.modak-cooking-container .main-mixing-bowl,
+.modak-cooking-container .dough-bowl-area { width: clamp(130px, 20vw, 220px); height: clamp(130px, 20vw, 220px); }
+.modak-cooking-container .dough-bowl-area > img:first-child { width: 100%; height: 100%; box-shadow: none; }
+.modak-cooking-container .cook-mould { position: relative; width: clamp(180px, 28vw, 320px); height: clamp(140px, 20vw, 230px); }
+.modak-cooking-container .cook-mould img { width: 100%; height: 100%; object-fit: contain; -webkit-user-drag: none; }
+.modak-cooking-container .cook-mould img.cook-pop { animation: cookModakPop 0.6s ease-out; }
+.modak-cooking-container img.cook-hint { position: absolute; left: 50%; bottom: -44px; width: 70px; height: 42px; translate: -50% 0; pointer-events: none; }
+.modak-cooking-container img.cook-hint.spin { animation: cookHintSpin 1.6s ease-in-out infinite; }
+.modak-cooking-container img.cook-hint.slide { animation: cookHintSlide 1.2s ease-in-out infinite; }
+@keyframes cookModakPop { from { transform: scale(0.4); } 70% { transform: scale(1.15); } to { transform: scale(1); } }
+@keyframes cookHintSpin { 50% { rotate: 25deg; } }
+@keyframes cookHintSlide { 50% { transform: translateX(18px); } }

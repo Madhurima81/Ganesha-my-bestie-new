@@ -15,6 +15,11 @@
 **Changed:** on landscape phones the Continue button covered the text of the "Me" description card; the card now sits above it. Checked at 812x375 and 1024x768 on the local harness.
 **Open:** real phone check.
 
+## [2026-12-29] - Lotus Square: new Modak cooking flow (branch festival-square-fixes)
+**Touched:** ModakCookingGame.jsx/.css, useCookingGesture.js, game3-cooking/assets/images/v2/
+**Changed:** four steps (filling, dough with side-to-side rub, mould, steam), three modaks offered, new purple picture set. Press-and-hold, rolling mat, dough cup and seal removed.
+**Open:** new helper text needs approval; empty bowl, coconut+jaggery bowl, filled mould and full steamer are stand-ins made from the sheet; jaggery, water pot and spoon are still old art; old images not deleted.
+
 ## [2026-12-29] - Lotus Square: pastel game backgrounds (branch festival-square-fixes)
 **Touched:** the four festival games, four new pastel-*-bg.webp files
 **Changed:** piano, rangoli, cooking and mandap use new pastel backgrounds in the style of the other zones.

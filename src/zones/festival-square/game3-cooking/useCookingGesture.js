@@ -1,9 +1,10 @@
 import { useRef, useState, useEffect } from 'react';
 
-// Cooking actions: draw a circle to stir, press and hold to flatten, swipe up to shape.
+// Cooking actions: draw a circle to stir, press and hold to flatten, rub side to side, swipe to close.
 // A small child who only taps still gets there: the third tap does the action.
 const HOLD_MS = 900;
 const SWIPE_PX = 50;
+const RUB_PX = 40;
 const CIRCLE_RAD = Math.PI * 1.8; // a slightly open circle counts
 const LOOP_PX = 40; // a loop is at least this wide and tall, so a scribble on one line is not stirring
 const SHARP_TURN = 2.4; // doubling back restarts the loop
@@ -32,7 +33,7 @@ export default function useCookingGesture() {
       end();
       const el = e.currentTarget;
       try { el.setPointerCapture(e.pointerId); } catch (_) { /* synthetic pointer */ }
-      g.current = { el, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, heading: null, moved: 0, done: false, ...freshLoop(e.clientX, e.clientY) };
+      g.current = { el, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, heading: null, anchor: e.clientX, dir: 0, moved: 0, done: false, ...freshLoop(e.clientX, e.clientY) };
       if (kind === 'press') {
         setHolding(true);
         g.current.timer = setTimeout(() => { if (g.current) { g.current.done = true; setHolding(false); action(); } }, HOLD_MS);
@@ -67,7 +68,13 @@ export default function useCookingGesture() {
           action();
         }
       }
-      if (kind === 'swipe' && !s.done && s.y0 - e.clientY >= SWIPE_PX) { s.done = true; action(); }
+      if (kind === 'swipe' && !s.done && Math.hypot(e.clientX - s.x0, e.clientY - s.y0) >= SWIPE_PX) { s.done = true; action(); }
+      if (kind === 'rub') {
+        // each sideways stroke counts once: it must turn back before the next one
+        const run = e.clientX - s.anchor;
+        if (Math.sign(run) === s.dir) s.anchor = e.clientX;
+        else if (Math.abs(run) >= RUB_PX) { s.dir = Math.sign(run); s.anchor = e.clientX; s.done = true; action(); }
+      }
     },
     onPointerUp: (e) => {
       const s = g.current;
