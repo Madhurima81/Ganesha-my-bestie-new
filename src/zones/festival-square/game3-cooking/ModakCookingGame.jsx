@@ -20,7 +20,7 @@ import ProgressManager from '../../../lib/services/ProgressManager';
 import GameStateManager from '../../../lib/services/GameStateManager';
 
 // Import assets
-import cookingBg from './assets/images/cooking-bg.png';
+import cookingBg from './assets/images/pastel-cooking-bg.webp';
 import brassMixingBowlEmpty from './assets/images/brass-mixing-bowl-empty.png';
 import brassMixingBowlCoconut from './assets/images/brass-mixing-bowl-coconut.png';
 import brassMixingBowlCoconutJaggery from './assets/images/brass-mixing-bowl-coconut-jaggery.png';

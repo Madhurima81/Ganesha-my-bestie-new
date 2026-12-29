@@ -136,7 +136,7 @@ import specialKalashPot from './assets/images/special_kalash_pot.png';
 import specialRangoliBase from './assets/images/special_rangoli_base.png';
 
 import mandapImage from './assets/images/mandap.png';
-import mandapBgImage from './assets/images/mandap-bg.png';
+import mandapBgImage from './assets/images/pastel-mandap-bg.webp';
 import decorationBadge from './assets/images/decoration-badge.png';
 
 // Helper function to get mission-specific data
