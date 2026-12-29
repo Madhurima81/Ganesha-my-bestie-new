@@ -70,7 +70,7 @@ const OPENING_BG_MAP = {
   'symbol-mountain': ['/images/modakmtn-bg.webp', '/images/modakmtn-bg.png'],
   'shloka-river': ['/images/shloka-river-bg.webp', '/images/shloka-river-bg.png'],
   'about-me-hut': ['/images/hut-bg.webp', '/images/hut-bg.png'],
-  'festival-square': ['/images/festivalsquare-bg.webp', '/images/festivalsquare-bg.png'],
+  'festival-square': ['/images/lotussquare-bg.webp', '/images/lotussquare-bg.png'],
   'cave-of-secrets': ['/images/cave-of-secrets-background.webp', '/images/cave-of-secrets-background.png'],
 };
 

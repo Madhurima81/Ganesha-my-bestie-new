@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-29] - Lotus Square badge and game opening backdrop (branch festival-square-fixes)
+**Touched:** ZoneBadgeButton.jsx, OpeningModal.jsx, images/zone-badge/icon-lotussquare.webp
+**Changed:** pastel lotus badge cropped from the welcome art, labelled Lotus Square; game opening cards use the same lotus scene.
+**Open:** iPad check.
+
 ## [2026-12-29] - Festival Square: in-game screens in zone orange (branch festival-square-fixes)
 **Touched:** the four festival game CSS files
 **Changed:** buttons, cards, headings and progress dots use the saffron orange of the opening/closing screens; Segoe UI and generic fonts in mandap replaced with Nunito.
