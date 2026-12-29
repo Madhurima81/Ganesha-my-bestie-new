@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-29] - Festival Square: in-game screens in zone orange (branch festival-square-fixes)
+**Touched:** the four festival game CSS files
+**Changed:** buttons, cards, headings and progress dots use the saffron orange of the opening/closing screens; Segoe UI and generic fonts in mandap replaced with Nunito.
+**Open:** CLAUDE.md still lists pink for this zone; iPad check.
+
 ## [2026-12-27] Three small About Me fixes
 **Touched:** Familytreegame.jsx, MyIndianStoryGame.jsx, Favoritefoodgame.css
 **Changed:** Dad name hint now says "Papa, Appa" (Chachu is an uncle). Child's side of the Indian Story summary has Language and Festivals headings. Mooshika and peacock names no longer sit under their pictures. Checked on the local harness at 1024x768.

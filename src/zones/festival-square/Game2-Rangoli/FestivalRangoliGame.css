@@ -1591,3 +1591,8 @@
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
   .festival-rangoli-container .rangoli-back { top: calc(var(--gmb-safe-top, 0px) + 70px); left: calc(var(--gmb-safe-left, 0px) + 2px); }
 }
+
+/* Festival Square orange: match the zone's opening and closing screens */
+.festival-rangoli-container .selection-title { color: #8B4513; background: #FFF9E6; border: 2px solid #E67E22; border-radius: 999px; padding: 8px 28px; text-shadow: none; width: fit-content; margin-left: auto; margin-right: auto; }
+.festival-rangoli-container .design-card { border-color: #E67E22; }
+.festival-rangoli-container .done-creating-btn { background: linear-gradient(180deg, #F4962A, #E67E22); color: #FFFFFF; border: 0; border-radius: 999px; box-shadow: 0 5px 0 #B35F14; font-family: 'Baloo 2', cursive; }
