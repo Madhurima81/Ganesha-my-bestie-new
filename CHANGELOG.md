@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-29] - Lotus Square: pastel game backgrounds (branch festival-square-fixes)
+**Touched:** the four festival games, four new pastel-*-bg.webp files
+**Changed:** piano, rangoli, cooking and mandap use new pastel backgrounds in the style of the other zones.
+**Open:** mandap canopy doubles the game's own mandap; rangoli art competes with the choice cards; cooking items sit above the counter; several cooking images have a mouse drawn in.
+
 ## [2026-12-29] - Lotus Square badge and game opening backdrop (branch festival-square-fixes)
 **Touched:** ZoneBadgeButton.jsx, OpeningModal.jsx, images/zone-badge/icon-lotussquare.webp
 **Changed:** pastel lotus badge cropped from the welcome art, labelled Lotus Square; game opening cards use the same lotus scene.
