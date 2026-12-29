@@ -33,7 +33,7 @@ export default function useCookingGesture() {
       end();
       const el = e.currentTarget;
       try { el.setPointerCapture(e.pointerId); } catch (_) { /* synthetic pointer */ }
-      g.current = { el, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, heading: null, anchor: e.clientX, dir: 0, moved: 0, done: false, ...freshLoop(e.clientX, e.clientY) };
+      g.current = { el, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, heading: null, anchor: kind === 'grate' ? e.clientY : e.clientX, dir: 0, moved: 0, done: false, ...freshLoop(e.clientX, e.clientY) };
       if (kind === 'press') {
         setHolding(true);
         g.current.timer = setTimeout(() => { if (g.current) { g.current.done = true; setHolding(false); action(); } }, HOLD_MS);
@@ -69,11 +69,13 @@ export default function useCookingGesture() {
         }
       }
       if (kind === 'swipe' && !s.done && Math.hypot(e.clientX - s.x0, e.clientY - s.y0) >= SWIPE_PX) { s.done = true; action(); }
-      if (kind === 'rub') {
+      if (kind === 'rub' || kind === 'grate') {
         // each sideways stroke counts once: it must turn back before the next one
-        const run = e.clientX - s.anchor;
-        if (Math.sign(run) === s.dir) s.anchor = e.clientX;
-        else if (Math.abs(run) >= RUB_PX) { s.dir = Math.sign(run); s.anchor = e.clientX; s.done = true; action(); }
+        // 'grate' is the same stroke, up and down
+        const pos = kind === 'grate' ? e.clientY : e.clientX;
+        const run = pos - s.anchor;
+        if (Math.sign(run) === s.dir) s.anchor = pos;
+        else if (Math.abs(run) >= RUB_PX) { s.dir = Math.sign(run); s.anchor = pos; s.done = true; action(); }
       }
     },
     onPointerUp: (e) => {

@@ -44,6 +44,8 @@ import steamerImg from './assets/images/v2/steamer.webp';
 import steamerFullImg from './assets/images/v2/steamerFull.webp';
 import steamerLidImg from './assets/images/v2/steamerLid.webp';
 import jaggeryBowl from './assets/images/jaggery-bowl.png';
+import graterImg from './assets/images/v2/grater.webp';
+import coconutHalfImg from './assets/images/v2/coconutHalf.webp';
 import useCookingGesture from './useCookingGesture';
 import { sfx } from '../../../lib/audio/sfx';
 
@@ -77,13 +79,13 @@ const STEP_CONFIG = [
     id: STEPS.MIX_FILLING,
     icon: stepIconMix,
     title: 'Mix Filling',
-    actions: ['Add Coconut', 'Add Jaggery', 'Stir Mixture']
+    actions: ['Grate Coconut', 'Add Jaggery', 'Stir Mixture']
   },
   {
     id: STEPS.MAKE_DOUGH,
     icon: stepIconDough,
     title: 'Make Dough',
-    actions: ['Add Rice Flour', 'Add Water', 'Stir Dough', 'Make a Ball']
+    actions: ['Add Rice Flour', 'Pour Water', 'Stir Dough', 'Make a Ball']
   },
   {
     id: STEPS.SHAPE_DOUGH,
@@ -101,6 +103,25 @@ const STEP_CONFIG = [
 
 
 
+// Puffs rise while the modaks steam. Popping them is just for fun; the timer runs either way.
+const SteamPuffs = () => {
+  const [popped, setPopped] = useState({});
+  const pop = (i) => {
+    sfx.play('tap');
+    setPopped(p => ({ ...p, [i]: (p[i] || 0) + 1 }));
+  };
+  return (
+    <div className="cook-puffs">
+      {[0, 1, 2, 3].map(i => (
+        <button key={`${i}-${popped[i] || 0}`} type="button" aria-label="Pop the steam"
+          className={`cook-puff cook-puff-${i}`} onPointerDown={() => pop(i)}>
+          <span />
+        </button>
+      ))}
+    </div>
+  );
+};
+
 // Error Boundary
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -117,6 +138,8 @@ class ErrorBoundary extends React.Component {
 
 const OFFERINGS = 3;
 const TOTAL_STARS = 12;
+const GRATES = 4;
+const POUR_TAP = 34; // a single tap still pours a third
 const STEAM_SECONDS = 8;
 
 const INITIAL_STATE = {
@@ -134,6 +157,7 @@ const INITIAL_STATE = {
   // Sub-states for each phase
   mixingState: {
     coconutAdded: false,
+    grateCount: 0,
     jaggeryAdded: false,
     stirred: false,
     stirCount: 0
@@ -141,6 +165,7 @@ const INITIAL_STATE = {
   doughState: {
     flourAdded: false,
     waterAdded: false,
+    waterLevel: 0,
     mixed: false,
     mixCount: 0,
     rubCount: 0,
@@ -340,7 +365,7 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
       case STEPS.MIX_FILLING:
         if (!sceneState.mixingState.stirred) {
           if (!sceneState.mixingState.coconutAdded) {
-            message = "🥥 Tap coconut to start!";
+            message = "🥥 Grate up and down!";
           } else if (!sceneState.mixingState.jaggeryAdded) {
             message = "🍯 Add jaggery next!";
           } else {
@@ -354,7 +379,7 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
           if (!sceneState.doughState.flourAdded) {
             message = "🌾 Add rice flour!";
           } else if (!sceneState.doughState.waterAdded) {
-            message = "💧 Add water next!";
+            message = "💧 Press and hold to pour!";
           } else {
             message = `🔄 Mix in circles ${sceneState.doughState.mixCount}/3`;
           }
@@ -372,7 +397,7 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
           } else if (!sceneState.shapingState.closed) {
             message = "👆 Swipe to close!";
           } else {
-            message = "✨ Tap to open!";
+            message = "✨ Pull it open!";
           }
         }
         break;
@@ -384,7 +409,7 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
           } else if (!sceneState.steamingState.lidClosed) {
             message = "🎩 Close the lid!";
           } else {
-            message = "♨️ Steaming!";
+            message = "♨️ Pop the steam!";
           }
         }
         break;
@@ -420,7 +445,7 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
     switch (sceneState.currentStep) {
       case STEPS.MIX_FILLING:
         if (!mixingState.coconutAdded) {
-          updateHelper('coconut-bowl', '🥥 Tap coconut!');
+          updateHelper('coconut-bowl', '🥥 Grate up and down!');
         } else if (!mixingState.jaggeryAdded) {
           updateHelper('jaggery-bowl', '🍯 Add jaggery!');
         } else if (!mixingState.stirred) {
@@ -434,7 +459,7 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
         if (!doughState.flourAdded) {
           updateHelper('rice-bowl', '🌾 Add flour!');
         } else if (!doughState.waterAdded) {
-          updateHelper('water-pot', '💧 Add water!');
+          updateHelper('water-pot', '💧 Press and hold to pour!');
         } else if (!doughState.mixed) {
           updateHelper('spoon-tool', `🔄 Mix in circles ${doughState.mixCount}/3`);
         } else if (!doughState.balled) {
@@ -452,7 +477,7 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
         } else if (!shapingState.closed) {
           updateHelper('modak-mould', '👆 Swipe to close!');
         } else if (!shapingState.shaped) {
-          updateHelper('modak-mould', '✨ Tap to open!');
+          updateHelper('modak-mould', '✨ Pull it open!');
         } else {
           hideHelper();
         }
@@ -474,11 +499,19 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
   }, [sceneState.currentStep, mixingState, doughState, shapingState, steamingState]);
 
   // Handle interactions with celebration
-  const handleCoconutClick = () => {
+  const handleGrate = () => {
     if (inputLockRef.current) return;
     if (!mixingState.coconutAdded) {
-      lockInput(400);
-      const newMixingState = { ...mixingState, coconutAdded: true };
+      const grateCount = (mixingState.grateCount || 0) + 1;
+      lockInput(grateCount >= GRATES ? 500 : 150);
+      sfx.play('tap');
+      if (grateCount < GRATES) {
+        const next = { ...mixingState, grateCount };
+        setMixingState(next);
+        sceneActions.updateState({ mixingState: next });
+        return;
+      }
+      const newMixingState = { ...mixingState, grateCount, coconutAdded: true };
       setMixingState(newMixingState);
       setHelperState(prev => ({ ...prev, celebrating: true }));
 
@@ -575,11 +608,42 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
     }
   };
 
-  const handleWaterClick = () => {
-    if (inputLockRef.current) return;
-    if (doughState.flourAdded && !doughState.waterAdded) {
+  // Press and hold to pour. Letting go keeps what is in the bowl; it stops at the line.
+  const pourRef = useRef({ timer: null, level: doughState.waterLevel || 0, start: 0 });
+  const [waterLevel, setWaterLevel] = useState(doughState.waterLevel || 0);
+  const canPour = doughState.flourAdded && !doughState.waterAdded;
+  const stopTimer = () => { clearInterval(pourRef.current.timer); pourRef.current.timer = null; };
+  useEffect(() => stopTimer, [sceneState.currentStep]);
+  const addWater = (amount) => {
+    const level = Math.min(100, pourRef.current.level + amount);
+    pourRef.current.level = level;
+    setWaterLevel(level);
+    if (level >= 100) { stopTimer(); finishPour(); }
+  };
+  const startPour = (e) => {
+    if (!canPour || inputLockRef.current || pourRef.current.timer) return;
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) { /* synthetic pointer */ }
+    sfx.play('tap');
+    pourRef.current.start = pourRef.current.level;
+    pourRef.current.timer = setInterval(() => addWater(5), 80);
+  };
+  const stopPour = () => {
+    if (!pourRef.current.timer) return;
+    stopTimer();
+    const poured = pourRef.current.level - pourRef.current.start;
+    if (poured < POUR_TAP) addWater(POUR_TAP - poured);
+    if (pourRef.current.level < 100) {
+      const next = { ...doughState, waterLevel: pourRef.current.level };
+      setDoughState(next);
+      sceneActions.updateState({ doughState: next });
+    }
+  };
+
+  const finishPour = () => {
+    if (canPour) {
       lockInput(400);
-      const newDoughState = { ...doughState, waterAdded: true };
+      sfx.play('tap');
+      const newDoughState = { ...doughState, waterAdded: true, waterLevel: 100 };
       setDoughState(newDoughState);
       setHelperState(prev => ({ ...prev, celebrating: true }));
 
@@ -674,7 +738,7 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
 
   const handleOpenMould = () => {
     if (inputLockRef.current || !shapingState.closed || shapingState.shaped) return;
-    lockInput(3500);
+    lockInput(4500);
     const next = updateMould({ shaped: true });
     sceneActions.updateState({ shapingState: next });
     finishStep(STEPS.SHAPE_DOUGH, STEPS.STEAM_MODAKS, { shapingState: next });
@@ -749,6 +813,9 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
 
   // Start Over / Play Again: the shared reset only clears common flags, not the cooking steps.
   const resetScene = () => {
+    stopTimer();
+    pourRef.current.level = 0;
+    setWaterLevel(0);
     timeoutsRef.current.forEach(id => clearTimeout(id));
     timeoutsRef.current = [];
     inputLockRef.current = false;
@@ -902,13 +969,19 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
             {/* Coconut Bowl */}
             <button
               type="button"
-              aria-label="Coconut"
+              aria-label="Grate coconut"
               id="coconut-bowl"
-              className={`clickable-item ${!mixingState.coconutAdded ? 'available' : 'used'}`}
-              onClick={handleCoconutClick}
+              className={`clickable-item cook-grate ${!mixingState.coconutAdded ? 'available' : 'used'}`}
+              {...gesture('grate', handleGrate)}
             >
               <div className="golden-circle" />
-              <img src={bowlCoconutImg} alt="Coconut" />
+              <img src={graterImg} alt="Grater" draggable="false" />
+              <img src={coconutHalfImg} alt="Coconut" draggable="false" className="cook-coconut" />
+              {!mixingState.coconutAdded && (
+                <span className="cook-dots">
+                  {Array.from({ length: GRATES }, (_, n) => <i key={n} className={n < (mixingState.grateCount || 0) ? 'on' : ''} />)}
+                </span>
+              )}
             </button>
 
             {/* Mixing Bowl */}
@@ -996,10 +1069,18 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
               aria-label="Water"
               id="water-pot"
               className={`clickable-item ${doughState.flourAdded && !doughState.waterAdded ? 'available' : doughState.waterAdded ? 'used' : 'inactive'}`}
-              onClick={handleWaterClick}
+              onPointerDown={startPour}
+              onPointerUp={stopPour}
+              onPointerCancel={stopPour}
+              onLostPointerCapture={stopPour}
+              onContextMenu={(e) => e.preventDefault()}
+              onClick={(e) => { if (e.detail === 0 && canPour) addWater(100); }}
             >
               <div className="golden-circle" />
-              <img src={waterPot} alt="Water" />
+              <img src={waterPot} alt="Water" draggable="false" className={waterLevel > 0 && canPour ? 'cook-tilt' : ''} />
+              {canPour && (
+                <span className="cook-meter" aria-hidden="true"><i style={{ height: `${waterLevel}%` }} /></span>
+              )}
             </button>
 
             {/* Spoon */}
@@ -1035,24 +1116,27 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
               role="button"
               tabIndex={0}
               aria-label="Mould"
-              {...(shapingState.closed
-                ? { onClick: handleOpenMould }
-                : gesture('swipe', handleCloseMould))}
+              {...gesture('swipe', shapingState.closed ? handleOpenMould : handleCloseMould)}
               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') (shapingState.closed ? handleOpenMould : handleCloseMould)(); }}
             >
-              <img
-                key={String(shapingState.shaped)}
-                className={shapingState.shaped ? 'cook-pop' : ''}
-                draggable="false"
-                src={
-                  shapingState.shaped ? modakImg :
+              {shapingState.shaped ? (
+                <>
+                  <img src={modakImg} alt="Modak" className="cook-pop" draggable="false" />
+                  <img src={mouldClosedImg} alt="" className="cook-half left" draggable="false" />
+                  <img src={mouldClosedImg} alt="" className="cook-half right" draggable="false" />
+                </>
+              ) : (
+                <img
+                  draggable="false"
+                  src={
                     shapingState.closed ? mouldClosedImg :
                       shapingState.filled ? mouldFilledImg :
                         shapingState.doughPlaced ? mouldDoughImg :
                           mouldOpenImg
-                }
-                alt={shapingState.shaped ? 'Modak' : 'Mould'}
-              />
+                  }
+                  alt="Mould"
+                />
+              )}
             </div>
 
             {shapingState.doughPlaced && !shapingState.filled && (
@@ -1082,6 +1166,8 @@ const ModakCookingGameContent = ({ sceneState, sceneActions, isReload, onComplet
                 <img src={modakImg} alt="Modak" />
               </button>
             )}
+
+            {steamingState.lidClosed && !steamingState.steamed && <SteamPuffs />}
 
             {/* Steamer */}
             <div className="steamer-setup">
