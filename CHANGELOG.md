@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-29] Dad name hint restored
+**Touched:** Familytreegame.jsx
+**Changed:** hint is "Papa, Chachu" again. The Dad and Mom pictures can stand for other relatives too, so Chachu and Maasi are intended.
+**Open:** none.
+
 ## [2026-12-29] Family Tree card above the Continue button on phones
 **Touched:** Familytreegame.css
 **Changed:** on landscape phones the Continue button covered the text of the "Me" description card; the card now sits above it. Checked at 812x375 and 1024x768 on the local harness.

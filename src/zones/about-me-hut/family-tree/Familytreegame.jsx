@@ -744,7 +744,7 @@ showTreeSparkles: false,
 
  const getNamePromptPlaceholder = (typeId) => {
  const placeholderMap = {
- dad: 'e.g., Papa, Appa...',
+ dad: 'e.g., Papa, Chachu...',
  mom: 'e.g., Mama, Maasi...',
  brother: 'e.g., Bhaiya, Cousin...',
  sister: 'e.g., Didi, Cousin...',
