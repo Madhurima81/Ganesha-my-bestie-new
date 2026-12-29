@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-29] - Lotus Square: grate, pour, pull open, pop steam (branch festival-square-fixes)
+**Touched:** ModakCookingGame.jsx/.css, useCookingGesture.js, v2/grater.webp, v2/coconutHalf.webp
+**Changed:** grate the coconut, hold to pour water, pull the mould open, pop steam puffs while waiting. Still four steps.
+**Open:** new helper text needs approval; grater and coconut are drawn stand-ins; try on iPad.
+
 ## [2026-12-29] - Lotus Square: new Modak cooking flow (branch festival-square-fixes)
 **Touched:** ModakCookingGame.jsx/.css, useCookingGesture.js, game3-cooking/assets/images/v2/
 **Changed:** four steps (filling, dough with side-to-side rub, mould, steam), three modaks offered, new purple picture set. Press-and-hold, rolling mat, dough cup and seal removed.
