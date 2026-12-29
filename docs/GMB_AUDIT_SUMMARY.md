@@ -15,7 +15,7 @@ Codes: **I** works, **P** partial, **B** broken, **D** only documented, **U** no
 - Mandala: 8 symbol and 8 shloka petals light up and open their cards (local, test progress).
 - Wrong taps in the Shloka River finale: no penalty, the right boat glows.
 - Portrait phone shows a "Turn me sideways" screen.
-- Landscape phone welcome screen: fixed locally, fits at 812x375 and 667x340 (emulated; not yet on staging).
+- Landscape phone welcome screen: fixed and on staging, fits at 812x375 and 667x340 (emulated).
 - Privacy: no child data seen leaving the device. Cloud sync, sign-in and analytics are off.
 
 ## Partial (P)

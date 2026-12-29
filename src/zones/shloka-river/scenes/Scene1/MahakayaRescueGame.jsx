@@ -132,6 +132,8 @@ const PHONE_WAITING_LOG_SCALE = 0.9;   // extra log trim; applied to waiting AND
 const PHONE_BRIDGE_SHIFT = { l: -1.5, t: -1.5 };
 const PHONE_ANIMAL_SCALE = [0.88, 0.97, 0.9, 0.95];   // elephant, peacock, cow, monkey (ANIMALS order)
 const r2 = (n) => Math.round(n * 100) / 100;
+// A landscape phone crops the 4:3 stage below ~80%: lift the waiting peacock and cow so they show whole.
+const PHONE_WAITING_TOP = { waitingAnimal1: 69, waitingAnimal2: 69 };
 
 const adaptLayoutForPhone = (layout) => {
   const out = {};
@@ -146,7 +148,7 @@ const adaptLayoutForPhone = (layout) => {
       out[key] = animal[1] === 'animal'
         // riding the bridge: follow its shift and drop by half the shrink so feet stay on the logs
         ? { ...v, l: r2(v.l + PHONE_BRIDGE_SHIFT.l), t: r2(v.t + PHONE_BRIDGE_SHIFT.t + v.w * (1 - sc) * 0.5), w: r2(v.w * sc) }
-        : { ...v, w: r2(v.w * sc) };
+        : { ...v, t: PHONE_WAITING_TOP[key] ?? v.t, w: r2(v.w * sc) };
     } else {
       out[key] = v;
     }

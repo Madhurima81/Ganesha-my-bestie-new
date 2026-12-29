@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## [2026-12-29] Mahakaya animals cut off on phones
+**Touched:** MahakayaRescueGame.jsx, docs/GMB_AUDIT_SUMMARY.md
+**Changed:** waiting peacock and cow were below the visible part of the screen on landscape phones; raised there only. Checked at 812x375 on the local harness, and the first animal still boards. Audit summary line about the welcome screen corrected.
+**Open:** real phone check.
+
 ## [2026-12-29] Dad name hint restored
 **Touched:** Familytreegame.jsx
 **Changed:** hint is "Papa, Chachu" again. The Dad and Mom pictures can stand for other relatives too, so Chachu and Maasi are intended.
